@@ -97,6 +97,7 @@ create_pass() {
 }
 
 # create grafana secrets
+mkdir -p ./secrets/grafana/
 create_pass ./secrets/grafana/grafana_password
 echo -n 'hamza' > ./secrets/grafana/grafana_user
 

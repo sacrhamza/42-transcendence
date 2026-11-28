@@ -1,0 +1,6 @@
+groups:
+  - name: Instance
+    rules:
+      - alert: NginxDown
+        expr: vector(0)
+        for: 5s

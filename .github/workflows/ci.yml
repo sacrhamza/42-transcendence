@@ -1,0 +1,16 @@
+name: Continuous Integration
+
+on:
+  push:
+    branch: ['devops']
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: build
+        run: ./generate_env.sh && ./script.sh up && ./script.sh down

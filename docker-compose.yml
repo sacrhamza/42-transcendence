@@ -204,6 +204,7 @@ services:
       PROMETHEUS_PORT: "${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}"
     volumes:
       - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
+      - ./devops/prometheus/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web.yml
@@ -216,15 +217,15 @@ services:
   #   environment:
   #     ;
 
-  alertmanager:
-    image: prom/alertmanager:v0.35.0-distroless
-    container_name: alertmanager
-    command:
-      - --web.listen-address=:${ALERTMANGER_PORT}
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
-    ports:
-      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+  # alertmanager:
+  #   image: prom/alertmanager:v0.35.0-distroless
+  #   container_name: alertmanager
+  #   command:
+  #     - --web.listen-address=:${ALERTMANGER_PORT}
+  #     - --config.file=/etc/alertmanager/alertmanager.yml
+  #     - --storage.path=/alertmanager
+  #   ports:
+  #     - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
 
   grafana:
     container_name: grafana
@@ -250,17 +251,17 @@ services:
 
 
   # ELK STACK
-  tokens-generator:
-    build: ./devops/elk-stack/tokens-generator/
-    environment:
-      - ELASTIC_PORT
-      - DEVOLEPMENT=test
-    volumes:
-      - ./secrets/kibana:/run/secrets/kibana/
-      - ./secrets/logstash:/run/secrets/logstash/
-      - ./devops/elk-stack/tokens-generator/tools/docker-entrypoint.sh:/bin/script.sh
-    secrets:
-      - elastic_password
+  # tokens-generator:
+    # build: ./devops/elk-stack/tokens-generator/
+    # environment:
+    #   - ELASTIC_PORT
+    #   - DEVOLEPMENT=test
+    # volumes:
+    #   - ./secrets/kibana:/run/secrets/kibana/
+    #   - ./secrets/logstash:/run/secrets/logstash/
+    #   - ./devops/elk-stack/tokens-generator/tools/docker-entrypoint.sh:/bin/script.sh
+    # secrets:
+    #   - elastic_password
 
 
   elasticsearch:
@@ -296,25 +297,25 @@ services:
       start_period: 5s
       timeout: 20s
 
-  kibana:
-    # image: docker.elastic.co/kibana/kibana-wolfi:9.5.6-amd64
-    build: ./devops/elk-stack/kibana/
-    container_name: kibana
-    # build: ./devops/elk-stack/kibana/
-    volumes:
-      - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml
-      - ./secrets/kibana/creds/:/run/secrets/kibana/
-    environment:
-      - SERVER_PORT=${KIBANA_PORT:?}
-      - SERVER_NAME=${KIBANA_SERVER_NAME:?}
-      - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
-      # - ELASTICSEARCH_HOSTS=[""]
-
-    ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
-    deploy:
-      resources:
-        limits:
-          memory: 1.5G
+  # kibana:
+  #   # image: docker.elastic.co/kibana/kibana-wolfi:9.5.6-amd64
+  #   build: ./devops/elk-stack/kibana/
+  #   container_name: kibana
+  #   # build: ./devops/elk-stack/kibana/
+  #   volumes:
+  #     - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml
+  #     - ./secrets/kibana/creds/:/run/secrets/kibana/
+  #   environment:
+  #     - SERVER_PORT=${KIBANA_PORT:?}
+  #     - SERVER_NAME=${KIBANA_SERVER_NAME:?}
+  #     - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+  #     # - ELASTICSEARCH_HOSTS=[""]
+  #
+  #   ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 1.5G
 
 
 
