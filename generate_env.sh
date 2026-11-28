@@ -46,6 +46,10 @@ ELASTIC_PORT=3000
 ELASTIC_DATA_DIR='/var/lib/elasticsearch/'
 ELASTIC_LOGS_DIR='/var/log/elasticsearch/'
 
+KIBANA_PORT=3000
+KIBANA_SERVER_NAME='kibana'
+ELASTIC_ADDR='https://elastic'
+
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
 ALERTMANGER_PORT=9121

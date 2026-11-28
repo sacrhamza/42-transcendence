@@ -1,6 +1,9 @@
 global:
   scrape_interval: 1s # note that default is 1m
 
+rule_files:
+  - /etc/prometheus/rules/
+
 alerting:
   alertmanagers:
     # The api version of Alertmanager. default v2

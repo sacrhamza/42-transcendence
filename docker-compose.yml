@@ -252,6 +252,9 @@ services:
   # ELK STACK
   tokens-generator:
     build: ./devops/elk-stack/tokens-generator/
+    environment:
+      - ELASTIC_PORT
+      - DEVOLEPMENT=test
     volumes:
       - ./secrets/kibana:/run/secrets/kibana/
       - ./secrets/logstash:/run/secrets/logstash/
@@ -267,13 +270,12 @@ services:
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
-      # ELASTIC_USER: 'hamza'
       ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
       ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - "/tmp/elasticsearch/data:${ELASTIC_DATA_DIR}"
-      - "/tmp/elasticsearch/logs:${ELASTIC_LOGS_DIR}"
+      - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
+      - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
       - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
       - ./devops/elk-stack/elasticsearch/tools/healthcheck.sh:/bin/healthcheck.sh
     secrets:
@@ -285,7 +287,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 1.5G
     ports: ["${ELASTIC_PORT}:${ELASTIC_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s \"http://elastic:${ELASTIC_PORT}\" | grep -q 'missing authentication credentials'"]
@@ -293,6 +295,28 @@ services:
       retries: 30
       start_period: 5s
       timeout: 20s
+
+  kibana:
+    # image: docker.elastic.co/kibana/kibana-wolfi:9.5.6-amd64
+    build: ./devops/elk-stack/kibana/
+    container_name: kibana
+    # build: ./devops/elk-stack/kibana/
+    volumes:
+      - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml
+      - ./secrets/kibana/creds/:/run/secrets/kibana/
+    environment:
+      - SERVER_PORT=${KIBANA_PORT:?}
+      - SERVER_NAME=${KIBANA_SERVER_NAME:?}
+      - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+      # - ELASTICSEARCH_HOSTS=[""]
+
+    ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+
 
 
 secrets:
