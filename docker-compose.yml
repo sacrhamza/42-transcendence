@@ -137,37 +137,37 @@ services:
       - 1025:1025
 
 
-  nginx_exporter:
-    container_name: nginx_prometheus_exporter
-    image: nginx/nginx-prometheus-exporter:1.5.3
-    command:
-      - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
-      - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
-    environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
-      NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
-    ports:
-      - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
-    depends_on:
-      nginx:
-        condition: service_healthy
+  # nginx_exporter:
+  #   container_name: nginx_prometheus_exporter
+  #   image: nginx/nginx-prometheus-exporter:1.5.3
+  #   command:
+  #     - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
+  #     - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
+  #   environment:
+  #     NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
+  #     NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
+  #     NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
+  #     NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
+  #   ports:
+  #     - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
+  #   depends_on:
+  #     nginx:
+        # condition: service_healthy
 
-  redis_exporter:
-    container_name: redis-exporter
-    image: oliver006/redis_exporter
-    command:
-      - -redis.password-file=/run/secrets/redis_exporter.json
-      - -redis.addr=redis:$REDIS_PORT
-      - -check-keys=db0=names,users
-      - -basic-auth-username=hamza
-      - -basic-auth-password=9999
-    secrets:
-      - source: redis_password_json
-        target: /run/secrets/redis_exporter.json
-    ports:
-      - 9121:9121
+  # redis_exporter:
+  #   container_name: redis-exporter
+  #   image: oliver006/redis_exporter
+  #   command:
+  #     - -redis.password-file=/run/secrets/redis_exporter.json
+  #     - -redis.addr=redis:$REDIS_PORT
+  #     - -check-keys=db0=names,users
+  #     - -basic-auth-username=hamza
+  #     - -basic-auth-password=9999
+  #   secrets:
+  #     - source: redis_password_json
+  #       target: /run/secrets/redis_exporter.json
+  #   ports:
+  #     - 9121:9121
 
   postgres-exporter:
     container_name: postgres-exporter
@@ -189,13 +189,13 @@ services:
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
-  node-exporter:
-    container_name: node-exporter
-    image: prom/node-exporter:v1.13.1-distroless
-    volumes:
-      - '/:/host:ro,rslave'
-    command:
-      - --path.rootfs=/host
+  # node-exporter:
+  #   container_name: node-exporter
+  #   image: prom/node-exporter:v1.13.1-distroless
+  #   volumes:
+  #     - '/:/host:ro,rslave'
+  #   command:
+  #     - --path.rootfs=/host
 
   prometheus:
     container_name: prometheus
@@ -218,19 +218,19 @@ services:
       - redis_exporter_password
 
 
-  alertmanager:
-    image: prom/alertmanager:v0.35.0-distroless
-    container_name: alertmanager
-    volumes:
-      - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
-    command:
-      - --web.listen-address=:${ALERTMANGER_PORT}
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
-    ports:
-      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
-    secrets:
-      - discord_webhook
+  # alertmanager:
+  #   image: prom/alertmanager:v0.35.0-distroless
+  #   container_name: alertmanager
+  #   volumes:
+  #     - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+  #   command:
+  #     - --web.listen-address=:${ALERTMANGER_PORT}
+  #     - --config.file=/etc/alertmanager/alertmanager.yml
+  #     - --storage.path=/alertmanager
+  #   ports:
+  #     - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+  #   secrets:
+  #     - discord_webhook
 
   grafana:
     container_name: grafana
@@ -349,9 +349,9 @@ secrets:
   grafana_user:
     file: ./secrets/grafana/grafana_user
   elastic_password:
-    file: ./secrets/elasticsearch/elastic_password
-  discord_webhook:
-    file: ./secrets/alertmanager/discord_webhook
+    file: ./secrets/elastic/elastic_password
+  # discord_webhook:
+  #   file: ./secrets/alertmanager/discord_webhook
 
 volumes:
   db_data:

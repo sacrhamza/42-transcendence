@@ -52,8 +52,8 @@ ELASTIC_ADDR='https://elastic'
 
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
-ALERTMANGER_PORT=9121
-GF_SERVER_HTTP_PORT=9121
+ALERTMANGER_PORT=9122
+GF_SERVER_HTTP_PORT=9123
 
 
 #=============================GRAFANA====================================#
@@ -116,6 +116,8 @@ services=(grafana prometheus elasticsearch)
 
 create_cred 'prometheus' 'odin'
 create_cred 'redis_exporter' 'hephaestus'
+create_cred 'grafana' 'Janus'
+create_cred 'elastic' 
 
 # for service in "${services[@]}"
 # do
