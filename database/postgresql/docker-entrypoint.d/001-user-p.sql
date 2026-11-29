@@ -90,7 +90,7 @@ CREATE TABLE peers (
     CONSTRAINT chk_user_order
     CHECK (fk_peer_id1 < fk_peer_id2),
 
-    time 
+    time
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,
@@ -106,7 +106,7 @@ CREATE TABLE peer_requests (
     fk_recipient_id
     BIGSERIAL,
 
-    time 
+    time
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,

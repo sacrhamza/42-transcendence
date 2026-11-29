@@ -1,7 +1,7 @@
 name: Continuous Integration
 
 on:
-  push:
+  pull_request:
     branch: ['devops']
 
 jobs:
@@ -14,3 +14,12 @@ jobs:
 
       - name: build
         run: ./generate_env.sh && ./script.sh up && ./script.sh down
+
+  test:
+    runs-on: ubuntu-26
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # - name: test code
+      #   run: ./devops/

@@ -1,7 +1,6 @@
 global:
   scrape_interval: 1s # note that default is 1m
 
-
 # alertmanager_config:
 #   static_configs:
 #     - targets:
@@ -22,7 +21,7 @@ alerting:
       scheme: http
       static_configs:
         - targets:
-            - alertmanager:5000
+            - alertmanager:9121
 
 scrape_config_files:
   - /etc/prometheus/scrapes.d/*.yml

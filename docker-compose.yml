@@ -155,7 +155,7 @@ services:
         condition: service_healthy
 
   redis_exporter:
-    container_name: redis_exporter
+    container_name: redis-exporter
     image: oliver006/redis_exporter
     command:
       - -redis.password-file=/run/secrets/redis_exporter.json
@@ -164,7 +164,7 @@ services:
       - -basic-auth-username=hamza
       - -basic-auth-password=9999
     secrets:
-      - source: redis_exporter_password
+      - source: redis_password_json
         target: /run/secrets/redis_exporter.json
     ports:
       - 9121:9121
@@ -204,28 +204,33 @@ services:
       PROMETHEUS_PORT: "${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}"
     volumes:
       - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
-      - ./devops/prometheus/
+      - ./devops/prometheus/rules/:/etc/prometheus/rules/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
-  # grafana:
-  #   container_name: grafana
-  #   image: grafana:13.1-slim
-  #   environment:
-  #     ;
+    secrets:
+      - prometheus_user
+      - prometheus_password
+      - redis_exporter_user
+      - redis_exporter_password
 
-  # alertmanager:
-  #   image: prom/alertmanager:v0.35.0-distroless
-  #   container_name: alertmanager
-  #   command:
-  #     - --web.listen-address=:${ALERTMANGER_PORT}
-  #     - --config.file=/etc/alertmanager/alertmanager.yml
-  #     - --storage.path=/alertmanager
-  #   ports:
-  #     - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.0-distroless
+    container_name: alertmanager
+    volumes:
+      - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - --web.listen-address=:${ALERTMANGER_PORT}
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+    secrets:
+      - discord_webhook
 
   grafana:
     container_name: grafana
@@ -318,9 +323,17 @@ services:
   #         memory: 1.5G
 
 
-
-
 secrets:
+  prometheus_password:
+    file: ./secrets/prometheus/prometheus_password
+  prometheus_user:
+    file: ./secrets/prometheus/prometheus_user
+  redis_exporter_password:
+    file: ./secrets/redis_exporter/redis_exporter_password
+  redis_exporter_user:
+    file: ./secrets/redis_exporter/redis_exporter_user
+  redis_password_json:
+    file: ./secrets/redis_exporter/redis_exporter.json
   postgres_password:
     file: ./secrets/postgresql/postgres_password
   postgres_user:
@@ -331,16 +344,14 @@ secrets:
     file: ./secrets/postgresql/suf/suf_password
   redis_password:
     file: ./secrets/redis/redis_password
-  redis_exporter_password:
-    file: ./secrets/redis_exporter/redis_exporter.json
   grafana_password:
     file: ./secrets/grafana/grafana_password
   grafana_user:
     file: ./secrets/grafana/grafana_user
-  prometheus_password:
-    file: ./secrets/prometheus/prometheus_password
   elastic_password:
     file: ./secrets/elasticsearch/elastic_password
+  discord_webhook:
+    file: ./secrets/alertmanager/discord_webhook
 
 volumes:
   db_data:
