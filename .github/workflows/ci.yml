@@ -2,9 +2,9 @@ name: Continuous Integration
 
 on:
   push:
-    branch ['database']
+    branches: ['database']
   pull_request:
-    branch: ['main']
+    branches: ['main']
 
 jobs:
   build:
@@ -16,7 +16,7 @@ jobs:
 
       # check shell,js,sql,python
       - name: linting
-        run: ./devops/ci-cd/lint.sh 
+        run: ./devops/ci-cd/install.sh && ./devops/ci-cd/lint.sh 
 
       - name: check linting result 
         shell: bash
