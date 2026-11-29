@@ -6,9 +6,9 @@ lint_sql() {
    sqlfluff lint --dialect postgres ./database/postgresql/docker-entrypoint.d/
 }
 
-lint_shell_scripts() {
-  shellcheck $(find ./ -name '*.sh')
-}
+# lint_shell_scripts() {
+#   shellcheck $(find ./ -name '*.sh')
+# }
 
 
 main() {

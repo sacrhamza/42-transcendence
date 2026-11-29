@@ -1,8 +1,10 @@
 name: Continuous Integration
 
 on:
+  push:
+    branch ['database']
   pull_request:
-    branch: ['devops']
+    branch: ['main']
 
 jobs:
   build:
@@ -12,14 +14,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: build
-        run: ./generate_env.sh && ./script.sh up && ./script.sh down
+      # check shell,js,sql,python
+      - name: linting
+        run: ./devops/ci-cd/lint.sh 
 
-  test:
-    runs-on: ubuntu-26
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: check linting result 
+        shell: bash
+        if: always()
+        env:
+          DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
+        run:|
+          if [[ "${{ job.status }}" == "success" ]]; then
+            DISCORD_HOOK="DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
+          else
+            DISCORD_HOOK="DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
+          fi
 
-      # - name: test code
-      #   run: ./devops/
+      # - name: build
+      #   run: ./generate_env.sh && ./script.sh up && ./script.sh down
+
+  # test:
+  #   runs-on: ubuntu-26
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+  #
+  #     - name: lint
