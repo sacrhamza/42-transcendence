@@ -121,7 +121,7 @@ export class ChatGateway
       id: saved.id.toString(),
       conversationId: saved.fk_conversation_id.toString(),
       senderId: saved.fk_sender_id.toString(),
-      content: saved.content,
+      content: saved.body,
       createdAt: saved.created_at.toISOString(),
     };
 

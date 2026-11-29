@@ -1058,7 +1058,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const Ft_usersScalarFieldEnum = {
   fk_user_id: 'fk_user_id',
   intra_id: 'intra_id',
-  name: 'name'
+  username: 'username'
 } as const
 
 export type Ft_usersScalarFieldEnum = (typeof Ft_usersScalarFieldEnum)[keyof typeof Ft_usersScalarFieldEnum]
@@ -1067,8 +1067,8 @@ export type Ft_usersScalarFieldEnum = (typeof Ft_usersScalarFieldEnum)[keyof typ
 export const Normal_usersScalarFieldEnum = {
   fk_user_id: 'fk_user_id',
   mail: 'mail',
-  password: 'password',
-  name: 'name'
+  passwd: 'passwd',
+  username: 'username'
 } as const
 
 export type Normal_usersScalarFieldEnum = (typeof Normal_usersScalarFieldEnum)[keyof typeof Normal_usersScalarFieldEnum]
@@ -1077,7 +1077,7 @@ export type Normal_usersScalarFieldEnum = (typeof Normal_usersScalarFieldEnum)[k
 export const PeersScalarFieldEnum = {
   fk_peer_id1: 'fk_peer_id1',
   fk_peer_id2: 'fk_peer_id2',
-  time: 'time'
+  peers_at: 'peers_at'
 } as const
 
 export type PeersScalarFieldEnum = (typeof PeersScalarFieldEnum)[keyof typeof PeersScalarFieldEnum]
@@ -1110,7 +1110,7 @@ export type Refresh_sessionsScalarFieldEnum = (typeof Refresh_sessionsScalarFiel
 export const Peer_requestsScalarFieldEnum = {
   fk_sender_id: 'fk_sender_id',
   fk_recipient_id: 'fk_recipient_id',
-  time: 'time'
+  requested_at: 'requested_at'
 } as const
 
 export type Peer_requestsScalarFieldEnum = (typeof Peer_requestsScalarFieldEnum)[keyof typeof Peer_requestsScalarFieldEnum]
@@ -1128,9 +1128,9 @@ export type ConversationsScalarFieldEnum = (typeof ConversationsScalarFieldEnum)
 
 export const MessagesScalarFieldEnum = {
   id: 'id',
-  fk_conversation_id: 'fk_conversation_id',
   fk_sender_id: 'fk_sender_id',
-  content: 'content',
+  fk_conversation_id: 'fk_conversation_id',
+  body: 'body',
   created_at: 'created_at'
 } as const
 
@@ -1151,6 +1151,14 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 

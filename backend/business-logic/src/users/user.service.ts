@@ -26,7 +26,7 @@ export class UsersService {
   async findByUsername(username: string) {
     try {
       return await this.prisma.normal_users.findUnique({
-        where: { name: username },
+        where: { username: username },
       });
     } catch (err: unknown) {
       this.logger.error('PostgreSQL username lookup failed', err);
@@ -50,7 +50,7 @@ export class UsersService {
         },
         select: {
           mail: true,
-          name: true,
+          username: true,
         },
       });
     } catch (err: unknown) {
@@ -75,8 +75,8 @@ export class UsersService {
           mail: email,
         },
         select: {
-          password: true,
-          name: true,
+          passwd: true,
+          username: true,
           mail: true,
           users: {
             select: {
@@ -109,8 +109,8 @@ export class UsersService {
           normal_users: {
             create: {
               mail: data.email,
-              password: data.passwordHash,
-              name: data.username,
+              passwd: data.passwordHash,
+              username: data.username,
             },
           },
         },
@@ -126,7 +126,10 @@ export class UsersService {
           await this.redisService.client.sAdd('mails', data.email);
         }
       } catch (error: unknown) {
-        this.logger.error('Redis cache update failed after user creation', error);
+        this.logger.error(
+          'Redis cache update failed after user creation',
+          error,
+        );
       }
 
       return {
@@ -169,7 +172,7 @@ export class UsersService {
         },
         select: {
           intra_id: true,
-          name: true,
+          username: true,
           users: {
             select: {
               id: true,
@@ -208,7 +211,7 @@ export class UsersService {
           ft_users: {
             create: {
               intra_id: data.intraId,
-              name: data.username,
+              username: data.username,
             },
           },
         },
@@ -217,7 +220,7 @@ export class UsersService {
           deleted: true,
           ft_users: {
             select: {
-              name: true,
+              username: true,
               intra_id: true,
             },
           },
@@ -251,7 +254,7 @@ export class UsersService {
           mail: email,
         },
         data: {
-          password: newPasswordHash,
+          passwd: newPasswordHash,
         },
       });
     } catch (err: unknown) {

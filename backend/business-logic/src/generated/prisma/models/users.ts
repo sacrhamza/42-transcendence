@@ -224,16 +224,16 @@ export type usersWhereInput = {
   bio?: Prisma.StringFilter<"users"> | string
   updated_date?: Prisma.DateTimeFilter<"users"> | Date | string
   deleted?: Prisma.BoolFilter<"users"> | boolean
+  conversations_user1?: Prisma.ConversationsListRelationFilter
+  conversations_user2?: Prisma.ConversationsListRelationFilter
   ft_users?: Prisma.Ft_usersListRelationFilter
+  sent_messages?: Prisma.MessagesListRelationFilter
   normal_users?: Prisma.Normal_usersListRelationFilter
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.Peer_requestsListRelationFilter
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.Peer_requestsListRelationFilter
   peers_peers_fk_peer_id1Tousers?: Prisma.PeersListRelationFilter
   peers_peers_fk_peer_id2Tousers?: Prisma.PeersListRelationFilter
   refresh_sessions?: Prisma.Refresh_sessionsListRelationFilter
-  conversations_user1?: Prisma.ConversationsListRelationFilter
-  conversations_user2?: Prisma.ConversationsListRelationFilter
-  sent_messages?: Prisma.MessagesListRelationFilter
 }
 
 export type usersOrderByWithRelationInput = {
@@ -243,16 +243,16 @@ export type usersOrderByWithRelationInput = {
   bio?: Prisma.SortOrder
   updated_date?: Prisma.SortOrder
   deleted?: Prisma.SortOrder
+  conversations_user1?: Prisma.conversationsOrderByRelationAggregateInput
+  conversations_user2?: Prisma.conversationsOrderByRelationAggregateInput
   ft_users?: Prisma.ft_usersOrderByRelationAggregateInput
+  sent_messages?: Prisma.messagesOrderByRelationAggregateInput
   normal_users?: Prisma.normal_usersOrderByRelationAggregateInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsOrderByRelationAggregateInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsOrderByRelationAggregateInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersOrderByRelationAggregateInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersOrderByRelationAggregateInput
   refresh_sessions?: Prisma.refresh_sessionsOrderByRelationAggregateInput
-  conversations_user1?: Prisma.conversationsOrderByRelationAggregateInput
-  conversations_user2?: Prisma.conversationsOrderByRelationAggregateInput
-  sent_messages?: Prisma.messagesOrderByRelationAggregateInput
 }
 
 export type usersWhereUniqueInput = Prisma.AtLeast<{
@@ -265,16 +265,16 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   bio?: Prisma.StringFilter<"users"> | string
   updated_date?: Prisma.DateTimeFilter<"users"> | Date | string
   deleted?: Prisma.BoolFilter<"users"> | boolean
+  conversations_user1?: Prisma.ConversationsListRelationFilter
+  conversations_user2?: Prisma.ConversationsListRelationFilter
   ft_users?: Prisma.Ft_usersListRelationFilter
+  sent_messages?: Prisma.MessagesListRelationFilter
   normal_users?: Prisma.Normal_usersListRelationFilter
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.Peer_requestsListRelationFilter
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.Peer_requestsListRelationFilter
   peers_peers_fk_peer_id1Tousers?: Prisma.PeersListRelationFilter
   peers_peers_fk_peer_id2Tousers?: Prisma.PeersListRelationFilter
   refresh_sessions?: Prisma.Refresh_sessionsListRelationFilter
-  conversations_user1?: Prisma.ConversationsListRelationFilter
-  conversations_user2?: Prisma.ConversationsListRelationFilter
-  sent_messages?: Prisma.MessagesListRelationFilter
 }, "id">
 
 export type usersOrderByWithAggregationInput = {
@@ -310,16 +310,16 @@ export type usersCreateInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateInput = {
@@ -329,16 +329,16 @@ export type usersUncheckedCreateInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersUpdateInput = {
@@ -348,16 +348,16 @@ export type usersUpdateInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateInput = {
@@ -367,16 +367,16 @@ export type usersUncheckedUpdateInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateManyInput = {
@@ -404,6 +404,11 @@ export type usersUncheckedUpdateManyInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type UsersNullableScalarRelationFilter = {
+  is?: Prisma.usersWhereInput | null
+  isNot?: Prisma.usersWhereInput | null
 }
 
 export type UsersScalarRelationFilter = {
@@ -452,10 +457,12 @@ export type usersCreateNestedOneWithoutFt_usersInput = {
   connect?: Prisma.usersWhereUniqueInput
 }
 
-export type usersUpdateOneRequiredWithoutFt_usersNestedInput = {
+export type usersUpdateOneWithoutFt_usersNestedInput = {
   create?: Prisma.XOR<Prisma.usersCreateWithoutFt_usersInput, Prisma.usersUncheckedCreateWithoutFt_usersInput>
   connectOrCreate?: Prisma.usersCreateOrConnectWithoutFt_usersInput
   upsert?: Prisma.usersUpsertWithoutFt_usersInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
   connect?: Prisma.usersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutFt_usersInput, Prisma.usersUpdateWithoutFt_usersInput>, Prisma.usersUncheckedUpdateWithoutFt_usersInput>
 }
@@ -466,10 +473,12 @@ export type usersCreateNestedOneWithoutNormal_usersInput = {
   connect?: Prisma.usersWhereUniqueInput
 }
 
-export type usersUpdateOneRequiredWithoutNormal_usersNestedInput = {
+export type usersUpdateOneWithoutNormal_usersNestedInput = {
   create?: Prisma.XOR<Prisma.usersCreateWithoutNormal_usersInput, Prisma.usersUncheckedCreateWithoutNormal_usersInput>
   connectOrCreate?: Prisma.usersCreateOrConnectWithoutNormal_usersInput
   upsert?: Prisma.usersUpsertWithoutNormal_usersInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
   connect?: Prisma.usersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutNormal_usersInput, Prisma.usersUpdateWithoutNormal_usersInput>, Prisma.usersUncheckedUpdateWithoutNormal_usersInput>
 }
@@ -597,15 +606,15 @@ export type usersCreateWithoutFt_usersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutFt_usersInput = {
@@ -615,15 +624,15 @@ export type usersUncheckedCreateWithoutFt_usersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutFt_usersInput = {
@@ -649,15 +658,15 @@ export type usersUpdateWithoutFt_usersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutFt_usersInput = {
@@ -667,15 +676,15 @@ export type usersUncheckedUpdateWithoutFt_usersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutNormal_usersInput = {
@@ -685,15 +694,15 @@ export type usersCreateWithoutNormal_usersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutNormal_usersInput = {
@@ -703,15 +712,15 @@ export type usersUncheckedCreateWithoutNormal_usersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutNormal_usersInput = {
@@ -737,15 +746,15 @@ export type usersUpdateWithoutNormal_usersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutNormal_usersInput = {
@@ -755,15 +764,15 @@ export type usersUncheckedUpdateWithoutNormal_usersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
@@ -773,15 +782,15 @@ export type usersCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
@@ -791,15 +800,15 @@ export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutPeers_peers_fk_peer_id1TousersInput = {
@@ -814,15 +823,15 @@ export type usersCreateWithoutPeers_peers_fk_peer_id2TousersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id2TousersInput = {
@@ -832,15 +841,15 @@ export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id2TousersInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutPeers_peers_fk_peer_id2TousersInput = {
@@ -866,15 +875,15 @@ export type usersUpdateWithoutPeers_peers_fk_peer_id1TousersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutPeers_peers_fk_peer_id1TousersInput = {
@@ -884,15 +893,15 @@ export type usersUncheckedUpdateWithoutPeers_peers_fk_peer_id1TousersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUpsertWithoutPeers_peers_fk_peer_id2TousersInput = {
@@ -913,15 +922,15 @@ export type usersUpdateWithoutPeers_peers_fk_peer_id2TousersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutPeers_peers_fk_peer_id2TousersInput = {
@@ -931,15 +940,15 @@ export type usersUncheckedUpdateWithoutPeers_peers_fk_peer_id2TousersInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutRefresh_sessionsInput = {
@@ -949,15 +958,15 @@ export type usersCreateWithoutRefresh_sessionsInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutRefresh_sessionsInput = {
@@ -967,15 +976,15 @@ export type usersUncheckedCreateWithoutRefresh_sessionsInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutRefresh_sessionsInput = {
@@ -1001,15 +1010,15 @@ export type usersUpdateWithoutRefresh_sessionsInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRefresh_sessionsInput = {
@@ -1019,15 +1028,15 @@ export type usersUncheckedUpdateWithoutRefresh_sessionsInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput = {
@@ -1037,15 +1046,15 @@ export type usersCreateWithoutPeer_requests_peer_requests_fk_recipient_idTousers
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput = {
@@ -1055,15 +1064,15 @@ export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_recipient_
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput = {
@@ -1078,15 +1087,15 @@ export type usersCreateWithoutPeer_requests_peer_requests_fk_sender_idTousersInp
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_sender_idTousersInput = {
@@ -1096,15 +1105,15 @@ export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_sender_idT
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutPeer_requests_peer_requests_fk_sender_idTousersInput = {
@@ -1130,15 +1139,15 @@ export type usersUpdateWithoutPeer_requests_peer_requests_fk_recipient_idTousers
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput = {
@@ -1148,15 +1157,15 @@ export type usersUncheckedUpdateWithoutPeer_requests_peer_requests_fk_recipient_
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUpsertWithoutPeer_requests_peer_requests_fk_sender_idTousersInput = {
@@ -1177,15 +1186,15 @@ export type usersUpdateWithoutPeer_requests_peer_requests_fk_sender_idTousersInp
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutPeer_requests_peer_requests_fk_sender_idTousersInput = {
@@ -1195,15 +1204,15 @@ export type usersUncheckedUpdateWithoutPeer_requests_peer_requests_fk_sender_idT
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutConversations_user1Input = {
@@ -1213,15 +1222,15 @@ export type usersCreateWithoutConversations_user1Input = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutConversations_user1Input = {
@@ -1231,15 +1240,15 @@ export type usersUncheckedCreateWithoutConversations_user1Input = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutConversations_user1Input = {
@@ -1254,15 +1263,15 @@ export type usersCreateWithoutConversations_user2Input = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  sent_messages?: Prisma.messagesCreateNestedManyWithoutSenderInput
 }
 
 export type usersUncheckedCreateWithoutConversations_user2Input = {
@@ -1272,15 +1281,15 @@ export type usersUncheckedCreateWithoutConversations_user2Input = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
+  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_sender_idTousersInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  sent_messages?: Prisma.messagesUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type usersCreateOrConnectWithoutConversations_user2Input = {
@@ -1306,15 +1315,15 @@ export type usersUpdateWithoutConversations_user1Input = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutConversations_user1Input = {
@@ -1324,15 +1333,15 @@ export type usersUncheckedUpdateWithoutConversations_user1Input = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUpsertWithoutConversations_user2Input = {
@@ -1353,15 +1362,15 @@ export type usersUpdateWithoutConversations_user2Input = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  sent_messages?: Prisma.messagesUpdateManyWithoutSenderNestedInput
 }
 
 export type usersUncheckedUpdateWithoutConversations_user2Input = {
@@ -1371,15 +1380,15 @@ export type usersUncheckedUpdateWithoutConversations_user2Input = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
+  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
   peer_requests_peer_requests_fk_sender_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersNestedInput
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  sent_messages?: Prisma.messagesUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type usersCreateWithoutSent_messagesInput = {
@@ -1389,6 +1398,8 @@ export type usersCreateWithoutSent_messagesInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersCreateNestedManyWithoutUsersInput
   normal_users?: Prisma.normal_usersCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
@@ -1396,8 +1407,6 @@ export type usersCreateWithoutSent_messagesInput = {
   peers_peers_fk_peer_id1Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
 }
 
 export type usersUncheckedCreateWithoutSent_messagesInput = {
@@ -1407,6 +1416,8 @@ export type usersUncheckedCreateWithoutSent_messagesInput = {
   bio: string
   updated_date?: Date | string
   deleted?: boolean
+  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
+  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
   ft_users?: Prisma.ft_usersUncheckedCreateNestedManyWithoutUsersInput
   normal_users?: Prisma.normal_usersUncheckedCreateNestedManyWithoutUsersInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedCreateNestedManyWithoutUsers_peer_requests_fk_recipient_idTousersInput
@@ -1414,8 +1425,6 @@ export type usersUncheckedCreateWithoutSent_messagesInput = {
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id1TousersInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedCreateNestedManyWithoutUsers_peers_fk_peer_id2TousersInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedCreateNestedManyWithoutUsersInput
-  conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
-  conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
 }
 
 export type usersCreateOrConnectWithoutSent_messagesInput = {
@@ -1441,6 +1450,8 @@ export type usersUpdateWithoutSent_messagesInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUpdateManyWithoutUsersNestedInput
   normal_users?: Prisma.normal_usersUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
@@ -1448,8 +1459,6 @@ export type usersUpdateWithoutSent_messagesInput = {
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUpdateManyWithoutUser2NestedInput
 }
 
 export type usersUncheckedUpdateWithoutSent_messagesInput = {
@@ -1459,6 +1468,8 @@ export type usersUncheckedUpdateWithoutSent_messagesInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   updated_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
+  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
   ft_users?: Prisma.ft_usersUncheckedUpdateManyWithoutUsersNestedInput
   normal_users?: Prisma.normal_usersUncheckedUpdateManyWithoutUsersNestedInput
   peer_requests_peer_requests_fk_recipient_idTousers?: Prisma.peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersNestedInput
@@ -1466,8 +1477,6 @@ export type usersUncheckedUpdateWithoutSent_messagesInput = {
   peers_peers_fk_peer_id1Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id1TousersNestedInput
   peers_peers_fk_peer_id2Tousers?: Prisma.peersUncheckedUpdateManyWithoutUsers_peers_fk_peer_id2TousersNestedInput
   refresh_sessions?: Prisma.refresh_sessionsUncheckedUpdateManyWithoutUsersNestedInput
-  conversations_user1?: Prisma.conversationsUncheckedUpdateManyWithoutUser1NestedInput
-  conversations_user2?: Prisma.conversationsUncheckedUpdateManyWithoutUser2NestedInput
 }
 
 
@@ -1476,29 +1485,29 @@ export type usersUncheckedUpdateWithoutSent_messagesInput = {
  */
 
 export type UsersCountOutputType = {
+  conversations_user1: number
+  conversations_user2: number
   ft_users: number
+  sent_messages: number
   normal_users: number
   peer_requests_peer_requests_fk_recipient_idTousers: number
   peer_requests_peer_requests_fk_sender_idTousers: number
   peers_peers_fk_peer_id1Tousers: number
   peers_peers_fk_peer_id2Tousers: number
   refresh_sessions: number
-  conversations_user1: number
-  conversations_user2: number
-  sent_messages: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  conversations_user1?: boolean | UsersCountOutputTypeCountConversations_user1Args
+  conversations_user2?: boolean | UsersCountOutputTypeCountConversations_user2Args
   ft_users?: boolean | UsersCountOutputTypeCountFt_usersArgs
+  sent_messages?: boolean | UsersCountOutputTypeCountSent_messagesArgs
   normal_users?: boolean | UsersCountOutputTypeCountNormal_usersArgs
   peer_requests_peer_requests_fk_recipient_idTousers?: boolean | UsersCountOutputTypeCountPeer_requests_peer_requests_fk_recipient_idTousersArgs
   peer_requests_peer_requests_fk_sender_idTousers?: boolean | UsersCountOutputTypeCountPeer_requests_peer_requests_fk_sender_idTousersArgs
   peers_peers_fk_peer_id1Tousers?: boolean | UsersCountOutputTypeCountPeers_peers_fk_peer_id1TousersArgs
   peers_peers_fk_peer_id2Tousers?: boolean | UsersCountOutputTypeCountPeers_peers_fk_peer_id2TousersArgs
   refresh_sessions?: boolean | UsersCountOutputTypeCountRefresh_sessionsArgs
-  conversations_user1?: boolean | UsersCountOutputTypeCountConversations_user1Args
-  conversations_user2?: boolean | UsersCountOutputTypeCountConversations_user2Args
-  sent_messages?: boolean | UsersCountOutputTypeCountSent_messagesArgs
 }
 
 /**
@@ -1514,8 +1523,29 @@ export type UsersCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
 /**
  * UsersCountOutputType without action
  */
+export type UsersCountOutputTypeCountConversations_user1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.conversationsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountConversations_user2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.conversationsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
 export type UsersCountOutputTypeCountFt_usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ft_usersWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountSent_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.messagesWhereInput
 }
 
 /**
@@ -1560,27 +1590,6 @@ export type UsersCountOutputTypeCountRefresh_sessionsArgs<ExtArgs extends runtim
   where?: Prisma.refresh_sessionsWhereInput
 }
 
-/**
- * UsersCountOutputType without action
- */
-export type UsersCountOutputTypeCountConversations_user1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.conversationsWhereInput
-}
-
-/**
- * UsersCountOutputType without action
- */
-export type UsersCountOutputTypeCountConversations_user2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.conversationsWhereInput
-}
-
-/**
- * UsersCountOutputType without action
- */
-export type UsersCountOutputTypeCountSent_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.messagesWhereInput
-}
-
 
 export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1589,16 +1598,16 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   bio?: boolean
   updated_date?: boolean
   deleted?: boolean
+  conversations_user1?: boolean | Prisma.users$conversations_user1Args<ExtArgs>
+  conversations_user2?: boolean | Prisma.users$conversations_user2Args<ExtArgs>
   ft_users?: boolean | Prisma.users$ft_usersArgs<ExtArgs>
+  sent_messages?: boolean | Prisma.users$sent_messagesArgs<ExtArgs>
   normal_users?: boolean | Prisma.users$normal_usersArgs<ExtArgs>
   peer_requests_peer_requests_fk_recipient_idTousers?: boolean | Prisma.users$peer_requests_peer_requests_fk_recipient_idTousersArgs<ExtArgs>
   peer_requests_peer_requests_fk_sender_idTousers?: boolean | Prisma.users$peer_requests_peer_requests_fk_sender_idTousersArgs<ExtArgs>
   peers_peers_fk_peer_id1Tousers?: boolean | Prisma.users$peers_peers_fk_peer_id1TousersArgs<ExtArgs>
   peers_peers_fk_peer_id2Tousers?: boolean | Prisma.users$peers_peers_fk_peer_id2TousersArgs<ExtArgs>
   refresh_sessions?: boolean | Prisma.users$refresh_sessionsArgs<ExtArgs>
-  conversations_user1?: boolean | Prisma.users$conversations_user1Args<ExtArgs>
-  conversations_user2?: boolean | Prisma.users$conversations_user2Args<ExtArgs>
-  sent_messages?: boolean | Prisma.users$sent_messagesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -1631,16 +1640,16 @@ export type usersSelectScalar = {
 
 export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profile_image" | "user_join_date" | "bio" | "updated_date" | "deleted", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  conversations_user1?: boolean | Prisma.users$conversations_user1Args<ExtArgs>
+  conversations_user2?: boolean | Prisma.users$conversations_user2Args<ExtArgs>
   ft_users?: boolean | Prisma.users$ft_usersArgs<ExtArgs>
+  sent_messages?: boolean | Prisma.users$sent_messagesArgs<ExtArgs>
   normal_users?: boolean | Prisma.users$normal_usersArgs<ExtArgs>
   peer_requests_peer_requests_fk_recipient_idTousers?: boolean | Prisma.users$peer_requests_peer_requests_fk_recipient_idTousersArgs<ExtArgs>
   peer_requests_peer_requests_fk_sender_idTousers?: boolean | Prisma.users$peer_requests_peer_requests_fk_sender_idTousersArgs<ExtArgs>
   peers_peers_fk_peer_id1Tousers?: boolean | Prisma.users$peers_peers_fk_peer_id1TousersArgs<ExtArgs>
   peers_peers_fk_peer_id2Tousers?: boolean | Prisma.users$peers_peers_fk_peer_id2TousersArgs<ExtArgs>
   refresh_sessions?: boolean | Prisma.users$refresh_sessionsArgs<ExtArgs>
-  conversations_user1?: boolean | Prisma.users$conversations_user1Args<ExtArgs>
-  conversations_user2?: boolean | Prisma.users$conversations_user2Args<ExtArgs>
-  sent_messages?: boolean | Prisma.users$sent_messagesArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type usersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1649,16 +1658,16 @@ export type usersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "users"
   objects: {
+    conversations_user1: Prisma.$conversationsPayload<ExtArgs>[]
+    conversations_user2: Prisma.$conversationsPayload<ExtArgs>[]
     ft_users: Prisma.$ft_usersPayload<ExtArgs>[]
+    sent_messages: Prisma.$messagesPayload<ExtArgs>[]
     normal_users: Prisma.$normal_usersPayload<ExtArgs>[]
     peer_requests_peer_requests_fk_recipient_idTousers: Prisma.$peer_requestsPayload<ExtArgs>[]
     peer_requests_peer_requests_fk_sender_idTousers: Prisma.$peer_requestsPayload<ExtArgs>[]
     peers_peers_fk_peer_id1Tousers: Prisma.$peersPayload<ExtArgs>[]
     peers_peers_fk_peer_id2Tousers: Prisma.$peersPayload<ExtArgs>[]
     refresh_sessions: Prisma.$refresh_sessionsPayload<ExtArgs>[]
-    conversations_user1: Prisma.$conversationsPayload<ExtArgs>[]
-    conversations_user2: Prisma.$conversationsPayload<ExtArgs>[]
-    sent_messages: Prisma.$messagesPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
@@ -2061,16 +2070,16 @@ readonly fields: usersFieldRefs;
  */
 export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  conversations_user1<T extends Prisma.users$conversations_user1Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$conversations_user1Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$conversationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversations_user2<T extends Prisma.users$conversations_user2Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$conversations_user2Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$conversationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ft_users<T extends Prisma.users$ft_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$ft_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ft_usersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sent_messages<T extends Prisma.users$sent_messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$sent_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$messagesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   normal_users<T extends Prisma.users$normal_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$normal_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$normal_usersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   peer_requests_peer_requests_fk_recipient_idTousers<T extends Prisma.users$peer_requests_peer_requests_fk_recipient_idTousersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$peer_requests_peer_requests_fk_recipient_idTousersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$peer_requestsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   peer_requests_peer_requests_fk_sender_idTousers<T extends Prisma.users$peer_requests_peer_requests_fk_sender_idTousersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$peer_requests_peer_requests_fk_sender_idTousersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$peer_requestsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   peers_peers_fk_peer_id1Tousers<T extends Prisma.users$peers_peers_fk_peer_id1TousersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$peers_peers_fk_peer_id1TousersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$peersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   peers_peers_fk_peer_id2Tousers<T extends Prisma.users$peers_peers_fk_peer_id2TousersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$peers_peers_fk_peer_id2TousersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$peersPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refresh_sessions<T extends Prisma.users$refresh_sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$refresh_sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$refresh_sessionsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  conversations_user1<T extends Prisma.users$conversations_user1Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$conversations_user1Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$conversationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  conversations_user2<T extends Prisma.users$conversations_user2Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$conversations_user2Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$conversationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  sent_messages<T extends Prisma.users$sent_messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$sent_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$messagesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2499,6 +2508,54 @@ export type usersDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * users.conversations_user1
+ */
+export type users$conversations_user1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the conversations
+   */
+  select?: Prisma.conversationsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the conversations
+   */
+  omit?: Prisma.conversationsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.conversationsInclude<ExtArgs> | null
+  where?: Prisma.conversationsWhereInput
+  orderBy?: Prisma.conversationsOrderByWithRelationInput | Prisma.conversationsOrderByWithRelationInput[]
+  cursor?: Prisma.conversationsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationsScalarFieldEnum | Prisma.ConversationsScalarFieldEnum[]
+}
+
+/**
+ * users.conversations_user2
+ */
+export type users$conversations_user2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the conversations
+   */
+  select?: Prisma.conversationsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the conversations
+   */
+  omit?: Prisma.conversationsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.conversationsInclude<ExtArgs> | null
+  where?: Prisma.conversationsWhereInput
+  orderBy?: Prisma.conversationsOrderByWithRelationInput | Prisma.conversationsOrderByWithRelationInput[]
+  cursor?: Prisma.conversationsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationsScalarFieldEnum | Prisma.ConversationsScalarFieldEnum[]
+}
+
+/**
  * users.ft_users
  */
 export type users$ft_usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2520,6 +2577,30 @@ export type users$ft_usersArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.Ft_usersScalarFieldEnum | Prisma.Ft_usersScalarFieldEnum[]
+}
+
+/**
+ * users.sent_messages
+ */
+export type users$sent_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the messages
+   */
+  select?: Prisma.messagesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the messages
+   */
+  omit?: Prisma.messagesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.messagesInclude<ExtArgs> | null
+  where?: Prisma.messagesWhereInput
+  orderBy?: Prisma.messagesOrderByWithRelationInput | Prisma.messagesOrderByWithRelationInput[]
+  cursor?: Prisma.messagesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessagesScalarFieldEnum | Prisma.MessagesScalarFieldEnum[]
 }
 
 /**
@@ -2664,78 +2745,6 @@ export type users$refresh_sessionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.Refresh_sessionsScalarFieldEnum | Prisma.Refresh_sessionsScalarFieldEnum[]
-}
-
-/**
- * users.conversations_user1
- */
-export type users$conversations_user1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the conversations
-   */
-  select?: Prisma.conversationsSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the conversations
-   */
-  omit?: Prisma.conversationsOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.conversationsInclude<ExtArgs> | null
-  where?: Prisma.conversationsWhereInput
-  orderBy?: Prisma.conversationsOrderByWithRelationInput | Prisma.conversationsOrderByWithRelationInput[]
-  cursor?: Prisma.conversationsWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ConversationsScalarFieldEnum | Prisma.ConversationsScalarFieldEnum[]
-}
-
-/**
- * users.conversations_user2
- */
-export type users$conversations_user2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the conversations
-   */
-  select?: Prisma.conversationsSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the conversations
-   */
-  omit?: Prisma.conversationsOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.conversationsInclude<ExtArgs> | null
-  where?: Prisma.conversationsWhereInput
-  orderBy?: Prisma.conversationsOrderByWithRelationInput | Prisma.conversationsOrderByWithRelationInput[]
-  cursor?: Prisma.conversationsWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ConversationsScalarFieldEnum | Prisma.ConversationsScalarFieldEnum[]
-}
-
-/**
- * users.sent_messages
- */
-export type users$sent_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the messages
-   */
-  select?: Prisma.messagesSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the messages
-   */
-  omit?: Prisma.messagesOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.messagesInclude<ExtArgs> | null
-  where?: Prisma.messagesWhereInput
-  orderBy?: Prisma.messagesOrderByWithRelationInput | Prisma.messagesOrderByWithRelationInput[]
-  cursor?: Prisma.messagesWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.MessagesScalarFieldEnum | Prisma.MessagesScalarFieldEnum[]
 }
 
 /**

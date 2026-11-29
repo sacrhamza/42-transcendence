@@ -28,37 +28,37 @@ export type AggregateMessages = {
 
 export type MessagesAvgAggregateOutputType = {
   id: number | null
-  fk_conversation_id: number | null
   fk_sender_id: number | null
+  fk_conversation_id: number | null
 }
 
 export type MessagesSumAggregateOutputType = {
   id: bigint | null
-  fk_conversation_id: bigint | null
   fk_sender_id: bigint | null
+  fk_conversation_id: bigint | null
 }
 
 export type MessagesMinAggregateOutputType = {
   id: bigint | null
-  fk_conversation_id: bigint | null
   fk_sender_id: bigint | null
-  content: string | null
+  fk_conversation_id: bigint | null
+  body: string | null
   created_at: Date | null
 }
 
 export type MessagesMaxAggregateOutputType = {
   id: bigint | null
-  fk_conversation_id: bigint | null
   fk_sender_id: bigint | null
-  content: string | null
+  fk_conversation_id: bigint | null
+  body: string | null
   created_at: Date | null
 }
 
 export type MessagesCountAggregateOutputType = {
   id: number
-  fk_conversation_id: number
   fk_sender_id: number
-  content: number
+  fk_conversation_id: number
+  body: number
   created_at: number
   _all: number
 }
@@ -66,37 +66,37 @@ export type MessagesCountAggregateOutputType = {
 
 export type MessagesAvgAggregateInputType = {
   id?: true
-  fk_conversation_id?: true
   fk_sender_id?: true
+  fk_conversation_id?: true
 }
 
 export type MessagesSumAggregateInputType = {
   id?: true
-  fk_conversation_id?: true
   fk_sender_id?: true
+  fk_conversation_id?: true
 }
 
 export type MessagesMinAggregateInputType = {
   id?: true
-  fk_conversation_id?: true
   fk_sender_id?: true
-  content?: true
+  fk_conversation_id?: true
+  body?: true
   created_at?: true
 }
 
 export type MessagesMaxAggregateInputType = {
   id?: true
-  fk_conversation_id?: true
   fk_sender_id?: true
-  content?: true
+  fk_conversation_id?: true
+  body?: true
   created_at?: true
 }
 
 export type MessagesCountAggregateInputType = {
   id?: true
-  fk_conversation_id?: true
   fk_sender_id?: true
-  content?: true
+  fk_conversation_id?: true
+  body?: true
   created_at?: true
   _all?: true
 }
@@ -189,9 +189,9 @@ export type messagesGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type MessagesGroupByOutputType = {
   id: bigint
-  fk_conversation_id: bigint
   fk_sender_id: bigint
-  content: string
+  fk_conversation_id: bigint
+  body: string
   created_at: Date
   _count: MessagesCountAggregateOutputType | null
   _avg: MessagesAvgAggregateOutputType | null
@@ -220,9 +220,9 @@ export type messagesWhereInput = {
   OR?: Prisma.messagesWhereInput[]
   NOT?: Prisma.messagesWhereInput | Prisma.messagesWhereInput[]
   id?: Prisma.BigIntFilter<"messages"> | bigint | number
-  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
   fk_sender_id?: Prisma.BigIntFilter<"messages"> | bigint | number
-  content?: Prisma.StringFilter<"messages"> | string
+  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
+  body?: Prisma.StringFilter<"messages"> | string
   created_at?: Prisma.DateTimeFilter<"messages"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationsScalarRelationFilter, Prisma.conversationsWhereInput>
   sender?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -230,9 +230,9 @@ export type messagesWhereInput = {
 
 export type messagesOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
+  body?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   conversation?: Prisma.conversationsOrderByWithRelationInput
   sender?: Prisma.usersOrderByWithRelationInput
@@ -243,9 +243,9 @@ export type messagesWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.messagesWhereInput | Prisma.messagesWhereInput[]
   OR?: Prisma.messagesWhereInput[]
   NOT?: Prisma.messagesWhereInput | Prisma.messagesWhereInput[]
-  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
   fk_sender_id?: Prisma.BigIntFilter<"messages"> | bigint | number
-  content?: Prisma.StringFilter<"messages"> | string
+  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
+  body?: Prisma.StringFilter<"messages"> | string
   created_at?: Prisma.DateTimeFilter<"messages"> | Date | string
   conversation?: Prisma.XOR<Prisma.ConversationsScalarRelationFilter, Prisma.conversationsWhereInput>
   sender?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
@@ -253,9 +253,9 @@ export type messagesWhereUniqueInput = Prisma.AtLeast<{
 
 export type messagesOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
+  body?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.messagesCountOrderByAggregateInput
   _avg?: Prisma.messagesAvgOrderByAggregateInput
@@ -269,15 +269,15 @@ export type messagesScalarWhereWithAggregatesInput = {
   OR?: Prisma.messagesScalarWhereWithAggregatesInput[]
   NOT?: Prisma.messagesScalarWhereWithAggregatesInput | Prisma.messagesScalarWhereWithAggregatesInput[]
   id?: Prisma.BigIntWithAggregatesFilter<"messages"> | bigint | number
-  fk_conversation_id?: Prisma.BigIntWithAggregatesFilter<"messages"> | bigint | number
   fk_sender_id?: Prisma.BigIntWithAggregatesFilter<"messages"> | bigint | number
-  content?: Prisma.StringWithAggregatesFilter<"messages"> | string
+  fk_conversation_id?: Prisma.BigIntWithAggregatesFilter<"messages"> | bigint | number
+  body?: Prisma.StringWithAggregatesFilter<"messages"> | string
   created_at?: Prisma.DateTimeWithAggregatesFilter<"messages"> | Date | string
 }
 
 export type messagesCreateInput = {
   id?: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
   conversation: Prisma.conversationsCreateNestedOneWithoutMessagesInput
   sender: Prisma.usersCreateNestedOneWithoutSent_messagesInput
@@ -285,15 +285,15 @@ export type messagesCreateInput = {
 
 export type messagesUncheckedCreateInput = {
   id?: bigint | number
-  fk_conversation_id: bigint | number
   fk_sender_id: bigint | number
-  content: string
+  fk_conversation_id: bigint | number
+  body: string
   created_at?: Date | string
 }
 
 export type messagesUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.conversationsUpdateOneRequiredWithoutMessagesNestedInput
   sender?: Prisma.usersUpdateOneRequiredWithoutSent_messagesNestedInput
@@ -301,31 +301,31 @@ export type messagesUpdateInput = {
 
 export type messagesUncheckedUpdateInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type messagesCreateManyInput = {
   id?: bigint | number
-  fk_conversation_id: bigint | number
   fk_sender_id: bigint | number
-  content: string
+  fk_conversation_id: bigint | number
+  body: string
   created_at?: Date | string
 }
 
 export type messagesUpdateManyMutationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type messagesUncheckedUpdateManyInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -341,38 +341,38 @@ export type messagesOrderByRelationAggregateInput = {
 
 export type messagesCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
+  body?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type messagesAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
 }
 
 export type messagesMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
+  body?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type messagesMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
-  content?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
+  body?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type messagesSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  fk_conversation_id?: Prisma.SortOrder
   fk_sender_id?: Prisma.SortOrder
+  fk_conversation_id?: Prisma.SortOrder
 }
 
 export type messagesCreateNestedManyWithoutSenderInput = {
@@ -461,7 +461,7 @@ export type messagesUncheckedUpdateManyWithoutConversationNestedInput = {
 
 export type messagesCreateWithoutSenderInput = {
   id?: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
   conversation: Prisma.conversationsCreateNestedOneWithoutMessagesInput
 }
@@ -469,7 +469,7 @@ export type messagesCreateWithoutSenderInput = {
 export type messagesUncheckedCreateWithoutSenderInput = {
   id?: bigint | number
   fk_conversation_id: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
 }
 
@@ -504,15 +504,15 @@ export type messagesScalarWhereInput = {
   OR?: Prisma.messagesScalarWhereInput[]
   NOT?: Prisma.messagesScalarWhereInput | Prisma.messagesScalarWhereInput[]
   id?: Prisma.BigIntFilter<"messages"> | bigint | number
-  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
   fk_sender_id?: Prisma.BigIntFilter<"messages"> | bigint | number
-  content?: Prisma.StringFilter<"messages"> | string
+  fk_conversation_id?: Prisma.BigIntFilter<"messages"> | bigint | number
+  body?: Prisma.StringFilter<"messages"> | string
   created_at?: Prisma.DateTimeFilter<"messages"> | Date | string
 }
 
 export type messagesCreateWithoutConversationInput = {
   id?: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
   sender: Prisma.usersCreateNestedOneWithoutSent_messagesInput
 }
@@ -520,7 +520,7 @@ export type messagesCreateWithoutConversationInput = {
 export type messagesUncheckedCreateWithoutConversationInput = {
   id?: bigint | number
   fk_sender_id: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
 }
 
@@ -553,13 +553,13 @@ export type messagesUpdateManyWithWhereWithoutConversationInput = {
 export type messagesCreateManySenderInput = {
   id?: bigint | number
   fk_conversation_id: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
 }
 
 export type messagesUpdateWithoutSenderInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.conversationsUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -567,27 +567,27 @@ export type messagesUpdateWithoutSenderInput = {
 export type messagesUncheckedUpdateWithoutSenderInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type messagesUncheckedUpdateManyWithoutSenderInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_conversation_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type messagesCreateManyConversationInput = {
   id?: bigint | number
   fk_sender_id: bigint | number
-  content: string
+  body: string
   created_at?: Date | string
 }
 
 export type messagesUpdateWithoutConversationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.usersUpdateOneRequiredWithoutSent_messagesNestedInput
 }
@@ -595,14 +595,14 @@ export type messagesUpdateWithoutConversationInput = {
 export type messagesUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type messagesUncheckedUpdateManyWithoutConversationInput = {
   id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  content?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -610,9 +610,9 @@ export type messagesUncheckedUpdateManyWithoutConversationInput = {
 
 export type messagesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  fk_conversation_id?: boolean
   fk_sender_id?: boolean
-  content?: boolean
+  fk_conversation_id?: boolean
+  body?: boolean
   created_at?: boolean
   conversation?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -620,9 +620,9 @@ export type messagesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type messagesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  fk_conversation_id?: boolean
   fk_sender_id?: boolean
-  content?: boolean
+  fk_conversation_id?: boolean
+  body?: boolean
   created_at?: boolean
   conversation?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -630,9 +630,9 @@ export type messagesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type messagesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  fk_conversation_id?: boolean
   fk_sender_id?: boolean
-  content?: boolean
+  fk_conversation_id?: boolean
+  body?: boolean
   created_at?: boolean
   conversation?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -640,13 +640,13 @@ export type messagesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type messagesSelectScalar = {
   id?: boolean
-  fk_conversation_id?: boolean
   fk_sender_id?: boolean
-  content?: boolean
+  fk_conversation_id?: boolean
+  body?: boolean
   created_at?: boolean
 }
 
-export type messagesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fk_conversation_id" | "fk_sender_id" | "content" | "created_at", ExtArgs["result"]["messages"]>
+export type messagesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fk_sender_id" | "fk_conversation_id" | "body" | "created_at", ExtArgs["result"]["messages"]>
 export type messagesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.conversationsDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -668,9 +668,9 @@ export type $messagesPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
-    fk_conversation_id: bigint
     fk_sender_id: bigint
-    content: string
+    fk_conversation_id: bigint
+    body: string
     created_at: Date
   }, ExtArgs["result"]["messages"]>
   composites: {}
@@ -1098,9 +1098,9 @@ export interface Prisma__messagesClient<T, Null = never, ExtArgs extends runtime
  */
 export interface messagesFieldRefs {
   readonly id: Prisma.FieldRef<"messages", 'BigInt'>
-  readonly fk_conversation_id: Prisma.FieldRef<"messages", 'BigInt'>
   readonly fk_sender_id: Prisma.FieldRef<"messages", 'BigInt'>
-  readonly content: Prisma.FieldRef<"messages", 'String'>
+  readonly fk_conversation_id: Prisma.FieldRef<"messages", 'BigInt'>
+  readonly body: Prisma.FieldRef<"messages", 'String'>
   readonly created_at: Prisma.FieldRef<"messages", 'DateTime'>
 }
     

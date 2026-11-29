@@ -39,19 +39,19 @@ export type Peer_requestsSumAggregateOutputType = {
 export type Peer_requestsMinAggregateOutputType = {
   fk_sender_id: bigint | null
   fk_recipient_id: bigint | null
-  time: Date | null
+  requested_at: Date | null
 }
 
 export type Peer_requestsMaxAggregateOutputType = {
   fk_sender_id: bigint | null
   fk_recipient_id: bigint | null
-  time: Date | null
+  requested_at: Date | null
 }
 
 export type Peer_requestsCountAggregateOutputType = {
   fk_sender_id: number
   fk_recipient_id: number
-  time: number
+  requested_at: number
   _all: number
 }
 
@@ -69,19 +69,19 @@ export type Peer_requestsSumAggregateInputType = {
 export type Peer_requestsMinAggregateInputType = {
   fk_sender_id?: true
   fk_recipient_id?: true
-  time?: true
+  requested_at?: true
 }
 
 export type Peer_requestsMaxAggregateInputType = {
   fk_sender_id?: true
   fk_recipient_id?: true
-  time?: true
+  requested_at?: true
 }
 
 export type Peer_requestsCountAggregateInputType = {
   fk_sender_id?: true
   fk_recipient_id?: true
-  time?: true
+  requested_at?: true
   _all?: true
 }
 
@@ -174,7 +174,7 @@ export type peer_requestsGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type Peer_requestsGroupByOutputType = {
   fk_sender_id: bigint
   fk_recipient_id: bigint
-  time: Date
+  requested_at: Date
   _count: Peer_requestsCountAggregateOutputType | null
   _avg: Peer_requestsAvgAggregateOutputType | null
   _sum: Peer_requestsSumAggregateOutputType | null
@@ -203,7 +203,7 @@ export type peer_requestsWhereInput = {
   NOT?: Prisma.peer_requestsWhereInput | Prisma.peer_requestsWhereInput[]
   fk_sender_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
   fk_recipient_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
-  time?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
+  requested_at?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
   users_peer_requests_fk_recipient_idTousers?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   users_peer_requests_fk_sender_idTousers?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }
@@ -211,7 +211,7 @@ export type peer_requestsWhereInput = {
 export type peer_requestsOrderByWithRelationInput = {
   fk_sender_id?: Prisma.SortOrder
   fk_recipient_id?: Prisma.SortOrder
-  time?: Prisma.SortOrder
+  requested_at?: Prisma.SortOrder
   users_peer_requests_fk_recipient_idTousers?: Prisma.usersOrderByWithRelationInput
   users_peer_requests_fk_sender_idTousers?: Prisma.usersOrderByWithRelationInput
 }
@@ -223,7 +223,7 @@ export type peer_requestsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.peer_requestsWhereInput | Prisma.peer_requestsWhereInput[]
   fk_sender_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
   fk_recipient_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
-  time?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
+  requested_at?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
   users_peer_requests_fk_recipient_idTousers?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   users_peer_requests_fk_sender_idTousers?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }, "fk_sender_id_fk_recipient_id">
@@ -231,7 +231,7 @@ export type peer_requestsWhereUniqueInput = Prisma.AtLeast<{
 export type peer_requestsOrderByWithAggregationInput = {
   fk_sender_id?: Prisma.SortOrder
   fk_recipient_id?: Prisma.SortOrder
-  time?: Prisma.SortOrder
+  requested_at?: Prisma.SortOrder
   _count?: Prisma.peer_requestsCountOrderByAggregateInput
   _avg?: Prisma.peer_requestsAvgOrderByAggregateInput
   _max?: Prisma.peer_requestsMaxOrderByAggregateInput
@@ -245,23 +245,23 @@ export type peer_requestsScalarWhereWithAggregatesInput = {
   NOT?: Prisma.peer_requestsScalarWhereWithAggregatesInput | Prisma.peer_requestsScalarWhereWithAggregatesInput[]
   fk_sender_id?: Prisma.BigIntWithAggregatesFilter<"peer_requests"> | bigint | number
   fk_recipient_id?: Prisma.BigIntWithAggregatesFilter<"peer_requests"> | bigint | number
-  time?: Prisma.DateTimeWithAggregatesFilter<"peer_requests"> | Date | string
+  requested_at?: Prisma.DateTimeWithAggregatesFilter<"peer_requests"> | Date | string
 }
 
 export type peer_requestsCreateInput = {
-  time?: Date | string
-  users_peer_requests_fk_recipient_idTousers?: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput
-  users_peer_requests_fk_sender_idTousers?: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_sender_idTousersInput
+  requested_at?: Date | string
+  users_peer_requests_fk_recipient_idTousers: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput
+  users_peer_requests_fk_sender_idTousers: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_sender_idTousersInput
 }
 
 export type peer_requestsUncheckedCreateInput = {
-  fk_sender_id?: bigint | number
-  fk_recipient_id?: bigint | number
-  time?: Date | string
+  fk_sender_id: bigint | number
+  fk_recipient_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsUpdateInput = {
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users_peer_requests_fk_recipient_idTousers?: Prisma.usersUpdateOneRequiredWithoutPeer_requests_peer_requests_fk_recipient_idTousersNestedInput
   users_peer_requests_fk_sender_idTousers?: Prisma.usersUpdateOneRequiredWithoutPeer_requests_peer_requests_fk_sender_idTousersNestedInput
 }
@@ -269,23 +269,23 @@ export type peer_requestsUpdateInput = {
 export type peer_requestsUncheckedUpdateInput = {
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_recipient_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type peer_requestsCreateManyInput = {
-  fk_sender_id?: bigint | number
-  fk_recipient_id?: bigint | number
-  time?: Date | string
+  fk_sender_id: bigint | number
+  fk_recipient_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsUpdateManyMutationInput = {
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type peer_requestsUncheckedUpdateManyInput = {
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   fk_recipient_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type Peer_requestsListRelationFilter = {
@@ -306,7 +306,7 @@ export type peer_requestsFk_sender_idFk_recipient_idCompoundUniqueInput = {
 export type peer_requestsCountOrderByAggregateInput = {
   fk_sender_id?: Prisma.SortOrder
   fk_recipient_id?: Prisma.SortOrder
-  time?: Prisma.SortOrder
+  requested_at?: Prisma.SortOrder
 }
 
 export type peer_requestsAvgOrderByAggregateInput = {
@@ -317,13 +317,13 @@ export type peer_requestsAvgOrderByAggregateInput = {
 export type peer_requestsMaxOrderByAggregateInput = {
   fk_sender_id?: Prisma.SortOrder
   fk_recipient_id?: Prisma.SortOrder
-  time?: Prisma.SortOrder
+  requested_at?: Prisma.SortOrder
 }
 
 export type peer_requestsMinOrderByAggregateInput = {
   fk_sender_id?: Prisma.SortOrder
   fk_recipient_id?: Prisma.SortOrder
-  time?: Prisma.SortOrder
+  requested_at?: Prisma.SortOrder
 }
 
 export type peer_requestsSumOrderByAggregateInput = {
@@ -416,13 +416,13 @@ export type peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender
 }
 
 export type peer_requestsCreateWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
-  time?: Date | string
-  users_peer_requests_fk_sender_idTousers?: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_sender_idTousersInput
+  requested_at?: Date | string
+  users_peer_requests_fk_sender_idTousers: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_sender_idTousersInput
 }
 
 export type peer_requestsUncheckedCreateWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
-  fk_sender_id?: bigint | number
-  time?: Date | string
+  fk_sender_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsCreateOrConnectWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
@@ -436,13 +436,13 @@ export type peer_requestsCreateManyUsers_peer_requests_fk_recipient_idTousersInp
 }
 
 export type peer_requestsCreateWithoutUsers_peer_requests_fk_sender_idTousersInput = {
-  time?: Date | string
-  users_peer_requests_fk_recipient_idTousers?: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput
+  requested_at?: Date | string
+  users_peer_requests_fk_recipient_idTousers: Prisma.usersCreateNestedOneWithoutPeer_requests_peer_requests_fk_recipient_idTousersInput
 }
 
 export type peer_requestsUncheckedCreateWithoutUsers_peer_requests_fk_sender_idTousersInput = {
-  fk_recipient_id?: bigint | number
-  time?: Date | string
+  fk_recipient_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsCreateOrConnectWithoutUsers_peer_requests_fk_sender_idTousersInput = {
@@ -477,7 +477,7 @@ export type peer_requestsScalarWhereInput = {
   NOT?: Prisma.peer_requestsScalarWhereInput | Prisma.peer_requestsScalarWhereInput[]
   fk_sender_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
   fk_recipient_id?: Prisma.BigIntFilter<"peer_requests"> | bigint | number
-  time?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
+  requested_at?: Prisma.DateTimeFilter<"peer_requests"> | Date | string
 }
 
 export type peer_requestsUpsertWithWhereUniqueWithoutUsers_peer_requests_fk_sender_idTousersInput = {
@@ -497,43 +497,43 @@ export type peer_requestsUpdateManyWithWhereWithoutUsers_peer_requests_fk_sender
 }
 
 export type peer_requestsCreateManyUsers_peer_requests_fk_recipient_idTousersInput = {
-  fk_sender_id?: bigint | number
-  time?: Date | string
+  fk_sender_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsCreateManyUsers_peer_requests_fk_sender_idTousersInput = {
-  fk_recipient_id?: bigint | number
-  time?: Date | string
+  fk_recipient_id: bigint | number
+  requested_at?: Date | string
 }
 
 export type peer_requestsUpdateWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users_peer_requests_fk_sender_idTousers?: Prisma.usersUpdateOneRequiredWithoutPeer_requests_peer_requests_fk_sender_idTousersNestedInput
 }
 
 export type peer_requestsUncheckedUpdateWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_recipient_idTousersInput = {
   fk_sender_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type peer_requestsUpdateWithoutUsers_peer_requests_fk_sender_idTousersInput = {
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users_peer_requests_fk_recipient_idTousers?: Prisma.usersUpdateOneRequiredWithoutPeer_requests_peer_requests_fk_recipient_idTousersNestedInput
 }
 
 export type peer_requestsUncheckedUpdateWithoutUsers_peer_requests_fk_sender_idTousersInput = {
   fk_recipient_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender_idTousersInput = {
   fk_recipient_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  time?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requested_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -541,7 +541,7 @@ export type peer_requestsUncheckedUpdateManyWithoutUsers_peer_requests_fk_sender
 export type peer_requestsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_sender_id?: boolean
   fk_recipient_id?: boolean
-  time?: boolean
+  requested_at?: boolean
   users_peer_requests_fk_recipient_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   users_peer_requests_fk_sender_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["peer_requests"]>
@@ -549,7 +549,7 @@ export type peer_requestsSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type peer_requestsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_sender_id?: boolean
   fk_recipient_id?: boolean
-  time?: boolean
+  requested_at?: boolean
   users_peer_requests_fk_recipient_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   users_peer_requests_fk_sender_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["peer_requests"]>
@@ -557,7 +557,7 @@ export type peer_requestsSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 export type peer_requestsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_sender_id?: boolean
   fk_recipient_id?: boolean
-  time?: boolean
+  requested_at?: boolean
   users_peer_requests_fk_recipient_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   users_peer_requests_fk_sender_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["peer_requests"]>
@@ -565,10 +565,10 @@ export type peer_requestsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type peer_requestsSelectScalar = {
   fk_sender_id?: boolean
   fk_recipient_id?: boolean
-  time?: boolean
+  requested_at?: boolean
 }
 
-export type peer_requestsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fk_sender_id" | "fk_recipient_id" | "time", ExtArgs["result"]["peer_requests"]>
+export type peer_requestsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fk_sender_id" | "fk_recipient_id" | "requested_at", ExtArgs["result"]["peer_requests"]>
 export type peer_requestsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users_peer_requests_fk_recipient_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   users_peer_requests_fk_sender_idTousers?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -591,7 +591,7 @@ export type $peer_requestsPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     fk_sender_id: bigint
     fk_recipient_id: bigint
-    time: Date
+    requested_at: Date
   }, ExtArgs["result"]["peer_requests"]>
   composites: {}
 }
@@ -1019,7 +1019,7 @@ export interface Prisma__peer_requestsClient<T, Null = never, ExtArgs extends ru
 export interface peer_requestsFieldRefs {
   readonly fk_sender_id: Prisma.FieldRef<"peer_requests", 'BigInt'>
   readonly fk_recipient_id: Prisma.FieldRef<"peer_requests", 'BigInt'>
-  readonly time: Prisma.FieldRef<"peer_requests", 'DateTime'>
+  readonly requested_at: Prisma.FieldRef<"peer_requests", 'DateTime'>
 }
     
 

@@ -25,9 +25,9 @@ services:
       SMTP_FROM: "${SMTP_FROM}" 
       JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
       JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
-      # INTRA_UID: "${INTRA_UID:?INTRA_UID is required}"
-      # INTRA_SECRET: "${INTRA_SECRET:?INTRA_SECRET is required}"
-      # INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
+      INTRA_UID: "${INTRA_UID:?INTRA_UID is required}"
+      INTRA_SECRET: "${INTRA_SECRET:?INTRA_SECRET is required}"
+      INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
     secrets:

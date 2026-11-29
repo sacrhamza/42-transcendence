@@ -168,7 +168,7 @@ export class ChatService {
       created_at: Date;
       fk_conversation_id: bigint;
       fk_sender_id: bigint;
-      content: string;
+      body: string;
     };
 
     try {
@@ -176,7 +176,7 @@ export class ChatService {
         data: {
           fk_conversation_id: conversationId,
           fk_sender_id: senderId,
-          content: content,
+          body: content,
         },
       });
     } catch (err) {

@@ -82,9 +82,9 @@ export class AuthService {
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
     // we should check also if the user is deleted or not !
-    if (user.users.deleted) throw new ForbiddenException('Account deactivated');
+    if (user.users?.deleted) throw new ForbiddenException('Account deactivated');
 
-    const is_valid_pass = await bcrypt.compare(data.password, user.password);
+    const is_valid_pass = await bcrypt.compare(data.password, user.passwd);
     if (!is_valid_pass) throw new UnauthorizedException('Invalid credentials');
 
     const accessToken = await this.jwtservice.signAsync(
@@ -310,7 +310,7 @@ export class AuthService {
     // create a service that generate a token in the redis
     await this.emailverification.createPendingForgotPassword(
       check_user.mail,
-      check_user.name,
+      check_user.username ,
     );
   }
 
@@ -322,7 +322,7 @@ export class AuthService {
     const user = await this.userservice.findByEmailForAuth(email);
     if (!user) throw new NotFoundException('User not found');
 
-    const is_same_password = await bcrypt.compare(newPassword, user.password);
+    const is_same_password = await bcrypt.compare(newPassword, user.passwd);
     if (is_same_password)
       throw new BadRequestException(
         'New password cannot be the same as the old password',

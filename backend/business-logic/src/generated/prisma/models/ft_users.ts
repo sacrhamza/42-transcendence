@@ -39,19 +39,19 @@ export type Ft_usersSumAggregateOutputType = {
 export type Ft_usersMinAggregateOutputType = {
   fk_user_id: bigint | null
   intra_id: bigint | null
-  name: string | null
+  username: string | null
 }
 
 export type Ft_usersMaxAggregateOutputType = {
   fk_user_id: bigint | null
   intra_id: bigint | null
-  name: string | null
+  username: string | null
 }
 
 export type Ft_usersCountAggregateOutputType = {
   fk_user_id: number
   intra_id: number
-  name: number
+  username: number
   _all: number
 }
 
@@ -69,19 +69,19 @@ export type Ft_usersSumAggregateInputType = {
 export type Ft_usersMinAggregateInputType = {
   fk_user_id?: true
   intra_id?: true
-  name?: true
+  username?: true
 }
 
 export type Ft_usersMaxAggregateInputType = {
   fk_user_id?: true
   intra_id?: true
-  name?: true
+  username?: true
 }
 
 export type Ft_usersCountAggregateInputType = {
   fk_user_id?: true
   intra_id?: true
-  name?: true
+  username?: true
   _all?: true
 }
 
@@ -172,9 +172,9 @@ export type ft_usersGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type Ft_usersGroupByOutputType = {
-  fk_user_id: bigint
+  fk_user_id: bigint | null
   intra_id: bigint
-  name: string
+  username: string
   _count: Ft_usersCountAggregateOutputType | null
   _avg: Ft_usersAvgAggregateOutputType | null
   _sum: Ft_usersSumAggregateOutputType | null
@@ -201,33 +201,33 @@ export type ft_usersWhereInput = {
   AND?: Prisma.ft_usersWhereInput | Prisma.ft_usersWhereInput[]
   OR?: Prisma.ft_usersWhereInput[]
   NOT?: Prisma.ft_usersWhereInput | Prisma.ft_usersWhereInput[]
-  fk_user_id?: Prisma.BigIntFilter<"ft_users"> | bigint | number
+  fk_user_id?: Prisma.BigIntNullableFilter<"ft_users"> | bigint | number | null
   intra_id?: Prisma.BigIntFilter<"ft_users"> | bigint | number
-  name?: Prisma.StringFilter<"ft_users"> | string
-  users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+  username?: Prisma.StringFilter<"ft_users"> | string
+  users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
 }
 
 export type ft_usersOrderByWithRelationInput = {
-  fk_user_id?: Prisma.SortOrder
+  fk_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
   intra_id?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
 }
 
 export type ft_usersWhereUniqueInput = Prisma.AtLeast<{
   intra_id?: bigint | number
-  name?: string
+  username?: string
   AND?: Prisma.ft_usersWhereInput | Prisma.ft_usersWhereInput[]
   OR?: Prisma.ft_usersWhereInput[]
   NOT?: Prisma.ft_usersWhereInput | Prisma.ft_usersWhereInput[]
-  fk_user_id?: Prisma.BigIntFilter<"ft_users"> | bigint | number
-  users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
-}, "intra_id" | "name">
+  fk_user_id?: Prisma.BigIntNullableFilter<"ft_users"> | bigint | number | null
+  users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
+}, "intra_id" | "username">
 
 export type ft_usersOrderByWithAggregationInput = {
-  fk_user_id?: Prisma.SortOrder
+  fk_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
   intra_id?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   _count?: Prisma.ft_usersCountOrderByAggregateInput
   _avg?: Prisma.ft_usersAvgOrderByAggregateInput
   _max?: Prisma.ft_usersMaxOrderByAggregateInput
@@ -239,56 +239,56 @@ export type ft_usersScalarWhereWithAggregatesInput = {
   AND?: Prisma.ft_usersScalarWhereWithAggregatesInput | Prisma.ft_usersScalarWhereWithAggregatesInput[]
   OR?: Prisma.ft_usersScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ft_usersScalarWhereWithAggregatesInput | Prisma.ft_usersScalarWhereWithAggregatesInput[]
-  fk_user_id?: Prisma.BigIntWithAggregatesFilter<"ft_users"> | bigint | number
+  fk_user_id?: Prisma.BigIntNullableWithAggregatesFilter<"ft_users"> | bigint | number | null
   intra_id?: Prisma.BigIntWithAggregatesFilter<"ft_users"> | bigint | number
-  name?: Prisma.StringWithAggregatesFilter<"ft_users"> | string
+  username?: Prisma.StringWithAggregatesFilter<"ft_users"> | string
 }
 
 export type ft_usersCreateInput = {
-  intra_id?: bigint | number
-  name: string
+  intra_id: bigint | number
+  username: string
   users?: Prisma.usersCreateNestedOneWithoutFt_usersInput
 }
 
 export type ft_usersUncheckedCreateInput = {
-  fk_user_id?: bigint | number
-  intra_id?: bigint | number
-  name: string
+  fk_user_id?: bigint | number | null
+  intra_id: bigint | number
+  username: string
 }
 
 export type ft_usersUpdateInput = {
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  users?: Prisma.usersUpdateOneRequiredWithoutFt_usersNestedInput
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  users?: Prisma.usersUpdateOneWithoutFt_usersNestedInput
 }
 
 export type ft_usersUncheckedUpdateInput = {
-  fk_user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fk_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ft_usersCreateManyInput = {
-  fk_user_id?: bigint | number
-  intra_id?: bigint | number
-  name: string
+  fk_user_id?: bigint | number | null
+  intra_id: bigint | number
+  username: string
 }
 
 export type ft_usersUpdateManyMutationInput = {
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ft_usersUncheckedUpdateManyInput = {
-  fk_user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  fk_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ft_usersCountOrderByAggregateInput = {
   fk_user_id?: Prisma.SortOrder
   intra_id?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  username?: Prisma.SortOrder
 }
 
 export type ft_usersAvgOrderByAggregateInput = {
@@ -299,13 +299,13 @@ export type ft_usersAvgOrderByAggregateInput = {
 export type ft_usersMaxOrderByAggregateInput = {
   fk_user_id?: Prisma.SortOrder
   intra_id?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  username?: Prisma.SortOrder
 }
 
 export type ft_usersMinOrderByAggregateInput = {
   fk_user_id?: Prisma.SortOrder
   intra_id?: Prisma.SortOrder
-  name?: Prisma.SortOrder
+  username?: Prisma.SortOrder
 }
 
 export type ft_usersSumOrderByAggregateInput = {
@@ -333,6 +333,14 @@ export type BigIntFieldUpdateOperationsInput = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
 }
 
 export type ft_usersCreateNestedManyWithoutUsersInput = {
@@ -378,13 +386,13 @@ export type ft_usersUncheckedUpdateManyWithoutUsersNestedInput = {
 }
 
 export type ft_usersCreateWithoutUsersInput = {
-  intra_id?: bigint | number
-  name: string
+  intra_id: bigint | number
+  username: string
 }
 
 export type ft_usersUncheckedCreateWithoutUsersInput = {
-  intra_id?: bigint | number
-  name: string
+  intra_id: bigint | number
+  username: string
 }
 
 export type ft_usersCreateOrConnectWithoutUsersInput = {
@@ -417,29 +425,29 @@ export type ft_usersScalarWhereInput = {
   AND?: Prisma.ft_usersScalarWhereInput | Prisma.ft_usersScalarWhereInput[]
   OR?: Prisma.ft_usersScalarWhereInput[]
   NOT?: Prisma.ft_usersScalarWhereInput | Prisma.ft_usersScalarWhereInput[]
-  fk_user_id?: Prisma.BigIntFilter<"ft_users"> | bigint | number
+  fk_user_id?: Prisma.BigIntNullableFilter<"ft_users"> | bigint | number | null
   intra_id?: Prisma.BigIntFilter<"ft_users"> | bigint | number
-  name?: Prisma.StringFilter<"ft_users"> | string
+  username?: Prisma.StringFilter<"ft_users"> | string
 }
 
 export type ft_usersCreateManyUsersInput = {
-  intra_id?: bigint | number
-  name: string
+  intra_id: bigint | number
+  username: string
 }
 
 export type ft_usersUpdateWithoutUsersInput = {
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ft_usersUncheckedUpdateWithoutUsersInput = {
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ft_usersUncheckedUpdateManyWithoutUsersInput = {
   intra_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -447,50 +455,50 @@ export type ft_usersUncheckedUpdateManyWithoutUsersInput = {
 export type ft_usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_user_id?: boolean
   intra_id?: boolean
-  name?: boolean
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  username?: boolean
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }, ExtArgs["result"]["ft_users"]>
 
 export type ft_usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_user_id?: boolean
   intra_id?: boolean
-  name?: boolean
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  username?: boolean
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }, ExtArgs["result"]["ft_users"]>
 
 export type ft_usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   fk_user_id?: boolean
   intra_id?: boolean
-  name?: boolean
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  username?: boolean
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }, ExtArgs["result"]["ft_users"]>
 
 export type ft_usersSelectScalar = {
   fk_user_id?: boolean
   intra_id?: boolean
-  name?: boolean
+  username?: boolean
 }
 
-export type ft_usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fk_user_id" | "intra_id" | "name", ExtArgs["result"]["ft_users"]>
+export type ft_usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fk_user_id" | "intra_id" | "username", ExtArgs["result"]["ft_users"]>
 export type ft_usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }
 export type ft_usersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }
 export type ft_usersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  users?: boolean | Prisma.ft_users$usersArgs<ExtArgs>
 }
 
 export type $ft_usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ft_users"
   objects: {
-    users: Prisma.$usersPayload<ExtArgs>
+    users: Prisma.$usersPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    fk_user_id: bigint
+    fk_user_id: bigint | null
     intra_id: bigint
-    name: string
+    username: string
   }, ExtArgs["result"]["ft_users"]>
   composites: {}
 }
@@ -885,7 +893,7 @@ readonly fields: ft_usersFieldRefs;
  */
 export interface Prisma__ft_usersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  users<T extends Prisma.ft_users$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ft_users$usersArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -917,7 +925,7 @@ export interface Prisma__ft_usersClient<T, Null = never, ExtArgs extends runtime
 export interface ft_usersFieldRefs {
   readonly fk_user_id: Prisma.FieldRef<"ft_users", 'BigInt'>
   readonly intra_id: Prisma.FieldRef<"ft_users", 'BigInt'>
-  readonly name: Prisma.FieldRef<"ft_users", 'String'>
+  readonly username: Prisma.FieldRef<"ft_users", 'String'>
 }
     
 
@@ -1316,6 +1324,25 @@ export type ft_usersDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many ft_users to delete.
    */
   limit?: number
+}
+
+/**
+ * ft_users.users
+ */
+export type ft_users$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the users
+   */
+  select?: Prisma.usersSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the users
+   */
+  omit?: Prisma.usersOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.usersInclude<ExtArgs> | null
+  where?: Prisma.usersWhereInput
 }
 
 /**
