@@ -142,37 +142,37 @@ services:
       - 1025:1025
 
 
-  nginx_exporter:
-    container_name: nginx_prometheus_exporter
-    image: nginx/nginx-prometheus-exporter:1.5.3
-    command:
-      - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
-      - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
-    environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
-      NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
-    ports:
-      - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
-    depends_on:
-      nginx:
-        condition: service_healthy
+  # nginx_exporter:
+  #   container_name: nginx_prometheus_exporter
+  #   image: nginx/nginx-prometheus-exporter:1.5.3
+  #   command:
+  #     - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
+  #     - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
+  #   environment:
+  #     NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
+  #     NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
+  #     NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
+  #     NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
+  #   ports:
+  #     - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
+  #   depends_on:
+  #     nginx:
+        # condition: service_healthy
 
-  redis_exporter:
-    container_name: redis_exporter
-    image: oliver006/redis_exporter
-    command:
-      - -redis.password-file=/run/secrets/redis_exporter.json
-      - -redis.addr=redis:$REDIS_PORT
-      - -check-keys=db0=names,users
-      - -basic-auth-username=hamza
-      - -basic-auth-password=9999
-    secrets:
-      - source: redis_exporter_password
-        target: /run/secrets/redis_exporter.json
-    ports:
-      - 9121:9121
+  # redis_exporter:
+  #   container_name: redis-exporter
+  #   image: oliver006/redis_exporter
+  #   command:
+  #     - -redis.password-file=/run/secrets/redis_exporter.json
+  #     - -redis.addr=redis:$REDIS_PORT
+  #     - -check-keys=db0=names,users
+  #     - -basic-auth-username=hamza
+  #     - -basic-auth-password=9999
+  #   secrets:
+  #     - source: redis_password_json
+  #       target: /run/secrets/redis_exporter.json
+  #   ports:
+  #     - 9121:9121
 
   postgres-exporter:
     container_name: postgres-exporter
@@ -194,13 +194,13 @@ services:
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
-  node-exporter:
-    container_name: node-exporter
-    image: prom/node-exporter:v1.13.1-distroless
-    volumes:
-      - '/:/host:ro,rslave'
-    command:
-      - --path.rootfs=/host
+  # node-exporter:
+  #   container_name: node-exporter
+  #   image: prom/node-exporter:v1.13.1-distroless
+  #   volumes:
+  #     - '/:/host:ro,rslave'
+  #   command:
+  #     - --path.rootfs=/host
 
   prometheus:
     container_name: prometheus
@@ -209,27 +209,33 @@ services:
       PROMETHEUS_PORT: "${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}"
     volumes:
       - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
+      - ./devops/prometheus/rules/:/etc/prometheus/rules/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
-  # grafana:
-  #   container_name: grafana
-  #   image: grafana:13.1-slim
-  #   environment:
-  #     ;
+    secrets:
+      - prometheus_user
+      - prometheus_password
+      - redis_exporter_user
+      - redis_exporter_password
 
-  alertmanager:
-    image: prom/alertmanager:v0.35.0-distroless
-    container_name: alertmanager
-    command:
-      - --web.listen-address=:${ALERTMANGER_PORT}
-      - --config.file=/etc/alertmanager/alertmanager.yml
-      - --storage.path=/alertmanager
-    ports:
-      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+
+  # alertmanager:
+  #   image: prom/alertmanager:v0.35.0-distroless
+  #   container_name: alertmanager
+  #   volumes:
+  #     - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+  #   command:
+  #     - --web.listen-address=:${ALERTMANGER_PORT}
+  #     - --config.file=/etc/alertmanager/alertmanager.yml
+  #     - --storage.path=/alertmanager
+  #   ports:
+  #     - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+  #   secrets:
+  #     - discord_webhook
 
   grafana:
     container_name: grafana
@@ -255,14 +261,17 @@ services:
 
 
   # ELK STACK
-  tokens-generator:
-    build: ./devops/elk-stack/tokens-generator/
-    volumes:
-      - ./secrets/kibana:/run/secrets/kibana/
-      - ./secrets/logstash:/run/secrets/logstash/
-      - ./devops/elk-stack/tokens-generator/tools/docker-entrypoint.sh:/bin/script.sh
-    secrets:
-      - elastic_password
+  # tokens-generator:
+    # build: ./devops/elk-stack/tokens-generator/
+    # environment:
+    #   - ELASTIC_PORT
+    #   - DEVOLEPMENT=test
+    # volumes:
+    #   - ./secrets/kibana:/run/secrets/kibana/
+    #   - ./secrets/logstash:/run/secrets/logstash/
+    #   - ./devops/elk-stack/tokens-generator/tools/docker-entrypoint.sh:/bin/script.sh
+    # secrets:
+    #   - elastic_password
 
 
   elasticsearch:
@@ -272,13 +281,12 @@ services:
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
-      # ELASTIC_USER: 'hamza'
       ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
       ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - "/tmp/elasticsearch/data:${ELASTIC_DATA_DIR}"
-      - "/tmp/elasticsearch/logs:${ELASTIC_LOGS_DIR}"
+      - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
+      - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
       - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
       - ./devops/elk-stack/elasticsearch/tools/healthcheck.sh:/bin/healthcheck.sh
     secrets:
@@ -290,7 +298,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 1.5G
     ports: ["${ELASTIC_PORT}:${ELASTIC_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s \"http://elastic:${ELASTIC_PORT}\" | grep -q 'missing authentication credentials'"]
@@ -299,8 +307,38 @@ services:
       start_period: 5s
       timeout: 20s
 
+  # kibana:
+  #   # image: docker.elastic.co/kibana/kibana-wolfi:9.5.6-amd64
+  #   build: ./devops/elk-stack/kibana/
+  #   container_name: kibana
+  #   # build: ./devops/elk-stack/kibana/
+  #   volumes:
+  #     - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml
+  #     - ./secrets/kibana/creds/:/run/secrets/kibana/
+  #   environment:
+  #     - SERVER_PORT=${KIBANA_PORT:?}
+  #     - SERVER_NAME=${KIBANA_SERVER_NAME:?}
+  #     - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+  #     # - ELASTICSEARCH_HOSTS=[""]
+  #
+  #   ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 1.5G
+
 
 secrets:
+  prometheus_password:
+    file: ./secrets/prometheus/prometheus_password
+  prometheus_user:
+    file: ./secrets/prometheus/prometheus_user
+  redis_exporter_password:
+    file: ./secrets/redis_exporter/redis_exporter_password
+  redis_exporter_user:
+    file: ./secrets/redis_exporter/redis_exporter_user
+  redis_password_json:
+    file: ./secrets/redis_exporter/redis_exporter.json
   postgres_password:
     file: ./secrets/postgresql/postgres_password
   postgres_user:
@@ -311,16 +349,14 @@ secrets:
     file: ./secrets/postgresql/suf/suf_password
   redis_password:
     file: ./secrets/redis/redis_password
-  redis_exporter_password:
-    file: ./secrets/redis_exporter/redis_exporter.json
   grafana_password:
     file: ./secrets/grafana/grafana_password
   grafana_user:
     file: ./secrets/grafana/grafana_user
-  prometheus_password:
-    file: ./secrets/prometheus/prometheus_password
   elastic_password:
-    file: ./secrets/elasticsearch/elastic_password
+    file: ./secrets/elastic/elastic_password
+  # discord_webhook:
+  #   file: ./secrets/alertmanager/discord_webhook
 
 volumes:
   db_data:

@@ -1,0 +1,7 @@
+# elasticsearch:
+  # username: elastic
+  # serviceAccountToken: 'AAEAAWVsYXN0aWMva2liYW5hL3Rlc3Q6VzNoS2tVeXZTdGF5UkFhNnBwc2Vadw'
+
+server:
+  host: '0.0.0.0'
+
