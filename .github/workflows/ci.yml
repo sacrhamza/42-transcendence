@@ -25,9 +25,9 @@ jobs:
           DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
         run:|
           if [[ "${{ job.status }}" == "success" ]]; then
-            DISCORD_HOOK="DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
+            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
           else
-            DISCORD_HOOK="DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
+            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
           fi
 
       # - name: build
