@@ -17,9 +17,21 @@ run_for_each() {
   done
 }
 
-up() {
+up-d() {
   # shellcheck disable=SC2034
   command=(compose up --build -d) services=("$@")
+  len=${#services[@]}
+  if [ "$len" -eq 0 ]
+  then
+    "${command[@]}"
+  else
+    run_for_each command services
+  fi
+}
+
+up() {
+  # shellcheck disable=SC2034
+  command=(compose up --build) services=("$@")
   len=${#services[@]}
   if [ "$len" -eq 0 ]
   then
@@ -112,7 +124,7 @@ help() {
 }
 
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re') ]]
 	then
     help
     exit 1

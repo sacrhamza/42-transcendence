@@ -46,6 +46,10 @@ ELASTIC_PORT=3000
 ELASTIC_DATA_DIR='/var/lib/elasticsearch/'
 ELASTIC_LOGS_DIR='/var/log/elasticsearch/'
 
+KIBANA_PORT=3000
+KIBANA_SERVER_NAME='kibana'
+ELASTIC_ADDR='https://elastic'
+
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
 ALERTMANGER_PORT=9121
@@ -85,17 +89,38 @@ create_pass() {
   file="$1"
   if [ -f "$1" ]
   then
-  chmod 777 "$1"
+    chmod 777 "$1"
   fi
   openssl rand -hex 32 > "$file"
   # chown 1000:1000 "$file"
   chmod 400 "$file"
 }
 
-# create grafana secrets
-create_pass ./secrets/grafana/grafana_password
-echo -n 'hamza' > ./secrets/grafana/grafana_user
+create_cred() {
+  local service_name="$1"
+  local dir_name="secrets/${service_name}/"
+  local pass_file="${dir_name}/${service_name}_password"
+  mkdir -p "$dir_name"
+  create_pass "${pass_file}"
+
+  if [ $# -eq 2 ]
+  then
+    local user_name="$2"
+    local user_file="${dir_name}/${service_name}_user"
+    echo -n "${user_name}" > "${user_file}"
+  fi
+}
+
+# list of services that need to create a secret file
+services=(grafana prometheus elasticsearch)
+
+create_cred 'prometheus' 'odin'
+create_cred 'redis_exporter' 'hephaestus'
+
+# for service in "${services[@]}"
+# do
+#   create_cred "${service}"
+# done
 
 
-mkdir -p ./secrets/elasticsearch
-create_pass ./secrets/elasticsearch/elastic_password
+

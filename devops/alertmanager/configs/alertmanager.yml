@@ -1,0 +1,23 @@
+route:
+  receiver: discord
+  group_wait: 5s
+  group_interval: 1s
+  repeat_interval: 1s
+  routes:
+    - matchers:
+      - severity="critical"
+      receiver: backend
+      group_wait: 5s
+      group_interval: 1s
+      repeat_interval: 1s
+
+receivers:
+  - name: discord
+    discord_configs:
+      - webhook_url_file: /run/secrets/discord_webhook 
+        title: 'hello test titile'
+        message: 'discord.default.message = {{ template "discord.default.message" . }}| test message'
+        content: 'discord.default.content = {{ template "discord.default.content" . }}| content test'
+  - name: backend
+    discord_configs:
+      - webhook_url: 
