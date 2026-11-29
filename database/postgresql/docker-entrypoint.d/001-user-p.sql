@@ -43,7 +43,9 @@ CREATE TABLE users (
 
 CREATE TABLE ft_users (
     fk_user_id
-    BIGINT,
+    BIGINT
+    NOT NULL
+    UNIQUE,
 
     intra_id
     BIGINT
@@ -59,7 +61,9 @@ CREATE TABLE ft_users (
 
 CREATE TABLE normal_users (
     fk_user_id
-    BIGINT,
+    BIGINT
+    NOT NULL
+    UNIQUE,
 
     mail
     VARCHAR(50)

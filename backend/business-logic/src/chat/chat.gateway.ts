@@ -111,25 +111,25 @@ export class ChatGateway
   ) {
     // save message first then sned to reciver !
 
-    const saved = await this.chatservice.sendMessage(
-      client.data.user.user_id,
-      BigInt(data.receiverId),
-      data.message,
-    );
+    // const saved = await this.chatservice.sendMessage(
+    //   client.data.user.user_id,
+    //   BigInt(data.receiverId),
+    //   data.message,
+    // );
 
-    const message = {
-      id: saved.id.toString(),
-      conversationId: saved.fk_conversation_id.toString(),
-      senderId: saved.fk_sender_id.toString(),
-      content: saved.body,
-      createdAt: saved.created_at.toISOString(),
-    };
+    // const message = {
+    //   id: saved.id.toString(),
+    //   conversationId: saved.fk_conversation_id.toString(),
+    //   senderId: saved.fk_sender_id.toString(),
+    //   content: saved.body,
+    //   createdAt: saved.created_at.toISOString(),
+    // };
 
-    this.server.to(`user:${data.receiverId}`).emit('receiveMessage', message);
+    // this.server.to(`user:${data.receiverId}`).emit('receiveMessage', message);
 
-    return {
-      success: true,
-      message: message,
-    };
+    // return {
+    //   success: true,
+    //   message: message,
+    // };
   }
 }

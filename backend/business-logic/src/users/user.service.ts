@@ -78,6 +78,7 @@ export class UsersService {
           passwd: true,
           username: true,
           mail: true,
+          // fk_user_id:true,
           users: {
             select: {
               id: true,

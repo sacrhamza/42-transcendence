@@ -82,7 +82,7 @@ export class AuthService {
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
     // we should check also if the user is deleted or not !
-    if (user.users?.deleted) throw new ForbiddenException('Account deactivated');
+    if (user.users.deleted) throw new ForbiddenException('Account deactivated');
 
     const is_valid_pass = await bcrypt.compare(data.password, user.passwd);
     if (!is_valid_pass) throw new UnauthorizedException('Invalid credentials');

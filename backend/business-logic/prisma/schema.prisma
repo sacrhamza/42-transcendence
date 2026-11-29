@@ -9,18 +9,18 @@ datasource db {
 }
 
 model ft_users {
-  fk_user_id BigInt?
-  intra_id   BigInt  @id
-  username   String  @unique @db.VarChar(75)
-  users      users?  @relation(fields: [fk_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  fk_user_id BigInt @unique
+  intra_id   BigInt @id
+  username   String @unique @db.VarChar(75)
+  users      users  @relation(fields: [fk_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model normal_users {
-  fk_user_id BigInt?
-  mail       String  @id @db.VarChar(50)
-  passwd     String  @db.VarChar(100)
-  username   String  @unique @db.VarChar(75)
-  users      users?  @relation(fields: [fk_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  fk_user_id BigInt @unique
+  mail       String @id @db.VarChar(50)
+  passwd     String @db.VarChar(100)
+  username   String @unique @db.VarChar(75)
+  users      users  @relation(fields: [fk_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model peers {
@@ -42,9 +42,9 @@ model users {
   deleted                                            Boolean            @default(false)
   conversations_user1                                conversations[]    @relation("ConversationUser1")
   conversations_user2                                conversations[]    @relation("ConversationUser2")
-  ft_users                                           ft_users[]
+  ft_users                                           ft_users?
   sent_messages                                      messages[]         @relation("MessageSender")
-  normal_users                                       normal_users[]
+  normal_users                                       normal_users?
   peer_requests_peer_requests_fk_recipient_idTousers peer_requests[]    @relation("peer_requests_fk_recipient_idTousers")
   peer_requests_peer_requests_fk_sender_idTousers    peer_requests[]    @relation("peer_requests_fk_sender_idTousers")
   peers_peers_fk_peer_id1Tousers                     peers[]            @relation("peers_fk_peer_id1Tousers")

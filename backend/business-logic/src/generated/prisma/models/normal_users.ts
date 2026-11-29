@@ -174,7 +174,7 @@ export type normal_usersGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type Normal_usersGroupByOutputType = {
-  fk_user_id: bigint | null
+  fk_user_id: bigint
   mail: string
   passwd: string
   username: string
@@ -204,15 +204,15 @@ export type normal_usersWhereInput = {
   AND?: Prisma.normal_usersWhereInput | Prisma.normal_usersWhereInput[]
   OR?: Prisma.normal_usersWhereInput[]
   NOT?: Prisma.normal_usersWhereInput | Prisma.normal_usersWhereInput[]
-  fk_user_id?: Prisma.BigIntNullableFilter<"normal_users"> | bigint | number | null
+  fk_user_id?: Prisma.BigIntFilter<"normal_users"> | bigint | number
   mail?: Prisma.StringFilter<"normal_users"> | string
   passwd?: Prisma.StringFilter<"normal_users"> | string
   username?: Prisma.StringFilter<"normal_users"> | string
-  users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
+  users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }
 
 export type normal_usersOrderByWithRelationInput = {
-  fk_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  fk_user_id?: Prisma.SortOrder
   mail?: Prisma.SortOrder
   passwd?: Prisma.SortOrder
   username?: Prisma.SortOrder
@@ -220,18 +220,18 @@ export type normal_usersOrderByWithRelationInput = {
 }
 
 export type normal_usersWhereUniqueInput = Prisma.AtLeast<{
+  fk_user_id?: bigint | number
   mail?: string
   username?: string
   AND?: Prisma.normal_usersWhereInput | Prisma.normal_usersWhereInput[]
   OR?: Prisma.normal_usersWhereInput[]
   NOT?: Prisma.normal_usersWhereInput | Prisma.normal_usersWhereInput[]
-  fk_user_id?: Prisma.BigIntNullableFilter<"normal_users"> | bigint | number | null
   passwd?: Prisma.StringFilter<"normal_users"> | string
-  users?: Prisma.XOR<Prisma.UsersNullableScalarRelationFilter, Prisma.usersWhereInput> | null
-}, "mail" | "username">
+  users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+}, "mail" | "fk_user_id" | "username">
 
 export type normal_usersOrderByWithAggregationInput = {
-  fk_user_id?: Prisma.SortOrderInput | Prisma.SortOrder
+  fk_user_id?: Prisma.SortOrder
   mail?: Prisma.SortOrder
   passwd?: Prisma.SortOrder
   username?: Prisma.SortOrder
@@ -246,7 +246,7 @@ export type normal_usersScalarWhereWithAggregatesInput = {
   AND?: Prisma.normal_usersScalarWhereWithAggregatesInput | Prisma.normal_usersScalarWhereWithAggregatesInput[]
   OR?: Prisma.normal_usersScalarWhereWithAggregatesInput[]
   NOT?: Prisma.normal_usersScalarWhereWithAggregatesInput | Prisma.normal_usersScalarWhereWithAggregatesInput[]
-  fk_user_id?: Prisma.BigIntNullableWithAggregatesFilter<"normal_users"> | bigint | number | null
+  fk_user_id?: Prisma.BigIntWithAggregatesFilter<"normal_users"> | bigint | number
   mail?: Prisma.StringWithAggregatesFilter<"normal_users"> | string
   passwd?: Prisma.StringWithAggregatesFilter<"normal_users"> | string
   username?: Prisma.StringWithAggregatesFilter<"normal_users"> | string
@@ -256,11 +256,11 @@ export type normal_usersCreateInput = {
   mail: string
   passwd: string
   username: string
-  users?: Prisma.usersCreateNestedOneWithoutNormal_usersInput
+  users: Prisma.usersCreateNestedOneWithoutNormal_usersInput
 }
 
 export type normal_usersUncheckedCreateInput = {
-  fk_user_id?: bigint | number | null
+  fk_user_id: bigint | number
   mail: string
   passwd: string
   username: string
@@ -270,18 +270,18 @@ export type normal_usersUpdateInput = {
   mail?: Prisma.StringFieldUpdateOperationsInput | string
   passwd?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
-  users?: Prisma.usersUpdateOneWithoutNormal_usersNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutNormal_usersNestedInput
 }
 
 export type normal_usersUncheckedUpdateInput = {
-  fk_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fk_user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   mail?: Prisma.StringFieldUpdateOperationsInput | string
   passwd?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type normal_usersCreateManyInput = {
-  fk_user_id?: bigint | number | null
+  fk_user_id: bigint | number
   mail: string
   passwd: string
   username: string
@@ -294,7 +294,7 @@ export type normal_usersUpdateManyMutationInput = {
 }
 
 export type normal_usersUncheckedUpdateManyInput = {
-  fk_user_id?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fk_user_id?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   mail?: Prisma.StringFieldUpdateOperationsInput | string
   passwd?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
@@ -329,56 +329,41 @@ export type normal_usersSumOrderByAggregateInput = {
   fk_user_id?: Prisma.SortOrder
 }
 
-export type Normal_usersListRelationFilter = {
-  every?: Prisma.normal_usersWhereInput
-  some?: Prisma.normal_usersWhereInput
-  none?: Prisma.normal_usersWhereInput
+export type Normal_usersNullableScalarRelationFilter = {
+  is?: Prisma.normal_usersWhereInput | null
+  isNot?: Prisma.normal_usersWhereInput | null
 }
 
-export type normal_usersOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
+export type normal_usersCreateNestedOneWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput
+  connect?: Prisma.normal_usersWhereUniqueInput
 }
 
-export type normal_usersCreateNestedManyWithoutUsersInput = {
-  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput> | Prisma.normal_usersCreateWithoutUsersInput[] | Prisma.normal_usersUncheckedCreateWithoutUsersInput[]
-  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput | Prisma.normal_usersCreateOrConnectWithoutUsersInput[]
-  createMany?: Prisma.normal_usersCreateManyUsersInputEnvelope
-  connect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
+export type normal_usersUncheckedCreateNestedOneWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput
+  connect?: Prisma.normal_usersWhereUniqueInput
 }
 
-export type normal_usersUncheckedCreateNestedManyWithoutUsersInput = {
-  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput> | Prisma.normal_usersCreateWithoutUsersInput[] | Prisma.normal_usersUncheckedCreateWithoutUsersInput[]
-  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput | Prisma.normal_usersCreateOrConnectWithoutUsersInput[]
-  createMany?: Prisma.normal_usersCreateManyUsersInputEnvelope
-  connect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
+export type normal_usersUpdateOneWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput
+  upsert?: Prisma.normal_usersUpsertWithoutUsersInput
+  disconnect?: Prisma.normal_usersWhereInput | boolean
+  delete?: Prisma.normal_usersWhereInput | boolean
+  connect?: Prisma.normal_usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.normal_usersUpdateToOneWithWhereWithoutUsersInput, Prisma.normal_usersUpdateWithoutUsersInput>, Prisma.normal_usersUncheckedUpdateWithoutUsersInput>
 }
 
-export type normal_usersUpdateManyWithoutUsersNestedInput = {
-  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput> | Prisma.normal_usersCreateWithoutUsersInput[] | Prisma.normal_usersUncheckedCreateWithoutUsersInput[]
-  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput | Prisma.normal_usersCreateOrConnectWithoutUsersInput[]
-  upsert?: Prisma.normal_usersUpsertWithWhereUniqueWithoutUsersInput | Prisma.normal_usersUpsertWithWhereUniqueWithoutUsersInput[]
-  createMany?: Prisma.normal_usersCreateManyUsersInputEnvelope
-  set?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  disconnect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  delete?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  connect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  update?: Prisma.normal_usersUpdateWithWhereUniqueWithoutUsersInput | Prisma.normal_usersUpdateWithWhereUniqueWithoutUsersInput[]
-  updateMany?: Prisma.normal_usersUpdateManyWithWhereWithoutUsersInput | Prisma.normal_usersUpdateManyWithWhereWithoutUsersInput[]
-  deleteMany?: Prisma.normal_usersScalarWhereInput | Prisma.normal_usersScalarWhereInput[]
-}
-
-export type normal_usersUncheckedUpdateManyWithoutUsersNestedInput = {
-  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput> | Prisma.normal_usersCreateWithoutUsersInput[] | Prisma.normal_usersUncheckedCreateWithoutUsersInput[]
-  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput | Prisma.normal_usersCreateOrConnectWithoutUsersInput[]
-  upsert?: Prisma.normal_usersUpsertWithWhereUniqueWithoutUsersInput | Prisma.normal_usersUpsertWithWhereUniqueWithoutUsersInput[]
-  createMany?: Prisma.normal_usersCreateManyUsersInputEnvelope
-  set?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  disconnect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  delete?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  connect?: Prisma.normal_usersWhereUniqueInput | Prisma.normal_usersWhereUniqueInput[]
-  update?: Prisma.normal_usersUpdateWithWhereUniqueWithoutUsersInput | Prisma.normal_usersUpdateWithWhereUniqueWithoutUsersInput[]
-  updateMany?: Prisma.normal_usersUpdateManyWithWhereWithoutUsersInput | Prisma.normal_usersUpdateManyWithWhereWithoutUsersInput[]
-  deleteMany?: Prisma.normal_usersScalarWhereInput | Prisma.normal_usersScalarWhereInput[]
+export type normal_usersUncheckedUpdateOneWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.normal_usersCreateOrConnectWithoutUsersInput
+  upsert?: Prisma.normal_usersUpsertWithoutUsersInput
+  disconnect?: Prisma.normal_usersWhereInput | boolean
+  delete?: Prisma.normal_usersWhereInput | boolean
+  connect?: Prisma.normal_usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.normal_usersUpdateToOneWithWhereWithoutUsersInput, Prisma.normal_usersUpdateWithoutUsersInput>, Prisma.normal_usersUncheckedUpdateWithoutUsersInput>
 }
 
 export type normal_usersCreateWithoutUsersInput = {
@@ -398,41 +383,15 @@ export type normal_usersCreateOrConnectWithoutUsersInput = {
   create: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
 }
 
-export type normal_usersCreateManyUsersInputEnvelope = {
-  data: Prisma.normal_usersCreateManyUsersInput | Prisma.normal_usersCreateManyUsersInput[]
-  skipDuplicates?: boolean
-}
-
-export type normal_usersUpsertWithWhereUniqueWithoutUsersInput = {
-  where: Prisma.normal_usersWhereUniqueInput
+export type normal_usersUpsertWithoutUsersInput = {
   update: Prisma.XOR<Prisma.normal_usersUpdateWithoutUsersInput, Prisma.normal_usersUncheckedUpdateWithoutUsersInput>
   create: Prisma.XOR<Prisma.normal_usersCreateWithoutUsersInput, Prisma.normal_usersUncheckedCreateWithoutUsersInput>
+  where?: Prisma.normal_usersWhereInput
 }
 
-export type normal_usersUpdateWithWhereUniqueWithoutUsersInput = {
-  where: Prisma.normal_usersWhereUniqueInput
+export type normal_usersUpdateToOneWithWhereWithoutUsersInput = {
+  where?: Prisma.normal_usersWhereInput
   data: Prisma.XOR<Prisma.normal_usersUpdateWithoutUsersInput, Prisma.normal_usersUncheckedUpdateWithoutUsersInput>
-}
-
-export type normal_usersUpdateManyWithWhereWithoutUsersInput = {
-  where: Prisma.normal_usersScalarWhereInput
-  data: Prisma.XOR<Prisma.normal_usersUpdateManyMutationInput, Prisma.normal_usersUncheckedUpdateManyWithoutUsersInput>
-}
-
-export type normal_usersScalarWhereInput = {
-  AND?: Prisma.normal_usersScalarWhereInput | Prisma.normal_usersScalarWhereInput[]
-  OR?: Prisma.normal_usersScalarWhereInput[]
-  NOT?: Prisma.normal_usersScalarWhereInput | Prisma.normal_usersScalarWhereInput[]
-  fk_user_id?: Prisma.BigIntNullableFilter<"normal_users"> | bigint | number | null
-  mail?: Prisma.StringFilter<"normal_users"> | string
-  passwd?: Prisma.StringFilter<"normal_users"> | string
-  username?: Prisma.StringFilter<"normal_users"> | string
-}
-
-export type normal_usersCreateManyUsersInput = {
-  mail: string
-  passwd: string
-  username: string
 }
 
 export type normal_usersUpdateWithoutUsersInput = {
@@ -447,12 +406,6 @@ export type normal_usersUncheckedUpdateWithoutUsersInput = {
   username?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type normal_usersUncheckedUpdateManyWithoutUsersInput = {
-  mail?: Prisma.StringFieldUpdateOperationsInput | string
-  passwd?: Prisma.StringFieldUpdateOperationsInput | string
-  username?: Prisma.StringFieldUpdateOperationsInput | string
-}
-
 
 
 export type normal_usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -460,7 +413,7 @@ export type normal_usersSelect<ExtArgs extends runtime.Types.Extensions.Internal
   mail?: boolean
   passwd?: boolean
   username?: boolean
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["normal_users"]>
 
 export type normal_usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -468,7 +421,7 @@ export type normal_usersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   mail?: boolean
   passwd?: boolean
   username?: boolean
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["normal_users"]>
 
 export type normal_usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -476,7 +429,7 @@ export type normal_usersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   mail?: boolean
   passwd?: boolean
   username?: boolean
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["normal_users"]>
 
 export type normal_usersSelectScalar = {
@@ -488,22 +441,22 @@ export type normal_usersSelectScalar = {
 
 export type normal_usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fk_user_id" | "mail" | "passwd" | "username", ExtArgs["result"]["normal_users"]>
 export type normal_usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 export type normal_usersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 export type normal_usersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | Prisma.normal_users$usersArgs<ExtArgs>
+  users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 
 export type $normal_usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "normal_users"
   objects: {
-    users: Prisma.$usersPayload<ExtArgs> | null
+    users: Prisma.$usersPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    fk_user_id: bigint | null
+    fk_user_id: bigint
     mail: string
     passwd: string
     username: string
@@ -901,7 +854,7 @@ readonly fields: normal_usersFieldRefs;
  */
 export interface Prisma__normal_usersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  users<T extends Prisma.normal_users$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.normal_users$usersArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1333,25 +1286,6 @@ export type normal_usersDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many normal_users to delete.
    */
   limit?: number
-}
-
-/**
- * normal_users.users
- */
-export type normal_users$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the users
-   */
-  select?: Prisma.usersSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the users
-   */
-  omit?: Prisma.usersOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.usersInclude<ExtArgs> | null
-  where?: Prisma.usersWhereInput
 }
 
 /**

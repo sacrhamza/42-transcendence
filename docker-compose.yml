@@ -125,8 +125,8 @@ services:
       timeout: 10s
     secrets:
       - redis_password
-    # ports:
-    #   - "127.0.0.1:6379:6379"
+    ports:
+      - "127.0.0.1:6379:6379"
 
   mail_server:
     container_name: mail_server

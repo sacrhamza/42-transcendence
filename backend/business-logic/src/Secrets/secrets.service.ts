@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { readFileSync } from 'node:fs';
 
 @Injectable()
 export class SecretsService {
@@ -13,17 +14,21 @@ export class SecretsService {
   }
 
   // ...  in progreess !
-  getSecret(name: string): string {
+  getEnv(name: string): string {
     return this.config.getOrThrow<string>(name);
   }
 
-  getSecret2(name: string): string {
-    const value = SecretsService.secrets[name];
+  // getSecret2(name: string): string {
+  //   const value = SecretsService.secrets[name];
 
-    if (value === undefined) {
-      throw new Error(`Missing secret: ${name}`);
-    }
+  //   if (value === undefined) {
+  //     throw new Error(`Missing secret: ${name}`);
+  //   }
 
-    return value;
+  //   return value;
+  // }
+
+  getSecret(name: string): string {
+    return readFileSync(`/run/secrets/${name}`, 'utf8').replace(/\r?\n$/, '');
   }
 }
