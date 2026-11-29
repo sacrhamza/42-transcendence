@@ -6,7 +6,6 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { RegisterDto } from '../dto/RegisterDto.js';
 import { Prisma } from '../generated/prisma/client.js';
 
 import { CreateUserDataDto } from '../dto/CreateUserDataDto.js';
@@ -126,8 +125,8 @@ export class UsersService {
           await this.redisService.client.sAdd('names', data.username);
           await this.redisService.client.sAdd('mails', data.email);
         }
-      } catch (error) {
-        this.logger.warn('Redis cache update failed after user creation');
+      } catch (error: unknown) {
+        this.logger.error('Redis cache update failed after user creation', error);
       }
 
       return {

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 // import { Strategy } from 'passport-42';
 import { SecretsService } from '../../Secrets/secrets.service.js';
-import { use } from 'passport';
 
 import { createRequire } from 'node:module';
 
@@ -12,6 +11,20 @@ const require = createRequire(import.meta.url);
 // Load passport-42 using CommonJS
 const Strategy = require('passport-42').Strategy;
 // we use the provider of passport-42 that we install via npm ...
+
+// interface for 42 profile
+interface FortyTwoProfile {
+  id: string | number;
+  username: string;
+  emails?: {
+    value: string;
+  }[];
+  _json?: {
+    image?: {
+      link?: string | null;
+    };
+  };
+}
 
 @Injectable()
 export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
@@ -24,13 +37,11 @@ export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
     });
   }
 
-  async validate(accessToken: string, refreshToken: string, profile: any) {
-    const user = {
-      accessToken,
-      refreshToken,
-      profile,
-    };
-    // console.log(user.profile);
+  async validate(
+    _accessToken: string,
+    _refreshToken: string,
+    profile: FortyTwoProfile,
+  ) {
     return {
       intraId: BigInt(profile.id),
       username: profile.username,

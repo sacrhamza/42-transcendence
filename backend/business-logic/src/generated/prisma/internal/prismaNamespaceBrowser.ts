@@ -56,7 +56,9 @@ export const ModelName = {
   peers: 'peers',
   users: 'users',
   refresh_sessions: 'refresh_sessions',
-  peer_requests: 'peer_requests'
+  peer_requests: 'peer_requests',
+  conversations: 'conversations',
+  messages: 'messages'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -134,6 +136,27 @@ export const Peer_requestsScalarFieldEnum = {
 } as const
 
 export type Peer_requestsScalarFieldEnum = (typeof Peer_requestsScalarFieldEnum)[keyof typeof Peer_requestsScalarFieldEnum]
+
+
+export const ConversationsScalarFieldEnum = {
+  id: 'id',
+  fk_user_id1: 'fk_user_id1',
+  fk_user_id2: 'fk_user_id2',
+  created_at: 'created_at'
+} as const
+
+export type ConversationsScalarFieldEnum = (typeof ConversationsScalarFieldEnum)[keyof typeof ConversationsScalarFieldEnum]
+
+
+export const MessagesScalarFieldEnum = {
+  id: 'id',
+  fk_conversation_id: 'fk_conversation_id',
+  fk_sender_id: 'fk_sender_id',
+  content: 'content',
+  created_at: 'created_at'
+} as const
+
+export type MessagesScalarFieldEnum = (typeof MessagesScalarFieldEnum)[keyof typeof MessagesScalarFieldEnum]
 
 
 export const SortOrder = {

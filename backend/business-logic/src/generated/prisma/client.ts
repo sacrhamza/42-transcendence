@@ -71,3 +71,13 @@ export type refresh_sessions = Prisma.refresh_sessionsModel
  * 
  */
 export type peer_requests = Prisma.peer_requestsModel
+/**
+ * Model conversations
+ * 
+ */
+export type conversations = Prisma.conversationsModel
+/**
+ * Model messages
+ * 
+ */
+export type messages = Prisma.messagesModel

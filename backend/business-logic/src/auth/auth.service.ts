@@ -3,7 +3,6 @@ import {
   Injectable,
   ConflictException,
   UnauthorizedException,
-  ServiceUnavailableException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,11 +15,8 @@ import { LoginDto } from '../dto/LogingDto.js';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { SecretsService } from '../Secrets/secrets.service.js';
-import { hash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { SessionService } from './SessionService/session.service.js';
-import { setServers } from 'node:dns';
-import { name } from 'nodemailer/lib/package-info.js';
-import { AuthRequest } from '../common/types/auth-request.type.js';
 import { FortyTowUserDto } from '../dto/forytowuserdto.js';
 
 @Injectable()
@@ -73,7 +69,7 @@ export class AuthService {
     // creat pendingregistration ...
     await this.emailverification.createPendingRegistration(data);
     return {
-      msg: 'check your email',
+      message: 'check your email',
     };
   }
 
@@ -85,7 +81,7 @@ export class AuthService {
     const user = await this.userservice.findByEmailForAuth(data.email);
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
-    // nsiti maztha mhm  we should check also if the user is deleted or not !
+    // we should check also if the user is deleted or not !
     if (user.users.deleted) throw new ForbiddenException('Account deactivated');
 
     const is_valid_pass = await bcrypt.compare(data.password, user.password);
@@ -114,7 +110,6 @@ export class AuthService {
       },
     );
     // generate my data that i need for my session managment !
-
     const pylode = await this.jwtservice.verifyAsync<{
       sub: string;
       jti: string;

@@ -13,7 +13,6 @@ import {
 import { Server, type Socket } from 'socket.io';
 import { SendMessageDto } from '../dto/send-message.dto.js';
 import {
-  UnauthorizedException,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -22,6 +21,7 @@ import { JwtService } from '@nestjs/jwt';
 import { SecretsService } from '../Secrets/secrets.service.js';
 import { UseGuards } from '@nestjs/common';
 import { WsAuthenticationGuard } from '../guards/ws-authentication.guard.js';
+import { ChatService } from './chat.service.js';
 
 @WebSocketGateway()
 @UseGuards(WsAuthenticationGuard)
@@ -39,6 +39,7 @@ export class ChatGateway
   constructor(
     private readonly jwtservice: JwtService,
     private readonly secretservice: SecretsService,
+    private readonly chatservice: ChatService,
   ) {}
   @WebSocketServer()
   server: Server;
@@ -54,20 +55,16 @@ export class ChatGateway
       try {
         const pylode: {
           sub: string;
-          role: string;
           exp: number;
         } = await this.jwtservice.verifyAsync(token, {
           secret: this.secretservice.getSecret('JWT_ACCESS_SECRET'),
         });
         client.data.user = {
-          user_id: Number(pylode.sub),
-          role: pylode.role,
+          user_id: BigInt(pylode.sub),
           exp: pylode.exp,
         };
       } catch {
-        return next(
-          new UnauthorizedException('Invalid or expired access token'),
-        );
+        return next(new Error('Invalid or expired access token'));
       }
 
       next();
@@ -81,6 +78,7 @@ export class ChatGateway
       return;
     }
 
+    // track duration of accesstoken
     const timer = setTimeout(() => {
       console.log('Token expired:', client.id);
       client.emit('auth_expired', {
@@ -88,15 +86,17 @@ export class ChatGateway
       });
       client.disconnect(true);
     }, expiresIn);
+
+    // if the client offline...
     client.once('disconnect', () => {
       clearTimeout(timer);
       console.log('Timer cleared:', client.id);
     });
 
     await client.join(`user:${client.data.user.user_id}`);
-    console.log('User ID:', client.data.user.user_id);
-    console.log('Socket ID:', client.id);
-    console.log('Rooms:', client.rooms);
+    // console.log('User ID:', client.data.user.user_id);
+    // console.log('Socket ID:', client.id);
+    // console.log('Rooms:', client.rooms);
   }
 
   handleDisconnect(client: Socket): void {
@@ -105,19 +105,31 @@ export class ChatGateway
 
   // event for send a message !
   @SubscribeMessage('sendMessage')
-  handleMessage(
+  async handleMessage(
     @MessageBody() data: SendMessageDto,
     @ConnectedSocket() client: Socket,
   ) {
-    this.server.to(`user:${data.receiverId}`).emit('receiveMessage', {
-      senderID: client.data.user_id,
-      message: data.message,
-    });
+    // save message first then sned to reciver !
+
+    const saved = await this.chatservice.sendMessage(
+      client.data.user.user_id,
+      BigInt(data.receiverId),
+      data.message,
+    );
+
+    const message = {
+      id: saved.id.toString(),
+      conversationId: saved.fk_conversation_id.toString(),
+      senderId: saved.fk_sender_id.toString(),
+      content: saved.content,
+      createdAt: saved.created_at.toISOString(),
+    };
+
+    this.server.to(`user:${data.receiverId}`).emit('receiveMessage', message);
 
     return {
       success: true,
-      message: 'Message processed successfully',
+      message: message,
     };
   }
-
 }

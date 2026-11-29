@@ -24,7 +24,7 @@ export class MailService {
   // send wellcome email ...
   async sendWelcomeEmail(email: string, username: string) {
     try {
-      const info = await this.transporter.sendMail({
+      await this.transporter.sendMail({
         from: this.config.getOrThrow<string>('SMTP_FROM'),
         to: `${email}`,
         subject: 'Welcome to SUF',
@@ -68,7 +68,7 @@ The SUF Team
     }
   }
 
-  // zid try catch matnsach 
+  // zid try catch matnsach
   async sendEmailVerefecation(email: string, username: string, token: string) {
     // creat valide URL ...
     const baseUrl = this.config.getOrThrow<string>('NEST_URL');
@@ -76,7 +76,7 @@ The SUF Team
     url.searchParams.set('token', token);
     const verificationLink = url.toString();
 
-    const info = await this.transporter.sendMail({
+    await this.transporter.sendMail({
       from: this.config.getOrThrow<string>('SMTP_FROM'),
       to: email,
       subject: 'Complete Your SUF Registration',

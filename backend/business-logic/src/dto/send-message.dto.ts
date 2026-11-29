@@ -1,6 +1,4 @@
 import {
-  IsInt,
-  IsPositive,
   IsString,
   IsNotEmpty,
   MaxLength,
@@ -8,9 +6,12 @@ import {
 } from 'class-validator';
 
 export class SendMessageDto {
-  @IsInt()
-  @IsPositive()
-  receiverId!: number;
+  @IsString()
+  @Matches(/^[1-9][0-9]*$/, {
+    message: 'Receiver ID must be a positive integer',
+  })
+  @MaxLength(19)
+  receiverId!: string;
 
   @IsString()
   @IsNotEmpty()
