@@ -1,6 +1,6 @@
 FROM alpine
 
-RUN apk add curl jq
+RUN apk add curl jq bash
 
 COPY ./tools/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

@@ -3,7 +3,7 @@ scrape_configs:
     scheme: http 
     metrics_path: /metrics
     basic_auth:
-      username: admin
-      password: hamza
+      username_file: /run/secrets/prometheus_user
+      password_file: /run/secrets/prometheus_password
     static_configs:
       - targets: ["localhost:9000"]

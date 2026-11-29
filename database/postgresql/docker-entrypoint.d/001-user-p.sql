@@ -1,10 +1,13 @@
 -- # FUNCTIONS, create normal_user
--- INSERT INTO users(id, name, profile_image, user_join_date, bio, updated_date, deleted) VALUES(DEFAULT, user.name, DEFAULT, user.bio);
+-- INSERT INTO users(id, name, profile_image, user_join_date, bio,
+-- updated_date, deleted)
+-- VALUES(DEFAULT, user.name, DEFAULT, user.bio);
 -- INSERT INTO normal_users VLAUES (LAST_INSERT_ID(), user.mail, user.password);
 
 
 -- # create 42 users
--- INSERT INTO users(name, profile_image, bio) VALUES(user.name, user.image_url, user.bio);
+-- INSERT INTO users(name, profile_image, bio)
+-- VALUES(user.name, user.image_url, user.bio);
 -- INSERT INTO ft_users VLAUES (LAST_INSERT_ID());
 
 -- # delete user
@@ -40,13 +43,13 @@ CREATE TABLE users (
 
 CREATE TABLE ft_users (
     fk_user_id
-    BIGSERIAL,
+    BIGINT,
 
     intra_id
-    BIGSERIAL
+    BIGINT
     PRIMARY KEY,
 
-    name
+    username
     VARCHAR(75)
     NOT NULL UNIQUE,
 
@@ -56,17 +59,17 @@ CREATE TABLE ft_users (
 
 CREATE TABLE normal_users (
     fk_user_id
-    BIGSERIAL,
+    BIGINT,
 
     mail
     VARCHAR(50)
     PRIMARY KEY,
 
-    password
+    passwd
     VARCHAR(100)
     NOT NULL,
 
-    name
+    username
     VARCHAR(75)
     NOT NULL UNIQUE,
 
@@ -76,10 +79,10 @@ CREATE TABLE normal_users (
 
 CREATE TABLE peers (
     fk_peer_id1
-    BIGSERIAL,
+    BIGINT,
 
     fk_peer_id2
-    BIGSERIAL,
+    BIGINT,
 
     FOREIGN KEY (fk_peer_id1)
     REFERENCES users (id),
@@ -90,23 +93,22 @@ CREATE TABLE peers (
     CONSTRAINT chk_user_order
     CHECK (fk_peer_id1 < fk_peer_id2),
 
-    time 
+    peers_at
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,
-
 
     PRIMARY KEY (fk_peer_id1, fk_peer_id2)
 );
 
 CREATE TABLE peer_requests (
     fk_sender_id
-    BIGSERIAL,
+    BIGINT,
 
     fk_recipient_id
-    BIGSERIAL,
+    BIGINT,
 
-    time 
+    requested_at
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,
