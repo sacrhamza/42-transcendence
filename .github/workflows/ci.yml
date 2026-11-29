@@ -23,7 +23,7 @@ jobs:
         if: always()
         env:
           DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
-        run:|
+        run: |
           if [[ "${{ job.status }}" == "success" ]]; then
             DISCORD_HOOK="DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
           else
