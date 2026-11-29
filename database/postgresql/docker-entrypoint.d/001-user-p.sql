@@ -49,7 +49,7 @@ CREATE TABLE ft_users (
     BIGINT
     PRIMARY KEY,
 
-    name
+    username
     VARCHAR(75)
     NOT NULL UNIQUE,
 
@@ -65,11 +65,11 @@ CREATE TABLE normal_users (
     VARCHAR(50)
     PRIMARY KEY,
 
-    password
+    passwd
     VARCHAR(100)
     NOT NULL,
 
-    name
+    username
     VARCHAR(75)
     NOT NULL UNIQUE,
 
@@ -93,11 +93,10 @@ CREATE TABLE peers (
     CONSTRAINT chk_user_order
     CHECK (fk_peer_id1 < fk_peer_id2),
 
-    time
+    peers_at
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,
-
 
     PRIMARY KEY (fk_peer_id1, fk_peer_id2)
 );
@@ -109,7 +108,7 @@ CREATE TABLE peer_requests (
     fk_recipient_id
     BIGINT,
 
-    time
+    requested_at
     TIMESTAMP WITH TIME ZONE
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,

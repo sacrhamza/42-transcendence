@@ -1,14 +1,18 @@
 CREATE TABLE messages (
-    id BIGSERIAL
+    id
+    BIGSERIAL
     PRIMARY KEY,
 
-    fk_sender_id BIGINT
+    fk_sender_id
+    BIGINT
     NOT NULL,
 
-    fk_conversation_id BIGINT
+    fk_conversation_id
+    BIGINT
     NOT NULL,
 
-    content TEXT
+    body
+    TEXT
     NOT NULL,
 
     created_at
@@ -21,4 +25,4 @@ CREATE TABLE messages (
 
     FOREIGN KEY (fk_conversation_id)
     REFERENCES conversations (id)
-)
+);
