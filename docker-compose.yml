@@ -225,9 +225,10 @@ services:
       - ./devops/prometheus/tools/docker-entrypoint.sh:/bin/docker-entrypoint.sh
       - ./devops/prometheus/templates/:/etc/prometheus/templates
       - ./devops/prometheus/rules/:/etc/prometheus/rules/
+      - ./web-config/prometheus/:/etc/prometheus/web-config/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
-      - --web.config.file=/etc/prometheus/web.yml
+      - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
@@ -238,8 +239,8 @@ services:
       - redis_exporter_password
       - nginx_exporter_password
       - nginx_exporter_user
-      # - postgres_exporter_user
-      # - postgres_exporter_password
+      - postgres_exporter_user
+      - postgres_exporter_password
 
 
   alertmanager:

@@ -18,7 +18,8 @@ create_templates() {
   scrape_dir="/etc/prometheus/scrapes.d"
   suffix='.template'
 
-  mkdir -p "$scrape_dir"
+  echo hey
+  mkdir -p "${scrape_dir}"
   find "${template_dir}" -type f -name "*${suffix}" | while read -r filename
   do
     relative_path="${filename#"${template_dir}"}"
@@ -30,17 +31,13 @@ create_templates() {
     envs=$(get_envs)
     envsubst "${envs}" < "$filename" > "${conf_file}"
   done
+  ls "${scrape_dir}"/*
 }
 
-create_templates
+main() {
+  create_templates
+  exec "$@"
+}
 
-# echo "
-# basic_auth_users:
-#   admin: $(/usr/local/bin/generate-password.py)
-# " > /etc/prometheus/web.yml
-#
-# exec prometheus "$@"
+main /bin/prometheus "$@"
 
-
-l
-l
