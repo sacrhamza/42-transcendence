@@ -91,7 +91,7 @@ create_pass() {
   then
     chmod 777 "$1"
   fi
-  openssl rand -hex 32 > "$file"
+  openssl rand -hex 32 | tr -d '\n' > "$file"
   # chown 1000:1000 "$file"
   chmod 400 "$file"
 }
@@ -111,13 +111,29 @@ create_cred() {
   fi
 }
 
-# list of services that need to create a secret file
-services=(grafana prometheus elasticsearch)
+create_web_config_dirs() {
+  local services=(
+    prometheus
+    nginx_exporter
+    postgres_exporter
+    )
+  for service in "${services[@]}"
+  do
+    mkdir -p "web-config/$service"
+  done
+}
+
+create_web_config_dirs
+
+# # list of services that need to create a secret file
+# services=(grafana prometheus elasticsearch)
 
 create_cred 'prometheus' 'odin'
 create_cred 'redis_exporter' 'hephaestus'
 create_cred 'grafana' 'Janus'
 create_cred 'elastic' 
+create_cred 'nginx_exporter' 'argus'
+create_cred 'postgres_exporter' 'pgnarok'
 
 # for service in "${services[@]}"
 # do

@@ -29,7 +29,7 @@ CREATE TABLE users (
     NOT NULL,
 
     bio
-    TEXT
+    TEXT DEFAULT ''
     NOT NULL,
 
     updated_date
@@ -44,8 +44,8 @@ CREATE TABLE users (
 CREATE TABLE ft_users (
     fk_user_id
     BIGINT
-    NOT NULL
-    UNIQUE,
+    UNIQUE
+    NOT NULL,
 
     intra_id
     BIGINT
@@ -53,7 +53,8 @@ CREATE TABLE ft_users (
 
     username
     VARCHAR(75)
-    NOT NULL UNIQUE,
+    UNIQUE
+    NOT NULL,
 
     FOREIGN KEY (fk_user_id)
     REFERENCES users (id)
@@ -62,8 +63,8 @@ CREATE TABLE ft_users (
 CREATE TABLE normal_users (
     fk_user_id
     BIGINT
-    NOT NULL
-    UNIQUE,
+    UNIQUE
+    NOT NULL,
 
     mail
     VARCHAR(50)
@@ -75,7 +76,8 @@ CREATE TABLE normal_users (
 
     username
     VARCHAR(75)
-    NOT NULL UNIQUE,
+    UNIQUE
+    NOT NULL,
 
     FOREIGN KEY (fk_user_id)
     REFERENCES users (id)
@@ -105,6 +107,9 @@ CREATE TABLE peers (
     PRIMARY KEY (fk_peer_id1, fk_peer_id2)
 );
 
+-- i don't need not null here
+-- because composite primary key
+-- in postgres can not contain null
 CREATE TABLE peer_requests (
     fk_sender_id
     BIGINT,
@@ -122,6 +127,9 @@ CREATE TABLE peer_requests (
 
     FOREIGN KEY (fk_recipient_id)
     REFERENCES users (id),
+
+    CONSTRAINT chk_user_order
+    CHECK (fk_sender_id < fk_recipient_id),
 
     PRIMARY KEY (fk_sender_id, fk_recipient_id)
 );

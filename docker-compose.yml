@@ -107,6 +107,19 @@ services:
       start_period: 10s
       timeout: 10s
 
+  secret_forge:
+    container_name: secret-forge
+    build: ./devops/secret_forge/
+    volumes:
+      - ./web-config:/web-config
+    secrets:
+      - prometheus_password
+      - prometheus_user
+      - nginx_exporter_user
+      - nginx_exporter_password
+      - postgres_exporter_user
+      - postgres_exporter_password
+
   # in memory database
   # because it does not support env or secrets
   # i have used shell to get secret password and REDIS_PORT env
@@ -142,22 +155,25 @@ services:
       - 1025:1025
 
 
-  # nginx_exporter:
-  #   container_name: nginx_prometheus_exporter
-  #   image: nginx/nginx-prometheus-exporter:1.5.3
-  #   command:
-  #     - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
-  #     - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
-  #   environment:
-  #     NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
-  #     NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
-  #     NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
-  #     NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
-  #   ports:
-  #     - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
-  #   depends_on:
-  #     nginx:
-        # condition: service_healthy
+  nginx_exporter:
+    container_name: nginx-exporter
+    image: nginx/nginx-prometheus-exporter:1.5.3
+    command:
+      - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
+      - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
+      - --web.config.file=/etc/nginx_exporter/web-config.yml
+    environment:
+      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?}"
+      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?}"
+      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?}"
+      NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?}"
+    volumes:
+      - ./web-config/nginx_exporter/:/etc/nginx_exporter/
+    ports:
+      - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
+    depends_on:
+      nginx:
+        condition: service_healthy
 
   # redis_exporter:
   #   container_name: redis-exporter
@@ -174,7 +190,7 @@ services:
   #   ports:
   #     - 9121:9121
 
-  postgres-exporter:
+  postgres_exporter:
     container_name: postgres-exporter
     image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1 
     command:
@@ -182,13 +198,13 @@ services:
       - --datasource.user-file=/run/secrets/postgres_user
       - --datasource.uri=postgresql:${POSTGRES_PORT}/postgres?sslmode=disable
       - --web.listen-address=:${POSTGRES_EXPORTER_PORT}
-      - --web.config.file=/etc/postgres-exporter/config.yml
+      - --web.config.file=/etc/postgres_exporter/web-config.yml
       - --web.telemetry-path=/metrics
     secrets:
       - postgres_password
       - postgres_user
     volumes:
-      - ./devops/postgres-exporter/configs/config.yml:/etc/postgres-exporter/config.yml
+      - ./web-config/postgres_exporter:/etc/postgres_exporter
     ports:
       - $POSTGRES_EXPORTER_PORT:$POSTGRES_EXPORTER_PORT
 
@@ -206,9 +222,13 @@ services:
     container_name: prometheus
     build: ./devops/prometheus/
     environment:
-      PROMETHEUS_PORT: "${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}"
+      - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
+      - NGINX_EXPORTER_PORT
+      - POSTGRES_EXPORTER_PORT
     volumes:
-      - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
+      # - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
+      - ./devops/prometheus/tools/docker-entrypoint.sh:/bin/docker-entrypoint.sh
+      - ./devops/prometheus/templates/:/etc/prometheus/templates
       - ./devops/prometheus/rules/:/etc/prometheus/rules/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -221,21 +241,25 @@ services:
       - prometheus_password
       - redis_exporter_user
       - redis_exporter_password
+      - nginx_exporter_password
+      - nginx_exporter_user
+      # - postgres_exporter_user
+      # - postgres_exporter_password
 
 
-  # alertmanager:
-  #   image: prom/alertmanager:v0.35.0-distroless
-  #   container_name: alertmanager
-  #   volumes:
-  #     - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
-  #   command:
-  #     - --web.listen-address=:${ALERTMANGER_PORT}
-  #     - --config.file=/etc/alertmanager/alertmanager.yml
-  #     - --storage.path=/alertmanager
-  #   ports:
-  #     - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
-  #   secrets:
-  #     - discord_webhook
+  alertmanager:
+    image: prom/alertmanager:v0.35.0-distroless
+    container_name: alertmanager
+    volumes:
+      - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - --web.listen-address=:${ALERTMANGER_PORT}
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+    secrets:
+      - discord_webhook
 
   grafana:
     container_name: grafana
@@ -329,10 +353,14 @@ services:
 
 
 secrets:
-  prometheus_password:
-    file: ./secrets/prometheus/prometheus_password
   prometheus_user:
     file: ./secrets/prometheus/prometheus_user
+  prometheus_password:
+    file: ./secrets/prometheus/prometheus_password
+  postgres_exporter_user:
+    file: ./secrets/postgres_exporter/postgres_exporter_user
+  postgres_exporter_password:
+    file: ./secrets/postgres_exporter/postgres_exporter_password
   redis_exporter_password:
     file: ./secrets/redis_exporter/redis_exporter_password
   redis_exporter_user:
@@ -353,10 +381,14 @@ secrets:
     file: ./secrets/grafana/grafana_password
   grafana_user:
     file: ./secrets/grafana/grafana_user
+  nginx_exporter_password:
+    file: ./secrets/nginx_exporter/nginx_exporter_password
+  nginx_exporter_user:
+    file: ./secrets/nginx_exporter/nginx_exporter_user
   elastic_password:
     file: ./secrets/elastic/elastic_password
-  # discord_webhook:
-  #   file: ./secrets/alertmanager/discord_webhook
+  discord_webhook:
+    file: ./secrets/alertmanager/discord_webhook
 
 volumes:
   db_data:
