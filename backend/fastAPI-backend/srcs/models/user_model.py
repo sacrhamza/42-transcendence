@@ -21,7 +21,7 @@ class FtUser(Base):
 
     intra_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     fk_user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
-    name: Mapped[str] = mapped_column(String(75), unique=True, nullable=False)
+    username: Mapped[str] = mapped_column(String(75), unique=True, nullable=False)
 
 
 class NormalUser(Base):
@@ -29,5 +29,5 @@ class NormalUser(Base):
 
     mail: Mapped[str] = mapped_column(String(50), primary_key=True)
     fk_user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
-    password: Mapped[str] = mapped_column(String(100), nullable=False)
-    name: Mapped[str] = mapped_column(String(75), unique=True, nullable=False)
+    passwd: Mapped[str] = mapped_column(String(100), nullable=False)
+    username: Mapped[str] = mapped_column(String(75), unique=True, nullable=False)

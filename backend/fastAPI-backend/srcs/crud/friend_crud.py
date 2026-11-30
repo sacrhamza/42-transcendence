@@ -14,7 +14,7 @@ def _order_ids(user_id_1: int, user_id_2: int) -> tuple[int, int]:
 
 class UserProfilesDict(TypedDict):
     id: int
-    name: str
+    username: str
     profile_image: str
     bio: str
     user_join_date: date
@@ -27,7 +27,7 @@ def _fetch_user_profiles(db: Session, user_ids: list[int]) -> dict[int, UserProf
     user_rows = (
         select(
             User.id,
-            func.coalesce(FtUser.name, NormalUser.name, "Unknown").label("name"),
+            func.coalesce(FtUser.username, NormalUser.username, "Unknown").label("username"),
             User.profile_image,
             User.bio,
             User.user_join_date,
@@ -41,7 +41,7 @@ def _fetch_user_profiles(db: Session, user_ids: list[int]) -> dict[int, UserProf
     return {
         row.id: {
             "id": row.id,
-            "name": row.name,
+            "username": row.username,
             "profile_image": row.profile_image,
             "bio": row.bio,
             "user_join_date": row.user_join_date,
@@ -105,7 +105,7 @@ def send_friend_request(db: Session, sender_id: int, recipient_id: int) -> PeerR
 
 class RequestsDict(TypedDict):
     user_id: int
-    name: str
+    username: str
     profile_image: str
     sent_at: datetime
 
@@ -119,9 +119,9 @@ def get_incoming_requests(db: Session, current_user_id: int) -> list[RequestsDic
     return [
         {
             "user_id": r.fk_sender_id,
-            "name": profiles[r.fk_sender_id]["name"],
+            "username": profiles[r.fk_sender_id]["username"],
             "profile_image": profiles[r.fk_sender_id]["profile_image"],
-            "sent_at": r.time,
+            "sent_at": r.requested_at,
         }
         for r in reqs
         if r.fk_sender_id in profiles
@@ -137,9 +137,9 @@ def get_outgoing_requests(db: Session, current_user_id: int) -> list[RequestsDic
     return [
         {
             "user_id": r.fk_recipient_id,
-            "name": profiles[r.fk_recipient_id]["name"],
+            "username": profiles[r.fk_recipient_id]["username"],
             "profile_image": profiles[r.fk_recipient_id]["profile_image"],
-            "sent_at": r.time,
+            "sent_at": r.requested_at,
         }
         for r in reqs
         if r.fk_recipient_id in profiles
@@ -192,7 +192,7 @@ def remove_friend_request(db: Session, current_user_id: int, other_user_id: int)
 
 class PeersDict(TypedDict):
     id: int
-    name: str
+    username: str
     profile_image: str
     bio: str
     user_join_date: date
@@ -210,7 +210,7 @@ def get_peers(db: Session, current_user_id: int) -> list[PeersDict]:
     ).all()
 
     peer_times = {
-        (row.fk_peer_id2 if row.fk_peer_id1 == current_user_id else row.fk_peer_id1): row.time
+        (row.fk_peer_id2 if row.fk_peer_id1 == current_user_id else row.fk_peer_id1): row.peers_at
         for row in peer_rows
     }
     profiles = _fetch_user_profiles(db, list(peer_times.keys()))

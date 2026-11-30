@@ -9,7 +9,7 @@ class FriendRequestCreate(BaseModel):
 
 class PeerResponse(BaseModel):
     id: int
-    name: str
+    username: str
     profile_image: str
     bio: str
     user_join_date: date
@@ -18,6 +18,6 @@ class PeerResponse(BaseModel):
 
 class FriendRequestResponse(BaseModel):
     user_id: int
-    name: str
+    username: str
     profile_image: str
     sent_at: datetime

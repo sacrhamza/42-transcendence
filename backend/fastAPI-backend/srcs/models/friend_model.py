@@ -11,7 +11,7 @@ class Peer(Base):
 
     fk_peer_id1: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), primary_key=True)
     fk_peer_id2: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), primary_key=True)
-    time: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    peers_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class PeerRequest(Base):
@@ -19,4 +19,4 @@ class PeerRequest(Base):
 
     fk_sender_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), primary_key=True)
     fk_recipient_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), primary_key=True)
-    time: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    requested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
