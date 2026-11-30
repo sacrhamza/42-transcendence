@@ -3,4 +3,4 @@ scrape_configs:
     metrics_path: /metrics
     scheme: http
     static_configs:
-      - targets: ['nginx_exporter:9001']
+      - targets: ['nginx-exporter:9001']
