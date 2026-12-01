@@ -120,6 +120,10 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const all_cookis = req.cookies;
     const target: string | undefined = all_cookis?.['refresh_token'];
+    console.log({
+      access_token: !!req.cookies.access_token,
+      refresh_token: !!req.cookies.refresh_token,
+    });
 
     if (typeof target === 'string' && target) {
       await this.authService.logout(target);

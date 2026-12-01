@@ -52,111 +52,111 @@ export class ChatService {
     }
   }
 
-  // async findOrCreateConversation(senderId: bigint, receiverId: bigint) {
-  //   const { userId1, userId2 } = this.orderParticipants(senderId, receiverId);
+  async findOrCreateConversation(senderId: bigint, receiverId: bigint) {
+    const { userId1, userId2 } = this.orderParticipants(senderId, receiverId);
 
-  //   let conversation: {
-  //     id: bigint;
-  //     fk_user_id1: bigint;
-  //     fk_user_id2: bigint;
-  //     created_at: Date;
-  //   } | null;
+    let conversation: {
+      id: bigint;
+      fk_user_id1: bigint;
+      fk_user_id2: bigint;
+      created_at: Date;
+    } | null;
 
-  //   const where = {
-  //     fk_user_id1_fk_user_id2: {
-  //       fk_user_id1: userId1,
-  //       fk_user_id2: userId2,
-  //     },
-  //   };
+    const where = {
+      fk_user_id1_fk_user_id2: {
+        fk_user_id1: userId1,
+        fk_user_id2: userId2,
+      },
+    };
 
-  //   try {
-  //     conversation = await this.prisma.conversations.upsert({
-  //       where: where,
+    try {
+      conversation = await this.prisma.conversations.upsert({
+        where: where,
 
-  //       update: {},
+        update: {},
 
-  //       create: {
-  //         fk_user_id1: userId1,
-  //         fk_user_id2: userId2,
-  //       },
-  //     });
-  //   } catch (err) {
-  //     // save orignal err for skip errors of linter ..
-  //     let finalError = err;
-  //     // Handle concurrent requests — P2002 example ali and ahmed send the first message in the same time !
-  //     if (
-  //       err instanceof PrismaClientKnownRequestError &&
-  //       err.code === 'P2002'
-  //     ) {
-  //       try {
-  //         conversation = await this.prisma.conversations.findUnique({
-  //           where: where,
-  //         });
+        create: {
+          fk_user_id1: userId1,
+          fk_user_id2: userId2,
+        },
+      });
+    } catch (err) {
+      // save orignal err for skip errors of linter ..
+      let finalError = err;
+      // Handle concurrent requests — P2002 example ali and ahmed send the first message in the same time !
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      ) {
+        try {
+          conversation = await this.prisma.conversations.findUnique({
+            where: where,
+          });
 
-  //         if (conversation) return conversation;
-  //       } catch (lookuperr) {
-  //         finalError = lookuperr;
-  //       }
-  //     }
+          if (conversation) return conversation;
+        } catch (lookuperr) {
+          finalError = lookuperr;
+        }
+      }
 
-  //     this.logger.error('PostgreSQL conversation lookup failed', finalError);
+      this.logger.error('PostgreSQL conversation lookup failed', finalError);
 
-  //     if (
-  //       finalError instanceof PrismaClientKnownRequestError &&
-  //       finalError.code === 'P1001'
-  //     ) {
-  //       throw new WsException({
-  //         statusCode: 503,
-  //         message: 'Database temporarily unavailable',
-  //       });
-  //     }
+      if (
+        finalError instanceof PrismaClientKnownRequestError &&
+        finalError.code === 'P1001'
+      ) {
+        throw new WsException({
+          statusCode: 503,
+          message: 'Database temporarily unavailable',
+        });
+      }
 
-  //     throw new WsException({
-  //       statusCode: 500,
-  //       message: 'An unexpected error occurred',
-  //     });
-  //   }
+      throw new WsException({
+        statusCode: 500,
+        message: 'An unexpected error occurred',
+      });
+    }
 
-  //   return conversation;
-  // }
+    return conversation;
+  }
 
-  // async sendMessage(senderId: bigint, receiverId: bigint, content: string) {
-  //   // check if receiver is exist ...
-  //   await this.verifyReceiver(receiverId);
+  async sendMessage(senderId: bigint, receiverId: bigint, content: string) {
+    // check if receiver is exist ...
+    await this.verifyReceiver(receiverId);
 
-  //   const conversation = await this.findOrCreateConversation(
-  //     senderId,
-  //     receiverId,
-  //   );
-  //   // save the message and return result ...
-  //   const message = await this.saveMessage(conversation.id, senderId, content);
-  //   return message;
-  // }
+    const conversation = await this.findOrCreateConversation(
+      senderId,
+      receiverId,
+    );
+    // save the message and return result ...
+    const message = await this.saveMessage(conversation.id, senderId, content);
+    return message;
+  }
 
-  // // Private methods
-  // private orderParticipants(
-  //   senderId: bigint,
-  //   receiverId: bigint,
-  // ): { userId1: bigint; userId2: bigint } {
-  //   if (senderId === receiverId) {
-  //     throw new WsException({
-  //       statusCode: 400,
-  //       message: 'You cannot send a message to yourself',
-  //     });
-  //   }
+  // Private methods
+  private orderParticipants(
+    senderId: bigint,
+    receiverId: bigint,
+  ): { userId1: bigint; userId2: bigint } {
+    if (senderId === receiverId) {
+      throw new WsException({
+        statusCode: 400,
+        message: 'You cannot send a message to yourself',
+      });
+    }
 
-  //   if (senderId < receiverId) {
-  //     return {
-  //       userId1: senderId,
-  //       userId2: receiverId,
-  //     };
-  //   }
+    if (senderId < receiverId) {
+      return {
+        userId1: senderId,
+        userId2: receiverId,
+      };
+    }
 
-  //   return {
-  //     userId1: receiverId,
-  //     userId2: senderId,
-  //   };
-  // }
+    return {
+      userId1: receiverId,
+      userId2: senderId,
+    };
+  }
 
   private async saveMessage(
     conversationId: bigint,

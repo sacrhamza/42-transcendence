@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import cookieParser from 'cookie-parser';
 
-// implemnet function that fetch secret in vault ...
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -15,7 +15,12 @@ async function bootstrap() {
     origin: process.env.FRONTEND_URL ?? 'http://localhost:5173', // just this url enable to reed my respons
     credentials: true,
   });
-  // fetch env and secret here and set it in the global object !
+
+  // for test our apis with simple interface
+  const swagger = new DocumentBuilder().setVersion('1.0').build();
+  const documentation = SwaggerModule.createDocument(app, swagger);
+  SwaggerModule.setup('swagger', app, documentation);
+
   await app.listen(process.env.NESTJS_PORT ?? 3000);
 }
 void bootstrap();

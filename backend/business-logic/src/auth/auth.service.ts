@@ -18,6 +18,7 @@ import { SecretsService } from '../Secrets/secrets.service.js';
 import { randomUUID } from 'node:crypto';
 import { SessionService } from './SessionService/session.service.js';
 import { FortyTowUserDto } from '../dto/forytowuserdto.js';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +29,7 @@ export class AuthService {
     private readonly jwtservice: JwtService,
     private readonly secretsserver: SecretsService,
     private readonly sesstionservice: SessionService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async registerNewUser(data: RegisterDto) {
@@ -87,17 +89,9 @@ export class AuthService {
     const is_valid_pass = await bcrypt.compare(data.password, user.passwd);
     if (!is_valid_pass) throw new UnauthorizedException('Invalid credentials');
 
-    const accessToken = await this.jwtservice.signAsync(
-      {
-        sub: user.users.id.toString(),
-        role: 'normal_user',
-      },
-      {
-        secret: this.secretsserver.getSecret('JWT_ACCESS_SECRET'),
-        expiresIn: '5m',
-      },
-    );
+    // const unique_jti = randomUUID();
 
+    // refresh token is the first cus i need the session_id for chat getway !
     const refreshToken = await this.jwtservice.signAsync(
       {
         sub: user.users.id.toString(),
@@ -105,28 +99,39 @@ export class AuthService {
         role: 'normal_user',
       },
       {
-        secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
+        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
         expiresIn: '7d',
       },
     );
     // generate my data that i need for my session managment !
-    const pylode = await this.jwtservice.verifyAsync<{
+    const pylode = this.jwtservice.decode<{
       sub: string;
       jti: string;
       iat: number;
       exp: number;
-    }>(refreshToken, {
-      secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
-    });
+    }>(refreshToken);
 
     const exp_at = new Date(pylode.exp * 1000);
     const hashed_token = await bcrypt.hash(refreshToken, 12);
-    await this.sesstionservice.createSession({
+    const session = await this.sesstionservice.createSession({
       userId: user.users.id,
       jti: pylode.jti,
       tokenHash: hashed_token,
       expiresAt: exp_at,
     });
+
+    const accessToken = await this.jwtservice.signAsync(
+      {
+        sub: user.users.id.toString(),
+        session_id: session.id.toString(),
+        role: 'normal_user',
+      },
+      {
+        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
+        expiresIn: '5m',
+      },
+    );
+
     return {
       accessToken,
       refreshToken,
@@ -147,7 +152,7 @@ export class AuthService {
         exp: number;
         role: string;
       }>(refreshToken, {
-        secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
+        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
       });
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
@@ -168,9 +173,9 @@ export class AuthService {
     if (!verify) throw new UnauthorizedException('Invalid refresh token');
 
     const newAccessToken = await this.jwtservice.signAsync(
-      { sub: pylode.sub, role: pylode.role },
+      { sub: pylode.sub, session_id: session.id.toString(), role: pylode.role },
       {
-        secret: this.secretsserver.getSecret('JWT_ACCESS_SECRET'),
+        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
         expiresIn: '5m',
       },
     );
@@ -184,7 +189,7 @@ export class AuthService {
         role: pylode.role,
       },
       {
-        secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
+        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
       },
     );
 
@@ -218,14 +223,22 @@ export class AuthService {
       pylode = await this.jwtservice.verifyAsync<{ sub: string; jti: string }>(
         refresh_token,
         {
-          secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
+          secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
         },
       );
     } catch {
       return;
     }
 
-    await this.sesstionservice.deleteSession(pylode.jti, BigInt(pylode.sub));
+    const session = await this.sesstionservice.deleteSession(
+      pylode.jti,
+      BigInt(pylode.sub),
+    );
+
+    if (!session) return;
+    this.eventEmitter.emit('session.revoked', {
+      session_id: session.id,
+    });
   }
 
   // that's for register 42 acounts ...
@@ -252,17 +265,6 @@ export class AuthService {
 
     const jti = randomUUID();
 
-    const access_Token = await this.jwtservice.signAsync(
-      {
-        sub: user_id.toString(),
-        role: 'fortytow_user',
-      },
-      {
-        secret: this.secretsserver.getSecret('JWT_ACCESS_SECRET'),
-        expiresIn: '5m',
-      },
-    );
-
     const refresh_Token = await this.jwtservice.signAsync(
       {
         sub: user_id.toString(),
@@ -270,7 +272,7 @@ export class AuthService {
         role: 'fortytow_user',
       },
       {
-        secret: this.secretsserver.getSecret('JWT_REFRESH_SECRET'),
+        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
         expiresIn: '7d',
       },
     );
@@ -285,12 +287,24 @@ export class AuthService {
     const exp = new Date(pylode.exp * 1000);
 
     const hashed_token = await bcrypt.hash(refresh_Token, 12);
-    await this.sesstionservice.createSession({
+    const session = await this.sesstionservice.createSession({
       userId: user_id,
       jti: pylode.jti,
       tokenHash: hashed_token,
       expiresAt: exp,
     });
+
+    const access_Token = await this.jwtservice.signAsync(
+      {
+        sub: user_id.toString(),
+        session_id: session.id.toString(),
+        role: 'fortytow_user',
+      },
+      {
+        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
+        expiresIn: '5m',
+      },
+    );
 
     return {
       accessToken: access_Token,
@@ -310,14 +324,13 @@ export class AuthService {
     // create a service that generate a token in the redis
     await this.emailverification.createPendingForgotPassword(
       check_user.mail,
-      check_user.username ,
+      check_user.username,
     );
   }
 
   async resetPassword(token: string, newPassword: string) {
     if (!token) throw new BadRequestException('Reset token is required');
-    if (!newPassword)
-      throw new BadRequestException('New password is required');
+    if (!newPassword) throw new BadRequestException('New password is required');
     const email = await this.emailverification.verifyForgotPasswordToken(token);
     const user = await this.userservice.findByEmailForAuth(email);
     if (!user) throw new NotFoundException('User not found');

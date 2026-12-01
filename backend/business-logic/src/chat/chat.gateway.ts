@@ -12,16 +12,14 @@ import {
 
 import { Server, type Socket } from 'socket.io';
 import { SendMessageDto } from '../dto/send-message.dto.js';
-import {
-  UsePipes,
-  ValidationPipe,
-} from '@nestjs/common';
+import { UsePipes, ValidationPipe } from '@nestjs/common';
 import { parseCookie } from 'cookie';
 import { JwtService } from '@nestjs/jwt';
 import { SecretsService } from '../Secrets/secrets.service.js';
 import { UseGuards } from '@nestjs/common';
 import { WsAuthenticationGuard } from '../guards/ws-authentication.guard.js';
 import { ChatService } from './chat.service.js';
+import { OnEvent } from '@nestjs/event-emitter';
 
 @WebSocketGateway()
 @UseGuards(WsAuthenticationGuard)
@@ -45,22 +43,29 @@ export class ChatGateway
   server: Server;
 
   afterInit(server: Server) {
+    // console.log('[WS] Gateway initialized');
+    // server.engine.on('connection', (socket) => {
+    //   console.log('[WS] Engine.IO connected:', socket.id);
+    // });
     server.use(async (client, next) => {
       // console.log('Cookies:', client.handshake.headers.cookie);
       const cookies = parseCookie(client.handshake.headers.cookie ?? '');
 
       const token = cookies.access_token;
+      // console.log('Access token exists:', !!token);
       if (!token) return next(new Error('Missing access token'));
 
       try {
         const pylode: {
           sub: string;
+          session_id: string;
           exp: number;
         } = await this.jwtservice.verifyAsync(token, {
-          secret: this.secretservice.getSecret('JWT_ACCESS_SECRET'),
+          secret: this.secretservice.getEnv('JWT_ACCESS_SECRET'),
         });
         client.data.user = {
           user_id: BigInt(pylode.sub),
+          session_id: BigInt(pylode.session_id),
           exp: pylode.exp,
         };
       } catch {
@@ -78,29 +83,53 @@ export class ChatGateway
       return;
     }
 
-    // track duration of accesstoken
-    const timer = setTimeout(() => {
-      console.log('Token expired:', client.id);
-      client.emit('auth_expired', {
-        message: 'Access token expired',
-      });
-      client.disconnect(true);
-    }, expiresIn);
+    // // track duration of accesstoken
+    // const timer = setTimeout(() => {
+    //   console.log('Token expired:', client.id);
+    //   client.emit('auth_expired', {
+    //     message: 'Access token expired',
+    //   });
+    //   client.disconnect(true);
+    // }, expiresIn);
 
-    // if the client offline...
-    client.once('disconnect', () => {
-      clearTimeout(timer);
-      console.log('Timer cleared:', client.id);
-    });
+    // // if the client offline...
+    // client.once('disconnect', () => {
+    //   clearTimeout(timer);
+    //   console.log('Timer cleared:', client.id);
+    // });
 
     await client.join(`user:${client.data.user.user_id}`);
+    await client.join(`session:${client.data.user.session_id}`);
     // console.log('User ID:', client.data.user.user_id);
-    // console.log('Socket ID:', client.id);
-    // console.log('Rooms:', client.rooms);
+    console.log('Socket ID:', client.id);
+    console.log('Rooms:', client.rooms);
+
+    client.on('disconnecting', (reason) => {
+      console.log('DISCONNECTING:', {
+        socket_id: client.id,
+        reason: reason,
+        rooms: [...client.rooms],
+      });
+    });
   }
 
   handleDisconnect(client: Socket): void {
-    console.log('DISCONNECTED:', client.id);
+    console.log('DISCONNECTED:', {
+      socket_id: client.id,
+      user_id: client.data.user?.user_id,
+      session_id: client.data.user?.session_id,
+    });
+  }
+
+  @OnEvent('session.revoked')
+  handleSessionRevoked(payload: { session_id: bigint }): void {
+    // console.log('Session revoked:', payload.session_id);
+    const room = `session:${payload.session_id}`;
+    console.log('Session revoked:', payload.session_id);
+
+    console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
+
+    this.server.in(`session:${payload.session_id}`).disconnectSockets(true);
   }
 
   // event for send a message !
@@ -111,25 +140,25 @@ export class ChatGateway
   ) {
     // save message first then sned to reciver !
 
-    // const saved = await this.chatservice.sendMessage(
-    //   client.data.user.user_id,
-    //   BigInt(data.receiverId),
-    //   data.message,
-    // );
+    const saved = await this.chatservice.sendMessage(
+      client.data.user.user_id,
+      BigInt(data.receiverId),
+      data.message,
+    );
 
-    // const message = {
-    //   id: saved.id.toString(),
-    //   conversationId: saved.fk_conversation_id.toString(),
-    //   senderId: saved.fk_sender_id.toString(),
-    //   content: saved.body,
-    //   createdAt: saved.created_at.toISOString(),
-    // };
+    const message = {
+      id: saved.id.toString(),
+      conversationId: saved.fk_conversation_id.toString(),
+      senderId: saved.fk_sender_id.toString(),
+      content: saved.body,
+      createdAt: saved.created_at.toISOString(),
+    };
 
-    // this.server.to(`user:${data.receiverId}`).emit('receiveMessage', message);
+    this.server.to(`user:${data.receiverId}`).emit('receiveMessage', message);
 
-    // return {
-    //   success: true,
-    //   message: message,
-    // };
+    return {
+      success: true,
+      message: message,
+    };
   }
 }

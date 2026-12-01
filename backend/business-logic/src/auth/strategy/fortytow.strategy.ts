@@ -30,9 +30,9 @@ interface FortyTwoProfile {
 export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
   constructor(private readonly secretservice: SecretsService) {
     super({
-      clientID: secretservice.getSecret('INTRA_UID'),
-      clientSecret: secretservice.getSecret('INTRA_SECRET'),
-      callbackURL: secretservice.getSecret('INTRA_CALLBACK'),
+      clientID: secretservice.getEnv('INTRA_UID'),
+      clientSecret: secretservice.getEnv('INTRA_SECRET'),
+      callbackURL: secretservice.getEnv('INTRA_CALLBACK'),
       scope: ['public'],
     });
   }

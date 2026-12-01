@@ -307,7 +307,7 @@ export type usersCreateInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -326,7 +326,7 @@ export type usersUncheckedCreateInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -383,7 +383,7 @@ export type usersCreateManyInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
 }
@@ -594,7 +594,7 @@ export type usersCreateWithoutFt_usersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -612,7 +612,7 @@ export type usersUncheckedCreateWithoutFt_usersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -682,7 +682,7 @@ export type usersCreateWithoutNormal_usersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -700,7 +700,7 @@ export type usersUncheckedCreateWithoutNormal_usersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -770,7 +770,7 @@ export type usersCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -788,7 +788,7 @@ export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id1TousersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -811,7 +811,7 @@ export type usersCreateWithoutPeers_peers_fk_peer_id2TousersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -829,7 +829,7 @@ export type usersUncheckedCreateWithoutPeers_peers_fk_peer_id2TousersInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -946,7 +946,7 @@ export type usersCreateWithoutRefresh_sessionsInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -964,7 +964,7 @@ export type usersUncheckedCreateWithoutRefresh_sessionsInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -1034,7 +1034,7 @@ export type usersCreateWithoutPeer_requests_peer_requests_fk_recipient_idTousers
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -1052,7 +1052,7 @@ export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_recipient_
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -1075,7 +1075,7 @@ export type usersCreateWithoutPeer_requests_peer_requests_fk_sender_idTousersInp
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -1093,7 +1093,7 @@ export type usersUncheckedCreateWithoutPeer_requests_peer_requests_fk_sender_idT
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -1210,7 +1210,7 @@ export type usersCreateWithoutConversations_user1Input = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user2?: Prisma.conversationsCreateNestedManyWithoutUser2Input
@@ -1228,7 +1228,7 @@ export type usersUncheckedCreateWithoutConversations_user1Input = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user2?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser2Input
@@ -1251,7 +1251,7 @@ export type usersCreateWithoutConversations_user2Input = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -1269,7 +1269,7 @@ export type usersUncheckedCreateWithoutConversations_user2Input = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -1386,7 +1386,7 @@ export type usersCreateWithoutSent_messagesInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsCreateNestedManyWithoutUser1Input
@@ -1404,7 +1404,7 @@ export type usersUncheckedCreateWithoutSent_messagesInput = {
   id?: bigint | number
   profile_image?: string
   user_join_date?: Date | string
-  bio: string
+  bio?: string
   updated_date?: Date | string
   deleted?: boolean
   conversations_user1?: Prisma.conversationsUncheckedCreateNestedManyWithoutUser1Input
@@ -2311,7 +2311,7 @@ export type usersCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   /**
    * The data needed to create a users.
    */
-  data: Prisma.XOR<Prisma.usersCreateInput, Prisma.usersUncheckedCreateInput>
+  data?: Prisma.XOR<Prisma.usersCreateInput, Prisma.usersUncheckedCreateInput>
 }
 
 /**

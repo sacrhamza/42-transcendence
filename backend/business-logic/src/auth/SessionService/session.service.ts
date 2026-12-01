@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 
 @Injectable()
 export class SessionService {
@@ -90,13 +91,21 @@ export class SessionService {
   // updateSession()
   async deleteSession(jti: string, userId: bigint) {
     try {
-      return await this.prisma.refresh_sessions.deleteMany({
+      return await this.prisma.refresh_sessions.delete({
         where: {
           fk_user_id: userId,
           jti: jti,
         },
       });
     } catch (err) {
+      // this check if the user send tow req of logout at the same time ...
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P2025'
+      ) {
+        return null;
+      }
+      // and this for err in the connection with postgresql ...
       this.logger.error('Failed to delete session', err);
       throw new ServiceUnavailableException('Database temporarily unavailable');
     }

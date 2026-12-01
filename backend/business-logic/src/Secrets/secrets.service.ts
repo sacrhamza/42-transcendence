@@ -18,17 +18,7 @@ export class SecretsService {
     return this.config.getOrThrow<string>(name);
   }
 
-  // getSecret2(name: string): string {
-  //   const value = SecretsService.secrets[name];
-
-  //   if (value === undefined) {
-  //     throw new Error(`Missing secret: ${name}`);
-  //   }
-
-  //   return value;
-  // }
-
   getSecret(name: string): string {
-    return readFileSync(`/run/secrets/${name}`, 'utf8').replace(/\r?\n$/, '');
+    return readFileSync(`/run/secrets/${name}`, 'utf8');
   }
 }

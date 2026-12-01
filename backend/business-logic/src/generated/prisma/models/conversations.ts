@@ -233,6 +233,7 @@ export type conversationsOrderByWithRelationInput = {
 
 export type conversationsWhereUniqueInput = Prisma.AtLeast<{
   id?: bigint | number
+  fk_user_id1_fk_user_id2?: Prisma.conversationsFk_user_id1Fk_user_id2CompoundUniqueInput
   AND?: Prisma.conversationsWhereInput | Prisma.conversationsWhereInput[]
   OR?: Prisma.conversationsWhereInput[]
   NOT?: Prisma.conversationsWhereInput | Prisma.conversationsWhereInput[]
@@ -242,7 +243,7 @@ export type conversationsWhereUniqueInput = Prisma.AtLeast<{
   user1?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   user2?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   messages?: Prisma.MessagesListRelationFilter
-}, "id">
+}, "id" | "fk_user_id1_fk_user_id2">
 
 export type conversationsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -325,6 +326,11 @@ export type ConversationsListRelationFilter = {
 
 export type conversationsOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type conversationsFk_user_id1Fk_user_id2CompoundUniqueInput = {
+  fk_user_id1: bigint | number
+  fk_user_id2: bigint | number
 }
 
 export type conversationsCountOrderByAggregateInput = {
