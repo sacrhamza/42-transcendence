@@ -5,6 +5,7 @@ from fastapi import HTTPException, status
 from models.friend_model import Peer, PeerRequest
 from models.user_model import FtUser, NormalUser, User
 from sqlalchemy import and_, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 
@@ -98,7 +99,14 @@ def send_friend_request(db: Session, sender_id: int, recipient_id: int) -> PeerR
 
     new_request = PeerRequest(fk_sender_id=sender_id, fk_recipient_id=recipient_id)
     db.add(new_request)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Friend request already exists or user is no longer valid.",
+        )
     db.refresh(new_request)
     return new_request
 
@@ -162,7 +170,16 @@ def accept_friend_request(db: Session, current_user_id: int, sender_id: int) -> 
     id1, id2 = _order_ids(current_user_id, sender_id)
     db.delete(req)
     db.add(Peer(fk_peer_id1=id1, fk_peer_id2=id2))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Friendship already exists or request is no longer valid.",
+        )
+
+
 
 
 def remove_friend_request(db: Session, current_user_id: int, other_user_id: int) -> None:
