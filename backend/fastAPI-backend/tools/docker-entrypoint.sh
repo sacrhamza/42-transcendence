@@ -14,7 +14,7 @@ set -eu
 : "${POSTGRES_DB:?POSTGRES_DB is required}"
 : "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"
 
-export POSTGRES_URL="postgresql://${SUF_USER}:${SUF_PASSWORD}@postgresql:${POSTGRES_PORT}/${POSTGRES_DB}"
+export POSTGRES_URL="postgresql+psycopg://${SUF_USER}:${SUF_PASSWORD}@postgresql:${POSTGRES_PORT}/${POSTGRES_DB}"
 export REDIS_URL="redis://default:${REDIS_PASSWORD}@redis:${REDIS_PORT}"
 
 exec "$@"
