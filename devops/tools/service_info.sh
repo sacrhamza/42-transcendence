@@ -11,8 +11,11 @@ port=${!varname}
 
 echo "service => ${service}
 
+
+
 user      ${user}
 password  ${password}
 port      ${port}
 curl -u \"${user}:${password}\" $(echo $service | tr '_' '-'):${port}
+curl -u \"${user}:${password}\" localhost:${port}
 "

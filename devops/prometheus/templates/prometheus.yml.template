@@ -1,9 +1,9 @@
 scrape_configs:
   - job_name: prometheus
-    scheme: http 
     metrics_path: /metrics
+    scheme: http 
     basic_auth:
       username_file: /run/secrets/prometheus_user
       password_file: /run/secrets/prometheus_password
     static_configs:
-      - targets: ["localhost:9000"]
+      - targets: ["prometheus:${PROMETHEUS_PORT}"]

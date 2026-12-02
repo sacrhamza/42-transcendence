@@ -1,9 +1,0 @@
-scrape_configs:
-  - job_name: postgres-exporter
-    metrics_path: /metrics
-    scheme: http
-    basic_auth:
-      username_file: /run/secrets/postgres_exporter_user
-      password_file: /run/secrets/postgres_exporter_password
-    static_configs:
-      - targets: ['postgres-exporter:7777']

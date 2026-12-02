@@ -75,51 +75,11 @@ services:
       timeout: 5s
       retries: 5
 
-  postgresql:
-    container_name: postgresql
-    build: ./database/postgresql/
-    command: postgres -p "$POSTGRES_PORT"
-    environment:
-      POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD is required}"
-      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE is required}"
-      DEVELOPMENT: ''
-    ports:
-      - $POSTGRES_PORT:$POSTGRES_PORT
-    secrets:
-      - postgres_password
-      - postgres_user
-      - suf_user
-      - suf_password
-    # ports:
-    #   - "127.0.0.1:5432:5432"
-    volumes:
-      - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
-      # - db_data:$PGDATA
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
-      interval: 30s
-      retries: 5
-      start_period: 10s
-      timeout: 10s
-
-  secret_forge:
-    container_name: secret-forge
-    build: ./devops/secret_forge/
-    volumes:
-      - ./web-config:/web-config
-    secrets:
-      - prometheus_password
-      - prometheus_user
-      - nginx_exporter_user
-      - nginx_exporter_password
-      - postgres_exporter_user
-      - postgres_exporter_password
 
   # in memory database
   # because it does not support env or secrets
   # i have used shell to get secret password and REDIS_PORT env
+  # save redis data in disk
   redis:
     container_name: redis
     build: ./devops/redis/
@@ -136,6 +96,34 @@ services:
     secrets:
       - redis_password
 
+
+  postgresql:
+    container_name: postgresql
+    build: ./database/postgresql/
+    command: postgres -p "$POSTGRES_PORT"
+    environment:
+      POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
+      POSTGRES_DB: "${POSTGRES_DB:?}"
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
+      DEVELOPMENT: ''
+    ports:
+      - $POSTGRES_PORT:$POSTGRES_PORT
+    secrets:
+      - postgres_password
+      - postgres_user
+      - suf_user
+      - suf_password
+    volumes:
+      - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
+      # - db_data:$PGDATA
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
+      interval: 30s
+      retries: 5
+      start_period: 10s
+      timeout: 10s
+
   mail_server:
     container_name: mail_server
     image: axllent/mailpit
@@ -149,6 +137,20 @@ services:
       - 8025:8025
       - 1025:1025
 
+  secret_forge:
+    container_name: secret-forge
+    build: ./devops/secret_forge/
+    volumes:
+      - ./web-config:/web-config
+      - ./secrets/redis_exporter/:/run/secrets/redis_exporter
+    secrets:
+      - prometheus_password
+      - prometheus_user
+      - nginx_exporter_user
+      - nginx_exporter_password
+      - postgres_exporter_user
+      - postgres_exporter_password
+
 
   nginx_exporter:
     container_name: nginx-exporter
@@ -158,10 +160,10 @@ services:
       - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
       - --web.config.file=/etc/nginx_exporter/web-config.yml
     environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?}"
-      NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?}"
+      - NGINX_STUB_STATUS_SCHEME
+      - NGINX_STUB_STATUS_PORT
+      - NGINX_STUB_STATUS
+      - NGINX_EXPORTER_PORT=${NGINX_EXPORTER_PORT:?}
     volumes:
       - ./web-config/nginx_exporter/:/etc/nginx_exporter/
     ports:
@@ -170,20 +172,25 @@ services:
       nginx:
         condition: service_healthy
 
-  # redis_exporter:
-  #   container_name: redis-exporter
-  #   image: oliver006/redis_exporter
-  #   command:
-  #     - -redis.password-file=/run/secrets/redis_exporter.json
-  #     - -redis.addr=redis:$REDIS_PORT
-  #     - -check-keys=db0=names,users
-  #     - -basic-auth-username=hamza
-  #     - -basic-auth-password=9999
-  #   secrets:
-  #     - source: redis_password_json
-  #       target: /run/secrets/redis_exporter.json
-  #   ports:
-  #     - 9121:9121
+  # TODO: add env  redis_exporter_port
+  redis_exporter:
+    container_name: redis-exporter
+    build: ./devops/exporters/redis_exporter/
+    environment:
+      - REDIS_PORT
+    command:
+      - -redis.password-file=/etc/redis_exporter/redis_exporter.json
+      - -redis.addr=redis:${REDIS_PORT}
+      - -check-keys=db0=names,users
+      - -web.listen-address=:${REDIS_EXPORTER_PORT:?}
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+    volumes:
+      - ./secrets/redis_exporter/hash/:/run/secrets/hash/
+    secrets:
+      - redis_password 
+      - redis_exporter_user
 
   postgres_exporter:
     container_name: postgres-exporter
@@ -200,8 +207,6 @@ services:
       - postgres_user
     volumes:
       - ./web-config/postgres_exporter:/etc/postgres_exporter
-    ports:
-      - $POSTGRES_EXPORTER_PORT:$POSTGRES_EXPORTER_PORT
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
@@ -216,22 +221,22 @@ services:
   prometheus:
     container_name: prometheus
     build: ./devops/prometheus/
-    environment:
-      - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
-      - NGINX_EXPORTER_PORT
-      - POSTGRES_EXPORTER_PORT
-    volumes:
-      # - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
-      - ./devops/prometheus/tools/docker-entrypoint.sh:/bin/docker-entrypoint.sh
-      - ./devops/prometheus/templates/:/etc/prometheus/templates
-      - ./devops/prometheus/rules/:/etc/prometheus/rules/
-      - ./web-config/prometheus/:/etc/prometheus/web-config/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
-    ports:
-      - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+    environment:
+      - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
+      - NGINX_EXPORTER_PORT
+      - POSTGRES_EXPORTER_PORT
+      - REDIS_EXPORTER_PORT
+    volumes:
+      - ./devops/prometheus/templates/:/etc/prometheus/templates
+      - ./devops/prometheus/rules/:/etc/prometheus/rules/
+      - ./web-config/prometheus/:/etc/prometheus/web-config/
     secrets:
       - prometheus_user
       - prometheus_password
@@ -241,6 +246,8 @@ services:
       - nginx_exporter_user
       - postgres_exporter_user
       - postgres_exporter_password
+    ports:
+      - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
 
 
   alertmanager:
@@ -270,14 +277,15 @@ services:
       PROMETHEUS_PORT: "${PROMETHEUS_PORT}"
     ports:
       - "$GF_SERVER_HTTP_PORT:$GF_SERVER_HTTP_PORT"
-      
     volumes: 
       - ./devops/grafana/configs/grafana.ini:/etc/grafana/grafana.ini
       - ./devops/grafana/configs/provisioning/:/etc/grafana/provisioning/
+      - ./devops/grafana/configs/provisioning/json/:/tmp/
     secrets:
       - grafana_password
       - grafana_user
       - prometheus_password
+      - prometheus_user
 
 
   # ELK STACK

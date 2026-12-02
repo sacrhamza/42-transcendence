@@ -3,9 +3,6 @@
 
 set -eu
 
-# SECRET_FILE='/run/secret/prometheus_password'
-# PASSWORD=$(cat "$SECRET_FILE")
-
 get_envs() {
   # shellcheck disable=SC2046
    printf "\${%s} " $(awk 'END { for (name in ENVIRON) { print name } }' < /dev/null)
@@ -18,7 +15,6 @@ create_templates() {
   scrape_dir="/etc/prometheus/scrapes.d"
   suffix='.template'
 
-  echo hey
   mkdir -p "${scrape_dir}"
   find "${template_dir}" -type f -name "*${suffix}" | while read -r filename
   do

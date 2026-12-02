@@ -20,10 +20,6 @@ POSTGRES_PORT=5432
 # ========================== REDIS ========================== #
 REDIS_PORT=6379
 
-# ======================== NGINX EXPORTER ======================= #
-NGINX_EXPORTER_PORT=9001
-
-
 #============================== Nodemailer config =================#
 SMTP_PORT=1025
 SMTP_SECURE=false
@@ -52,8 +48,10 @@ ELASTIC_ADDR='https://elastic'
 
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
-ALERTMANGER_PORT=9122
-GF_SERVER_HTTP_PORT=9123
+REDIS_EXPORTER_PORT=9122
+ALERTMANGER_PORT=9123
+GF_SERVER_HTTP_PORT=9124
+NGINX_EXPORTER_PORT=9125
 
 
 #=============================GRAFANA====================================#
@@ -72,18 +70,10 @@ echo "SUF_PASSWORD=$(openssl rand -hex 32)" > ./secrets/postgresql/suf/suf_passw
 printf "postgres" > ./secrets/postgresql/postgres_user
 openssl rand -hex 32 > ./secrets/postgresql/postgres_password
 
-mkdir -p secrets/redis
-REDIS_PASSWORD=$(openssl rand -hex 32)
-printf "%s" "REDIS_PASSWORD='$REDIS_PASSWORD'"  > ./secrets/redis/redis_password
 
 mkdir -p secrets/redis_exporter/
 
 source .env
-
-echo "{
-    \"redis://redis:${REDIS_PORT}\": \"${REDIS_PASSWORD}\"
-}" > secrets/redis_exporter/redis_exporter.json
-
 
 create_pass() {
   file="$1"
@@ -93,7 +83,7 @@ create_pass() {
   fi
   openssl rand -hex 32 | tr -d '\n' > "$file"
   # chown 1000:1000 "$file"
-  chmod 400 "$file"
+  chmod 644 "$file"
 }
 
 create_cred() {
@@ -134,6 +124,8 @@ create_cred 'grafana' 'Janus'
 create_cred 'elastic' 
 create_cred 'nginx_exporter' 'argus'
 create_cred 'postgres_exporter' 'pgnarok'
+create_cred 'redis'
+mkdir -p ./secrets/redis_exporter/hash/
 
 # for service in "${services[@]}"
 # do
