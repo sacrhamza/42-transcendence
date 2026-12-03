@@ -140,12 +140,12 @@ export class UsersService {
         username: data.username,
       };
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Username or email already registered');
-      }
+      // if (
+      //   error instanceof Prisma.PrismaClientKnownRequestError &&
+      //   error.code === 'P2002'
+      // ) {
+      //   throw new ConflictException('Username or email already registered');
+      // }
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         (error.code === 'P1001' || error.code === 'P1002')

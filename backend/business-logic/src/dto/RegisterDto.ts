@@ -19,14 +19,17 @@ export class RegisterDto {
 
     return value;
   })
-  @IsNotEmpty()
-  @IsString()
-  @MaxLength(50)
-  @MinLength(2)
-  @Matches(/^[a-zA-Z0-9_]+$/, {
-    message:
-      'Username must contain only letters, numbers, and underscores, without spaces',
+  @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
+    message: 'Username must start with letters, followed by letters or numbers, optionally separated by a single underscore',
   })
+  @MaxLength(50, {
+    message: 'Username must be at most 50 characters',
+  })
+  @MinLength(2, {
+    message: 'Username must be at least 2 characters',
+  })
+  @IsString({ message: 'Username must be a string' })
+  @IsNotEmpty({ message: 'Username is required' })
   username: string;
 
   @Transform(function (params) {
@@ -38,24 +41,30 @@ export class RegisterDto {
 
     return value;
   })
-  @IsNotEmpty()
-  @IsString()
-  @MaxLength(50)
-  @IsEmail()
+  @IsEmail({}, { message: 'Email must be a valid email address' })
+  @MaxLength(50, { message: 'Email must be at most 50 characters' })
+  @IsString({ message: 'Email must be a string' })
+  @IsNotEmpty({ message: 'Email is required' })
   email: string;
 
-  @IsNotEmpty()
-  @IsString()
-  @MaxLength(50)
-  @IsStrongPassword({
-    minLength: 8,
-    minLowercase: 1,
-    minUppercase: 1,
-    minNumbers: 1,
-    minSymbols: 1,
-  })
+  @IsStrongPassword(
+    {
+      minLength: 8,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1,
+    },
+    {
+      message:
+        'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol',
+    },
+  )
   @Matches(/^\S+$/, {
-    message: 'password must not contain whitespace',
+    message: 'Password must not contain whitespace',
   })
+  @MaxLength(100, { message: 'Password must be at most 50 characters' })
+  @IsString({ message: 'Password must be a string' })
+  @IsNotEmpty({ message: 'Password is required' })
   password: string;
 }

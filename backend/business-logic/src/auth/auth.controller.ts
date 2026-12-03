@@ -22,6 +22,7 @@ import { AuthGuard } from '@nestjs/passport';
 import type { FortyTwoRequest } from '../common/types/auth-fortytow.type.js';
 import { forgotPasswordDto } from '../dto/ForgotPasswordDto.js';
 import { ResetPasswordDto } from '../dto/ResetPasswordDto.js';
+import { VerifyEmailDto } from '../dto/VerifyEmailDto.js';
 
 @Controller('api/auth')
 @UsePipes(
@@ -29,6 +30,7 @@ import { ResetPasswordDto } from '../dto/ResetPasswordDto.js';
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
+    stopAtFirstError: true,
   }),
 )
 export class AuthController {
@@ -40,10 +42,10 @@ export class AuthController {
     return this.authService.registerNewUser(data);
   }
 
-  @Get('verify-email')
+  @Post('verify-email')
   @HttpCode(HttpStatus.CREATED)
-  async verifyEmail(@Query('token') token: string) {
-    return this.authService.verifyEmail(token);
+  async verifyEmail(@Body() data: VerifyEmailDto) {
+    return this.authService.verifyEmail(data.token);
   }
 
   @Post('login')
