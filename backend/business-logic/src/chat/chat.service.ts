@@ -1,4 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WsException } from '@nestjs/websockets';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
@@ -131,6 +136,77 @@ export class ChatService {
     // save the message and return result ...
     const message = await this.saveMessage(conversation.id, senderId, content);
     return message;
+  }
+
+  // methode for http req/res ...
+  async getConversations(user_id: bigint) {
+    let conversations;
+    try {
+      conversations = await this.prisma.conversations.findMany({
+        where: {
+          OR: [{ fk_user_id1: user_id }, { fk_user_id2: user_id }],
+        },
+        select: {
+          id: true,
+          user1: {
+            select: {
+              id: true,
+              profile_image: true,
+              deleted: true,
+              normal_users: {
+                select: {
+                  username: true,
+                },
+              },
+              ft_users: {
+                select: {
+                  username: true,
+                },
+              },
+            },
+          },
+          user2: {
+            select: {
+              id: true,
+              profile_image: true,
+              deleted: true,
+              normal_users: {
+                select: {
+                  username: true,
+                },
+              },
+              ft_users: {
+                select: {
+                  username: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    } catch (err) {
+      this.logger.error('PostgreSQL conversations lookup failed', err);
+
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+    for (const conversation of conversations) {
+      if (conversation.user1.id === user_id) {
+        console.log(conversation.user2);
+      } else {
+        console.log(conversation.user1);
+      }
+    }
+
+    return conversations;
   }
 
   // Private methods

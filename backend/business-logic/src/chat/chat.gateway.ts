@@ -84,33 +84,33 @@ export class ChatGateway
     }
 
     // // track duration of accesstoken
-    // const timer = setTimeout(() => {
-    //   console.log('Token expired:', client.id);
-    //   client.emit('auth_expired', {
-    //     message: 'Access token expired',
-    //   });
-    //   client.disconnect(true);
-    // }, expiresIn);
+    const timer = setTimeout(() => {
+      console.log('Token expired:', client.id);
+      client.emit('auth_expired', {
+        message: 'Access token expired',
+      });
+      client.disconnect(true);
+    }, expiresIn);
 
-    // // if the client offline...
-    // client.once('disconnect', () => {
-    //   clearTimeout(timer);
-    //   console.log('Timer cleared:', client.id);
-    // });
+    // if the client offline...
+    client.once('disconnect', () => {
+      clearTimeout(timer);
+      console.log('Timer cleared:', client.id);
+    });
 
     await client.join(`user:${client.data.user.user_id}`);
     await client.join(`session:${client.data.user.session_id}`);
     // console.log('User ID:', client.data.user.user_id);
-    console.log('Socket ID:', client.id);
-    console.log('Rooms:', client.rooms);
+    // console.log('Socket ID:', client.id);
+    // console.log('Rooms:', client.rooms);
 
-    client.on('disconnecting', (reason) => {
-      console.log('DISCONNECTING:', {
-        socket_id: client.id,
-        reason: reason,
-        rooms: [...client.rooms],
-      });
-    });
+    // client.on('disconnecting', (reason) => {
+    //   console.log('DISCONNECTING:', {
+    //     socket_id: client.id,
+    //     reason: reason,
+    //     rooms: [...client.rooms],
+    //   });
+    // });
   }
 
   handleDisconnect(client: Socket): void {
@@ -138,6 +138,11 @@ export class ChatGateway
     @MessageBody() data: SendMessageDto,
     @ConnectedSocket() client: Socket,
   ) {
+    // console.log('HANDLE MESSAGE:', {
+    //   sender_id: client.data.user.user_id,
+    //   receiver_id: data.receiverId,
+    //   expired: client.data.user.exp * 1000 <= Date.now(),
+    // });
     // save message first then sned to reciver !
 
     const saved = await this.chatservice.sendMessage(
