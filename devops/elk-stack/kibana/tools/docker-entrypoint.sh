@@ -2,14 +2,18 @@
 
 set -ue -o pipefail
 
+
 log() {
-  if [ -v "DEVOLEPMENT" ]
-  then
-    /bin/echo -e  "\033[35mKIBANA: \033[33m[$(date '+%Y-%m-%d %H:%M:%S')] \033[32m[$*]\033[0m"
-  else
-    printf  "tokens-generator: [%s] $*\n" "$(date '+%Y-%m-%d %H:%M:%S')"
-  fi
+  local name='kibana'
+  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
+
+# log and exit
+die() {
+  log "$@"
+  exit 1
+}
+
 
 check_token_file() {
   # check if there is the token file, is regular file
@@ -18,9 +22,9 @@ check_token_file() {
   # have called this function
   # main has local variable with the same name
   # source: https://www.gnu.org/software/bash/manual/html_node/Shell-Functions.html
-  if [ ! -f "${kibana_serivce_token_file}" ] || [ ! -r "$kibana_serivce_token_file" ]
+  if [ ! -r "$kibana_serivce_token_file" ]
   then
-    die "elastic password file is either not exist or don't have read access"
+    die "kibana service token file is either not exist or don't have read access"
   fi
 }
 
@@ -55,7 +59,7 @@ set_setting() {
 }
 
 main() {
-  local kibana_serivce_token_file="/run/secrets/kibana/kibana-token"
+  local kibana_serivce_token_file="/run/secrets/kibana/tokens/kibana-token"
   local service_token
   local kibana_bin_dir="/usr/share/kibana/bin/"
   local setting

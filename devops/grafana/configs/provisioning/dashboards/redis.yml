@@ -1,12 +1,13 @@
 apiVersion: 1
 
 providers:
-  - name: 'redis'
+  - name: 'transcendence'
     folder: 'Monitoring'
+    folderUID: 'hamza'
     type: file
     disableDeletion: true
     updateIntervalSeconds: 1
-    foldersFromFilesStructure: true
+    # foldersFromFilesStructure: true
     allowUiUpdates: true
     options:
       path: /tmp/

@@ -125,7 +125,13 @@ create_cred 'elastic'
 create_cred 'nginx_exporter' 'argus'
 create_cred 'postgres_exporter' 'pgnarok'
 create_cred 'redis'
+
+chmod 600 ./secrets/elastic/elastic_password
+
 mkdir -p ./secrets/redis_exporter/hash/
+mkdir -p ./secrets/elk-stack/{kibana,logstash}
+mkdir -p ./secrets/elk-stack/kibana/tokens/
+
 
 # for service in "${services[@]}"
 # do

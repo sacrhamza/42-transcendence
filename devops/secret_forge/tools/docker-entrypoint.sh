@@ -9,8 +9,10 @@ services=(
 
 SECRET_DIR='/run/secrets'
 
+
 log() {
-  echo "$@"
+  local name='secret_forge'
+  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
 # log and exit
