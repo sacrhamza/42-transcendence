@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { WsException } from '@nestjs/websockets';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import type { ConversationResponse } from '../common/types/conversation-response.type.js';
 
 @Injectable()
 export class ChatService {
@@ -139,7 +140,7 @@ export class ChatService {
   }
 
   // methode for http req/res ...
-  async getConversations(user_id: bigint) {
+  async getConversations(user_id: bigint): Promise<ConversationResponse[]> {
     let conversations;
     try {
       conversations = await this.prisma.conversations.findMany({
@@ -182,6 +183,16 @@ export class ChatService {
               },
             },
           },
+          messages: {
+            orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+            take: 1,
+            select: {
+              id: true,
+              body: true,
+              fk_sender_id: true,
+              created_at: true,
+            },
+          },
         },
       });
     } catch (err) {
@@ -198,15 +209,41 @@ export class ChatService {
 
       throw new InternalServerErrorException('An unexpected error occurred');
     }
-    for (const conversation of conversations) {
-      if (conversation.user1.id === user_id) {
-        console.log(conversation.user2);
-      } else {
-        console.log(conversation.user1);
-      }
-    }
 
-    return conversations;
+    // creat valid respons for front-end ayba9i rbi dharnk awdi alfont t3dbtah ...
+    const result = conversations.map((conversation) => {
+      const participant =
+        conversation.user1.id === user_id
+          ? conversation.user2
+          : conversation.user1;
+
+      const username =
+        participant.normal_users?.username ??
+        participant.ft_users?.username ??
+        null;
+
+      const lastMessage = conversation.messages[0];
+
+      return {
+        conversationId: conversation.id.toString(),
+        participant: {
+          id: participant.id.toString(),
+          username: username,
+          profileImage: participant.profile_image,
+          deleted: participant.deleted,
+        },
+        lastMessage: lastMessage
+          ? {
+              id: lastMessage.id.toString(),
+              senderId: lastMessage.fk_sender_id.toString(),
+              content: lastMessage.body,
+              createdAt: lastMessage.created_at.toISOString(),
+            }
+          : null,
+      };
+    });
+
+    return result;
   }
 
   // Private methods
