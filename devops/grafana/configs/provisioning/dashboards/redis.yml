@@ -1,7 +1,7 @@
 apiVersion: 1
 
 providers:
-  - name: 'transcendence'
+  - name: 'redis'
     folder: 'Monitoring'
     folderUID: 'hamza'
     type: file
