@@ -5,24 +5,23 @@
     "name": "jah88q5",
     "namespace": "default",
     "uid": "65da5ab4-b9f0-48cc-9325-0504776a6792",
-    "resourceVersion": "1796393322808000",
-    "generation": 8,
+    "resourceVersion": "1796403307596007",
+    "generation": 26,
     "creationTimestamp": "2026-12-04T13:31:44Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "3145681351405568"
     },
     "annotations": {
       "grafana.app/createdBy": "access-policy:service",
+      "grafana.app/folder": "eg69ggsh4jsowe",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerAllowsEdits": "true",
       "grafana.app/managerId": "transcendence",
-      "grafana.app/message": "asdfasdf",
-      "grafana.app/saved-from-ui": "Grafana v13.0.14 (5950a95fa4)",
-      "grafana.app/sourceChecksum": "816e95e67ff11a909f9af3987e088c20",
+      "grafana.app/sourceChecksum": "44dc6508265dc7a00a771c6273f0853c",
       "grafana.app/sourcePath": "/tmp/redis.json",
-      "grafana.app/sourceTimestamp": "1796391038000",
-      "grafana.app/updatedBy": "user:eg69ggmias64ga",
-      "grafana.app/updatedTimestamp": "2026-12-04T14:08:42Z",
+      "grafana.app/sourceTimestamp": "1796403302000",
+      "grafana.app/updatedBy": "access-policy:service",
+      "grafana.app/updatedTimestamp": "2026-12-04T16:55:07Z",
       "grafana.app/folderTitle": "Monitoring",
       "grafana.app/folderUrl": "/dashboards/f/eg69ggsh4jsowe/monitoring"
     }
@@ -76,9 +75,11 @@
                       },
                       "spec": {
                         "editorMode": "builder",
+                        "exemplar": false,
                         "expr": "redis_up",
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       }
                     },
                     "refId": "A",
@@ -120,12 +121,23 @@
                       "options": {
                         "0": {
                           "text": "DOWN",
-                          "color": "dark-red",
+                          "color": "red",
                           "index": 1
                         },
                         "1": {
                           "text": "UP",
                           "index": 0
+                        }
+                      }
+                    },
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null+nan",
+                        "result": {
+                          "text": "DOWN",
+                          "color": "red",
+                          "index": 2
                         }
                       }
                     }
@@ -189,21 +201,15 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "gauge",
+            "group": "stat",
             "version": "13.0.14",
             "spec": {
               "options": {
-                "barShape": "flat",
-                "barWidthFactor": 0.3,
-                "effects": {
-                  "barGlow": false,
-                  "centerGlow": false,
-                  "gradient": true
-                },
-                "endpointMarker": "point",
-                "minVizHeight": 75,
-                "minVizWidth": 75,
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
                 "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -211,32 +217,36 @@
                   "fields": "",
                   "values": false
                 },
-                "segmentCount": 1,
-                "segmentSpacing": 0.3,
-                "shape": "circle",
-                "showThresholdLabels": false,
-                "showThresholdMarkers": false,
-                "sizing": "auto",
-                "sparkline": true,
-                "textMode": "auto"
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               },
               "fieldConfig": {
                 "defaults": {
+                  "mappings": [
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null+nan",
+                        "result": {
+                          "text": "0",
+                          "color": "red",
+                          "index": 0
+                        }
+                      }
+                    }
+                  ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
                         "value": 0,
                         "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
                       }
                     ]
                   },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "thresholds"
                   }
                 },
                 "overrides": []
@@ -764,10 +774,12 @@
                         "name": "P3468F28504EBFBF8"
                       },
                       "spec": {
-                        "editorMode": "builder",
+                        "editorMode": "code",
+                        "exemplar": false,
                         "expr": "redis_connected_clients",
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       }
                     },
                     "refId": "A",
@@ -781,21 +793,15 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "gauge",
+            "group": "stat",
             "version": "13.0.14",
             "spec": {
               "options": {
-                "barShape": "flat",
-                "barWidthFactor": 0.3,
-                "effects": {
-                  "barGlow": false,
-                  "centerGlow": false,
-                  "gradient": true
-                },
-                "endpointMarker": "point",
-                "minVizHeight": 75,
-                "minVizWidth": 75,
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
                 "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -803,32 +809,36 @@
                   "fields": "",
                   "values": false
                 },
-                "segmentCount": 1,
-                "segmentSpacing": 0.3,
-                "shape": "gauge",
-                "showThresholdLabels": false,
-                "showThresholdMarkers": false,
-                "sizing": "auto",
-                "sparkline": true,
-                "textMode": "auto"
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               },
               "fieldConfig": {
                 "defaults": {
+                  "mappings": [
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null+nan",
+                        "result": {
+                          "text": "0",
+                          "color": "red",
+                          "index": 0
+                        }
+                      }
+                    }
+                  ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
                         "value": 0,
                         "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
                       }
                     ]
                   },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "thresholds"
                   }
                 },
                 "overrides": []
@@ -1136,16 +1146,25 @@
                 "defaults": {
                   "displayName": "redis rss memory",
                   "unit": "bytes",
+                  "mappings": [
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null+nan",
+                        "result": {
+                          "text": "-1",
+                          "color": "red",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
                         "value": 0,
                         "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
                       }
                     ]
                   },
@@ -1216,10 +1235,11 @@
                       },
                       "spec": {
                         "editorMode": "code",
+                        "exemplar": false,
                         "expr": "redis_connected_clients / redis_max_clients * 100",
-                        "instant": false,
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       }
                     },
                     "refId": "A",
@@ -1233,21 +1253,15 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "gauge",
+            "group": "stat",
             "version": "13.0.14",
             "spec": {
               "options": {
-                "barShape": "flat",
-                "barWidthFactor": 0.5,
-                "effects": {
-                  "barGlow": false,
-                  "centerGlow": false,
-                  "gradient": true
-                },
-                "endpointMarker": "point",
-                "minVizHeight": 75,
-                "minVizWidth": 75,
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
                 "orientation": "auto",
+                "percentChangeColorMode": "standard",
                 "reduceOptions": {
                   "calcs": [
                     "lastNotNull"
@@ -1255,17 +1269,25 @@
                   "fields": "",
                   "values": false
                 },
-                "segmentCount": 1,
-                "segmentSpacing": 0.3,
-                "shape": "gauge",
-                "showThresholdLabels": false,
-                "showThresholdMarkers": true,
-                "sizing": "auto",
-                "sparkline": false,
-                "textMode": "auto"
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
               },
               "fieldConfig": {
                 "defaults": {
+                  "mappings": [
+                    {
+                      "type": "special",
+                      "options": {
+                        "match": "null+nan",
+                        "result": {
+                          "text": "0",
+                          "color": "red",
+                          "index": 0
+                        }
+                      }
+                    }
+                  ],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -1478,24 +1500,24 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 19,
+                        "width": 5,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-5"
+                          "name": "panel-1"
                         }
                       }
                     },
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 19,
+                        "x": 5,
                         "y": 0,
-                        "width": 5,
+                        "width": 19,
                         "height": 8,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-1"
+                          "name": "panel-5"
                         }
                       }
                     },
@@ -1625,19 +1647,6 @@
           {
             "kind": "RowsLayoutRow",
             "spec": {
-              "title": "connections recieved total",
-              "collapse": false,
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": []
-                }
-              }
-            }
-          },
-          {
-            "kind": "RowsLayoutRow",
-            "spec": {
               "title": "commands",
               "collapse": false,
               "layout": {
@@ -1675,7 +1684,7 @@
                       "spec": {
                         "x": 0,
                         "y": 14,
-                        "width": 12,
+                        "width": 14,
                         "height": 12,
                         "element": {
                           "kind": "ElementReference",
@@ -1686,9 +1695,9 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
+                        "x": 14,
                         "y": 14,
-                        "width": 12,
+                        "width": 10,
                         "height": 12,
                         "element": {
                           "kind": "ElementReference",
@@ -1710,7 +1719,7 @@
     "tags": [],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-15m",
+      "from": "now-30m",
       "to": "now",
       "autoRefresh": "5s",
       "autoRefreshIntervals": [
