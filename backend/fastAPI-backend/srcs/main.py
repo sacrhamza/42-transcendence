@@ -1,15 +1,32 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from routers import friends_router, posts_router
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 
-app = FastAPI();
+app = FastAPI(title="ft_transcendence FastAPI Backend")
 
-@app.get("/")
-async def home():
-	return {"home": "sweet HOME"};
 
-@app.get("/friends")
-async def peers():
-	return {"friends": "you got none :("};
+@app.exception_handler(IntegrityError)
+def integrity_error_handler(request: Request, exc: IntegrityError):
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={"detail": "Database conflict or invalid reference."},
+    )
 
-@app.get("/somewhere")
-async def somewhere():
-	return {"somewhere": "a place in the world"};
+
+@app.exception_handler(StaleDataError)
+def stale_data_error_handler(request: Request, exc: StaleDataError):
+    return JSONResponse(
+        status_code=status.HTTP_404_NOT_FOUND,
+        content={"detail": "Resource was modified or deleted concurrently."},
+    )
+
+
+app.include_router(friends_router.router)
+# app.include_router(posts_router.router)
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
