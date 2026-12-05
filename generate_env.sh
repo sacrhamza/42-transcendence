@@ -63,9 +63,6 @@ GF_PATH_PROVISIONING=/etc/grafana/provisioning/
 
 mkdir -p secrets/postgresql/suf
 
-printf "SUF_USER=suf" > ./secrets/postgresql/suf/suf_user
-echo "SUF_PASSWORD=$(openssl rand -hex 32)" > ./secrets/postgresql/suf/suf_password
-
 printf "postgres" > ./secrets/postgresql/postgres_user
 openssl rand -hex 32 > ./secrets/postgresql/postgres_password
 
@@ -117,13 +114,18 @@ create_web_config_dirs
 # # list of services that need to create a secret file
 # services=(grafana prometheus elasticsearch)
 
+mkdir -p ./secrets/tokens
+
 create_cred 'prometheus' 'odin'
 create_cred 'redis_exporter' 'hephaestus'
 create_cred 'grafana' 'Janus'
 create_cred 'elastic' 
 create_cred 'nginx_exporter' 'argus'
 create_cred 'postgres_exporter' 'pgnarok'
+create_cred 'suf' 'suf'
 create_cred 'redis'
+create_pass 'secrets/tokens/jwt_refresh_token'
+create_pass 'secrets/tokens/jwt_access_token'
 
 chmod 600 ./secrets/elastic/elastic_password
 

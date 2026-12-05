@@ -13,7 +13,7 @@
     },
     "annotations": {
       "grafana.app/createdBy": "access-policy:service",
-      "grafana.app/folder": "eg69ggsh4jsowe",
+      "grafana.app/folder": "transcendence",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerAllowsEdits": "true",
       "grafana.app/managerId": "transcendence",

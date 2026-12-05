@@ -23,11 +23,10 @@ def set_engine():
     DB_USER = get_secret("suf_user")
     DB_PASSWORD = get_secret("suf_password")
     DB_NAME = get_secret("POSTGRES_DB")
-    DB_HOST = get_secret("DB_HOST")
     DB_PORT = get_secret("POSTGRES_PORT")
 
     DATABASE_URL = (
-        f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+        f"postgresql+psycopg://{DB_USER}:{DB_PASSWORD}@postgresql:{DB_PORT}/{DB_NAME}"
     )
     engine = create_engine(DATABASE_URL, pool_pre_ping=True)
     return engine;

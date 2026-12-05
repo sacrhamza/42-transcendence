@@ -23,14 +23,14 @@ services:
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}" 
-      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
-      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
     secrets:
       - suf_user
       - suf_password
       - redis_password
+      - jwt_refresh_token
+      - jwt_access_token
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
@@ -47,14 +47,14 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
       POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
       REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
-      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
-      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
     ports:
       - 8080:8080
     secrets:
       - suf_user
       - suf_password
       - redis_password
+      - jwt_refresh_token
+      - jwt_access_token
 
 
   nginx:
@@ -383,9 +383,9 @@ secrets:
   postgres_user:
     file: ./secrets/postgresql/postgres_user
   suf_user:
-    file: ./secrets/postgresql/suf/suf_user
+    file: ./secrets/suf/suf_user
   suf_password:
-    file: ./secrets/postgresql/suf/suf_password
+    file: ./secrets/suf/suf_password
   redis_password:
     file: ./secrets/redis/redis_password
   grafana_password:
@@ -400,6 +400,10 @@ secrets:
     file: ./secrets/elastic/elastic_password
   discord_webhook:
     file: ./secrets/alertmanager/discord_webhook
+  jwt_access_token:
+    file: ./secrets/tokens/jwt_access_token
+  jwt_refresh_token:
+    file: ./secrets/tokens/jwt_refresh_token
 
 volumes:
   db_data:
