@@ -1,21 +1,22 @@
-import {
-  Injectable,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { ConfigService } from '@nestjs/config';
+import { SecretsService } from '../Secrets/secrets.service.js';
 
 @Injectable()
-
 export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
-  constructor(configService: ConfigService) {
+  constructor(secretsService: SecretsService) {
+    const url = new URL('postgresql://postgresql');
+    url.username = secretsService.getSecret('suf_user');
+    url.password = secretsService.getSecret('suf_password');
+    url.port = secretsService.getEnv('POSTGRES_PORT');
+    url.pathname = `/${secretsService.getEnv('POSTGRES_DB')}`;
+
     const adapter = new PrismaPg({
-    connectionString: configService.getOrThrow<string>('POSTGRES_URL'),
+      connectionString: url.toString(),
     });
     super({ adapter });
   }

@@ -19,6 +19,6 @@ export class SecretsService {
   }
 
   getSecret(name: string): string {
-    return readFileSync(`/run/secrets/${name}`, 'utf8');
+    return readFileSync(`/run/secrets/${name}`, 'utf8').trim();
   }
 }

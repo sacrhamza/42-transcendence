@@ -243,6 +243,19 @@ export class ChatService {
       };
     });
 
+    // sort object base on date of last message new message should be exist at index 1
+    result.sort((a, b) => {
+      const dateA = a.lastMessage
+        ? new Date(a.lastMessage.createdAt).getTime()
+        : 0;
+
+      const dateB = b.lastMessage
+        ? new Date(b.lastMessage.createdAt).getTime()
+        : 0;
+
+      return dateB - dateA;
+    });
+    
     return result;
   }
 

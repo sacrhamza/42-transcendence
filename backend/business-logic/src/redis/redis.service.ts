@@ -5,8 +5,8 @@ import {
   OnModuleDestroy,
 } from '@nestjs/common';
 
-import { ConfigService } from '@nestjs/config';
 import { createClient } from 'redis';
+import { SecretsService } from '../Secrets/secrets.service.js';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -14,9 +14,13 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   public readonly client;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(secretsService: SecretsService) {
+    const url = new URL('redis://default@redis');
+    url.password = secretsService.getSecret('redis_password');
+    url.port = secretsService.getEnv('REDIS_PORT');
+
     this.client = createClient({
-      url: this.configService.getOrThrow<string>('REDIS_URL'),
+      url: url.toString(),
       disableOfflineQueue: true,
       socket: {
         connectTimeout: 1000,
