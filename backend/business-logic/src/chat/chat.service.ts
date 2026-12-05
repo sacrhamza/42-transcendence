@@ -1,7 +1,9 @@
 import {
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -255,7 +257,126 @@ export class ChatService {
 
       return dateB - dateA;
     });
-    
+
+    return result;
+  }
+
+  // get message history ...
+  async getMessageHistory(
+    user_id: bigint,
+    conversation_id: bigint,
+    limit: number,
+    cursor?: bigint,
+  ) {
+    let conversation;
+
+    try {
+      conversation = await this.prisma.conversations.findUnique({
+        where: {
+          id: conversation_id,
+        },
+        select: {
+          id: true,
+          fk_user_id1: true,
+          fk_user_id2: true,
+        },
+      });
+      // console.log(conversation);
+    } catch (err) {
+      this.logger.error('PostgreSQL conversations lookup failed', err);
+
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    if (
+      conversation.fk_user_id1 !== user_id &&
+      conversation.fk_user_id2 !== user_id
+    ) {
+      throw new ForbiddenException('Access denied');
+    }
+
+    // get history of this conversatio ...
+    let messages;
+
+    try {
+      // ghir bach nbasat wahd syntax jdid m39ad chwiya !
+      const where: {
+        fk_conversation_id: bigint;
+        id?: { lt: bigint };
+      } = {
+        fk_conversation_id: conversation_id,
+      };
+
+      if (cursor !== undefined) {
+        where.id = {
+          lt: cursor,
+        };
+      }
+
+      messages = await this.prisma.messages.findMany({
+        where: where, // user where object
+        orderBy: {
+          id: 'desc',
+        },
+        take: limit + 1,
+        select: {
+          id: true,
+          fk_sender_id: true,
+          body: true,
+          created_at: true,
+        },
+      });
+    } catch (err) {
+      this.logger.error('PostgreSQL messages lookup failed', err);
+
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+
+    // HNA ZID hasMore
+    const hasMore = messages.length > limit;
+
+    console.log('Messages length:', messages.length);
+    console.log('Limit:', limit);
+    console.log('HasMore:', hasMore);
+
+    const pageMessages = messages.slice(0, limit);
+    let nextCursor: string | null = null;
+
+    if (hasMore) {
+      nextCursor = pageMessages[pageMessages.length - 1].id.toString();
+    }
+    // transformation for respons cus JSON don't accepts bigInt format ...
+    const result = pageMessages.map((message) => {
+      return {
+        id: message.id.toString(),
+        senderId: message.fk_sender_id.toString(),
+        content: message.body,
+        createdAt: message.created_at.toISOString(),
+      };
+    });
+
     return result;
   }
 
