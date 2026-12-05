@@ -123,8 +123,24 @@ help() {
   "
 }
 
+info() {
+  ./devops/tools/service_info.sh "$@"
+}
+
+request() {
+  ./devops/tools/request.sh "$@"
+}
+
+run() {
+  docker compose run -it --user=root --entrypoint sh "$@"
+}
+
+exec() {
+  docker exec -it --user=root "$@" sh
+}
+
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec') ]]
 	then
     help
     exit 1

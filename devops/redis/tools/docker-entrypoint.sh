@@ -1,8 +1,14 @@
 #!/usr/bin/env sh
 
-. /run/secrets/redis_password
+redis_password_file='/run/secrets/redis_password'
 
-: ${REDIS_PORT:?REDIS_PORT is required}
-: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+if [ ! -r "${redis_password_file}" ]
+then
+  echo "Error: file can not read ${redis_password_file}" 1>&2
+  exit 1
+fi
 
-exec redis-server --port "${REDIS_PORT}" --requirepass "${REDIS_PASSWORD}"
+# TODO: check  password
+redis_password=$(cat "${redis_password_file}")
+
+exec redis-server --port "${REDIS_PORT}" --requirepass "${redis_password}"

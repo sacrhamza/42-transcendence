@@ -3,9 +3,6 @@
 
 set -eu
 
-# SECRET_FILE='/run/secret/prometheus_password'
-# PASSWORD=$(cat "$SECRET_FILE")
-
 get_envs() {
   # shellcheck disable=SC2046
    printf "\${%s} " $(awk 'END { for (name in ENVIRON) { print name } }' < /dev/null)
@@ -18,7 +15,7 @@ create_templates() {
   scrape_dir="/etc/prometheus/scrapes.d"
   suffix='.template'
 
-  mkdir -p "$scrape_dir"
+  mkdir -p "${scrape_dir}"
   find "${template_dir}" -type f -name "*${suffix}" | while read -r filename
   do
     relative_path="${filename#"${template_dir}"}"
@@ -30,17 +27,12 @@ create_templates() {
     envs=$(get_envs)
     envsubst "${envs}" < "$filename" > "${conf_file}"
   done
+  ls "${scrape_dir}"/*
 }
 
-create_templates
+main() {
+  create_templates
+  exec "$@"
+}
 
-# echo "
-# basic_auth_users:
-#   admin: $(/usr/local/bin/generate-password.py)
-# " > /etc/prometheus/web.yml
-#
-# exec prometheus "$@"
-
-
-l
-l
+main /bin/prometheus "$@"

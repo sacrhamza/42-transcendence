@@ -27,7 +27,7 @@ log() {
 check_password_file() {
   # check if there is the password, is regular file
   # and the user can read it
-  if [ ! -f "${PASSWORD_FILE}" ] || [ ! -r "$PASSWORD_FILE" ]
+  if [ ! -r "$PASSWORD_FILE" ]
   then
     die "elastic password file is either not exist or don't have read access"
   fi
@@ -112,21 +112,23 @@ create_new_token() {
 }
 
 create_kibana_token() {
-  local token
-  local token_name='kibana-token'
-  local kiban_token_file="${CRED_DIR}/kibana/creds/$token_name"
+  local kibana_token token_name kiban_token_file
+  token_name='kibana-token'
+  kiban_token_file="${CRED_DIR}/kibana/tokens/$token_name"
+
   if  ! token_found kibana "$token_name"
   then
     log "try to create a new kibana token: $token_name"
     kibana_token=$(create_new_token kibana "$token_name")
-    echo -n "$kibana_token"
+    log "token ${token_name} created for service kibana"
+    echo -n "$kibana_token" > "$kiban_token_file"
   elif [ ! -f "${kiban_token_file}" ]
   then
     log "token file not found"
     delete_token_if_found kibana "${token_name}"
-    token=$(create_new_token 'kibana' "${token_name}")
+    kibana_token=$(create_new_token 'kibana' "${token_name}")
     log "token ${token_name} created for service kibana"
-    echo -n "$token" > "$kiban_token_file"
+    echo -n "$kibana_token" > "$kiban_token_file"
   else
     log "all good"
   fi

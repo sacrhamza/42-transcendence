@@ -9,15 +9,11 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _get_jwt_secret() -> str:
-    secret_path = "/run/secrets/JWT_ACCESS_SECRET"
+    secret_path = "/run/secrets/jwt_access_secret"
     if os.path.isfile(secret_path):
         with open(secret_path, "r", encoding="utf-8") as f:
             return f.read().strip()
-
-    secret = os.getenv("JWT_ACCESS_SECRET")
-    if not secret:
-        raise RuntimeError("JWT_ACCESS_SECRET is not configured")
-    return secret
+    raise RuntimeError("secret file issue")
 
 
 def get_current_user_id(

@@ -20,10 +20,6 @@ POSTGRES_PORT=5432
 # ========================== REDIS ========================== #
 REDIS_PORT=6379
 
-# ======================== NGINX EXPORTER ======================= #
-NGINX_EXPORTER_PORT=9001
-
-
 #============================== Nodemailer config =================#
 SMTP_PORT=1025
 SMTP_SECURE=false
@@ -52,8 +48,9 @@ ELASTIC_ADDR='https://elastic'
 
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
-ALERTMANGER_PORT=9122
-GF_SERVER_HTTP_PORT=9123
+REDIS_EXPORTER_PORT=9122
+ALERTMANGER_PORT=9123
+NGINX_EXPORTER_PORT=9125
 
 
 #=============================GRAFANA====================================#
@@ -66,24 +63,13 @@ GF_PATH_PROVISIONING=/etc/grafana/provisioning/
 
 mkdir -p secrets/postgresql/suf
 
-printf "SUF_USER=suf" > ./secrets/postgresql/suf/suf_user
-echo "SUF_PASSWORD=$(openssl rand -hex 32)" > ./secrets/postgresql/suf/suf_password
-
 printf "postgres" > ./secrets/postgresql/postgres_user
 openssl rand -hex 32 > ./secrets/postgresql/postgres_password
 
-mkdir -p secrets/redis
-REDIS_PASSWORD=$(openssl rand -hex 32)
-printf "%s" "REDIS_PASSWORD='$REDIS_PASSWORD'"  > ./secrets/redis/redis_password
 
 mkdir -p secrets/redis_exporter/
 
 source .env
-
-echo "{
-    \"redis://redis:${REDIS_PORT}\": \"${REDIS_PASSWORD}\"
-}" > secrets/redis_exporter/redis_exporter.json
-
 
 create_pass() {
   file="$1"
@@ -93,7 +79,7 @@ create_pass() {
   fi
   openssl rand -hex 32 | tr -d '\n' > "$file"
   # chown 1000:1000 "$file"
-  chmod 400 "$file"
+  chmod 644 "$file"
 }
 
 create_cred() {
@@ -128,12 +114,25 @@ create_web_config_dirs
 # # list of services that need to create a secret file
 # services=(grafana prometheus elasticsearch)
 
+mkdir -p ./secrets/tokens
+
 create_cred 'prometheus' 'odin'
 create_cred 'redis_exporter' 'hephaestus'
 create_cred 'grafana' 'Janus'
 create_cred 'elastic' 
 create_cred 'nginx_exporter' 'argus'
 create_cred 'postgres_exporter' 'pgnarok'
+create_cred 'suf' 'suf'
+create_cred 'redis'
+create_pass 'secrets/tokens/jwt_refresh_token'
+create_pass 'secrets/tokens/jwt_access_token'
+
+chmod 600 ./secrets/elastic/elastic_password
+
+mkdir -p ./secrets/redis_exporter/hash/
+mkdir -p ./secrets/elk-stack/{kibana,logstash}
+mkdir -p ./secrets/elk-stack/kibana/tokens/
+
 
 # for service in "${services[@]}"
 # do

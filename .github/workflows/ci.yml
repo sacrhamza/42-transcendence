@@ -2,7 +2,7 @@ name: Continuous Integration
 
 on:
   push:
-    branches: ['database']
+    branches: ['main']
   pull_request:
     branches: ['main']
 
@@ -30,13 +30,6 @@ jobs:
             DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
           fi
 
-      # - name: build
-      #   run: ./generate_env.sh && ./script.sh up && ./script.sh down
-
-  # test:
-  #   runs-on: ubuntu-26
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-  #
-  #     - name: lint
+      - name: build
+        shell: bash
+        run: ./generate_env.sh && ./orch up

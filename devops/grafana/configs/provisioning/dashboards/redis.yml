@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: 'redis'
+    folder: 'Monitoring'
+    folderUID: 'hamza'
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 1
+    # foldersFromFilesStructure: true
+    allowUiUpdates: true
+    options:
+      path: /tmp/

@@ -3,7 +3,6 @@
 import bcrypt
 import sys
 
-
 password = sys.argv[1]
 
 hashed_password = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
