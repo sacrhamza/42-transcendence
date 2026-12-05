@@ -3,10 +3,10 @@ FROM node:${VERSION}
 
 WORKDIR /app
 
-COPY ./srcs .
+COPY ./srcs/SUF/package.json .
 
-#COPY --chmod=755 ./tools/docker-entrypoint.sh /usr/local/bin/
+RUN npm install
 
-ENTRYPOINT [""]
-#ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-#CMD ["some_command"]
+COPY ./srcs/SUF/ .
+
+ENTRYPOINT ["npm", "run", "start"]
