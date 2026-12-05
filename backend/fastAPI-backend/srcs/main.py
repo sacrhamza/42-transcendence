@@ -30,3 +30,6 @@ app.include_router(friends_router.router)
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+# catch any exceptions connecting to the database
