@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ChatService } from './chat.service.js';
 import type { ConversationResponse } from '../common/types/conversation-response.type.js';
-import type { MessageResponse } from '../common/types/message-response.type.js';
+import type { MessageHistoryResponse } from '../common/types/message-history-response.type.js';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
 import type { AuthRequest } from '../common/types/auth-request.type.js';
 
@@ -26,7 +26,7 @@ export class ChatController {
     if (!request.user) throw new UnauthorizedException('Unauthorized');
     return this.chatservice.getConversations(BigInt(request.user.id));
   }
-
+  // history
   @Get('conversations/:conversation_id/messages')
   @UseGuards(AuthenticationGuard)
   async get_Message_Hestory(
@@ -34,7 +34,7 @@ export class ChatController {
     @Param('conversation_id') conversation_id: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
-  ): Promise<MessageResponse[]> {
+  ): Promise<MessageHistoryResponse> {
     if (!request.user) throw new UnauthorizedException('Unauthorized');
     if (!/^[1-9][0-9]{0,18}$/.test(conversation_id))
       throw new BadRequestException('Invalid conversation ID');

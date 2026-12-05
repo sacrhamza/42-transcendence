@@ -113,6 +113,21 @@ export class ChatGateway
     // });
   }
 
+  /*
+
+  2 ways:
+  1. Database oriented;
+    - LISTEN, NOTIFY SQL commands for realtime communication and event based responses on the database layer.
+  2. In-memory cache
+    - Create a string[], containing all online users.
+    - On connection insert to the array.
+    - On disconnect remove from the array.
+    - Open a websocket to connected users to poll for connectivity and detect disconnection.
+    - On user A connection, find all friends, and use their already established websocket connection to inform of A becoming online / offline. 
+
+
+  */
+
   handleDisconnect(client: Socket): void {
     console.log('DISCONNECTED:', {
       socket_id: client.id,

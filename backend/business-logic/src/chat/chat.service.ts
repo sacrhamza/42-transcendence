@@ -313,6 +313,7 @@ export class ChatService {
 
     try {
       // ghir bach nbasat wahd syntax jdid m39ad chwiya !
+
       const where: {
         fk_conversation_id: bigint;
         id?: { lt: bigint };
@@ -354,12 +355,8 @@ export class ChatService {
       throw new InternalServerErrorException('An unexpected error occurred');
     }
 
-    // HNA ZID hasMore
+    // check if we have rest messages ...
     const hasMore = messages.length > limit;
-
-    console.log('Messages length:', messages.length);
-    console.log('Limit:', limit);
-    console.log('HasMore:', hasMore);
 
     const pageMessages = messages.slice(0, limit);
     let nextCursor: string | null = null;
@@ -377,7 +374,11 @@ export class ChatService {
       };
     });
 
-    return result;
+    return {
+      messages: result,
+      hasMore: hasMore,
+      nextCursor: nextCursor,
+    };
   }
 
   // Private methods
