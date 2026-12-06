@@ -1,1 +1,142 @@
-<p>register works!</p>
+<main class="form-page overflow-x-hidden flex items-center justify-center min-h-screen">
+  <section aria-labelledby="register-title" class="form-card w-sm rounded-3xl p-8 shadow-2xl">
+    <div class="absolute top-4 right-4">
+      <app-theme-switcher></app-theme-switcher>
+    </div>
+    <div class="absolute top-4 right-20">
+      <app-lang-switcher></app-lang-switcher>
+    </div>
+    <header>
+      <p class="w-full text-right">
+        {{ 'register.accountPrompt' | translate }}
+        <a routerLink="/login" class="form-link border-b border-dotted">{{ 'register.login' | translate }}</a>
+      </p>
+      <h1 id="register-title" class="w-full text-5xl font-bold mt-5">{{ 'register.title' | translate }}</h1>
+      <p class="w-full text-sm mt-3 mb-5">{{ 'register.welcome' | translate }}</p>
+    </header>
+
+    <form [formGroup]="registerForm">
+      @let usernameControl = registerForm.controls.username;
+      @let emailControl = registerForm.controls.email;
+      @let passwordControl = registerForm.controls.password;
+      @let confirmPasswordControl = registerForm.controls.confirmPassword;
+
+      <div class="form-field flex items-center justify-between mb-5 border-b">
+        <i class="form-icon fa-solid fa-user p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="username"
+          formControlName="username" id="username" name="username"
+          [placeholder]="'register.usernamePlaceholder' | translate" required type="text" />
+        @if (usernameControl.valid && (usernameControl.dirty || usernameControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'register.validUsername' | translate"></i>
+        } @else if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'register.invalidUsername' | translate"></i>
+        }
+      </div>
+      @if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (usernameControl.hasError('required')) {
+            {{ 'register.usernameRequired' | translate }}
+          } @else if (usernameControl.hasError('minlength')) {
+            {{ 'register.usernameMinLength' | translate: { min: 3 } }}
+          } @else if (usernameControl.hasError('pattern')) {
+            {{ 'register.usernamePattern' | translate }}
+          }
+        </p>
+      }
+
+      <div class="form-field flex items-center justify-between mb-5 border-b">
+        <i class="form-icon fa-solid fa-envelope p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="email" formControlName="email"
+          id="email" name="email" [placeholder]="'login.emailPlaceholder' | translate" required type="email" />
+        @if (emailControl.valid && (emailControl.dirty || emailControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'login.validEmail' | translate"></i>
+        } @else if (emailControl.invalid && (emailControl.dirty || emailControl.touched)) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'login.invalidEmail' | translate"></i>
+        }
+      </div>
+      @if (emailControl.invalid && (emailControl.dirty || emailControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (emailControl.hasError('required')) {
+            {{ 'login.emailRequired' | translate }}
+          } @else if (emailControl.hasError('email') || emailControl.hasError('pattern')) {
+            {{ 'login.emailInvalid' | translate }}
+          } @else if (emailControl.hasError('minlength')) {
+            {{ 'login.emailMinLength' | translate: { min: 10 } }}
+          } @else if (emailControl.hasError('maxlength')) {
+            {{ 'login.emailMaxLength' | translate: { max: 50 } }}
+          }
+        </p>
+      }
+
+      <div class="form-field flex items-center justify-between mb-5 border-b">
+        <i class="form-icon fa-solid fa-lock p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="new-password"
+          formControlName="password" id="password" name="password"
+          [placeholder]="'login.passwordPlaceholder' | translate" required type="password" />
+        @if (passwordControl.valid && (passwordControl.dirty || passwordControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'login.validPassword' | translate"></i>
+        } @else if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'login.invalidPassword' | translate"></i>
+        }
+      </div>
+      @if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (passwordControl.hasError('required')) {
+            {{ 'login.passwordRequired' | translate }}
+          } @else if (passwordControl.hasError('minlength')) {
+            {{ 'login.passwordMinLength' | translate: { min: 8 } }}
+          } @else if (passwordControl.hasError('maxlength')) {
+            {{ 'login.passwordMaxLength' | translate: { max: 20 } }}
+          } @else if (passwordControl.hasError('uppercase')) {
+            {{ 'login.passwordUppercase' | translate }}
+          } @else if (passwordControl.hasError('lowercase')) {
+            {{ 'login.passwordLowercase' | translate }}
+          } @else if (passwordControl.hasError('number')) {
+            {{ 'login.passwordNumber' | translate }}
+          } @else if (passwordControl.hasError('specialChar')) {
+            {{ 'login.passwordSpecialChar' | translate }}
+          }
+        </p>
+      }
+
+      <div class="form-field flex items-center justify-between mb-8 border-b">
+        <i class="form-icon fa-solid fa-lock p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="new-password"
+          formControlName="confirmPassword" id="confirm-password" name="confirmPassword"
+          [placeholder]="'register.confirmPasswordPlaceholder' | translate" required type="password" />
+        @if (confirmPasswordControl.valid && !registerForm.hasError('passwordMismatch') &&
+          (confirmPasswordControl.dirty || confirmPasswordControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check"
+            [attr.aria-label]="'register.validConfirmPassword' | translate"></i>
+        } @else if (confirmPasswordControl.dirty || confirmPasswordControl.touched) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark"
+            [attr.aria-label]="'register.invalidConfirmPassword' | translate"></i>
+        }
+      </div>
+      @if ((confirmPasswordControl.invalid || registerForm.hasError('passwordMismatch')) &&
+        (confirmPasswordControl.dirty || confirmPasswordControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (confirmPasswordControl.hasError('required')) {
+            {{ 'register.confirmPasswordRequired' | translate }}
+          } @else if (registerForm.hasError('passwordMismatch')) {
+            {{ 'register.passwordMismatch' | translate }}
+          }
+        </p>
+      }
+
+      <div class="flex items-center justify-between mb-5">
+        <button class="form-submit inline-block px-9 py-2 border rounded-full" [disabled]="registerForm.invalid"
+          type="submit">{{ 'register.submit' | translate }}</button>
+        <p class="form-muted inline-block text-lg mt-2">{{ 'login.or' | translate }}</p>
+        <button class="form-provider inline-block p-2 border rounded-full" type="button"
+          [attr.aria-label]="'login.provider' | translate"> <img class="w-5 h-5" alt=""
+            src="/42_logo_black.svg" /> </button>
+      </div>
+    </form>
+    <p class="text-sm mt-2">{{ 'login.legalPrefix' | translate }}
+      <a href="/terms" class="form-link border-b border-dotted">{{ 'login.terms' | translate }}</a>
+      {{ 'login.legalJoin' | translate }}
+      <a href="/privacy" class="form-link border-b border-dotted">{{ 'login.privacy' | translate }}</a>.
+    </p>
+  </section>
+</main>

@@ -1,0 +1,9 @@
+<select
+  class="p-2 outline-0 bg-[var(--bg-primary)] text-[var(--text-primary)]'"
+  [value]="languageService.currentLanguage"
+  (change)="changeLanguage($any($event.target).value)"
+>
+  <option class="hover:bg-[var(--primary-hover)]" value="en">🇬🇧 English</option>
+  <option class="hover:bg-[var(--primary-hover)]" value="fr">🇫🇷 Français</option>
+  <option class="hover:bg-[var(--primary-hover)]" value="ar">🇲🇦 العربية</option>
+</select>

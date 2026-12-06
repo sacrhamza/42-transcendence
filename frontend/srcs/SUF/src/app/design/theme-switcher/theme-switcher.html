@@ -1,0 +1,14 @@
+<button
+  type="button"
+  (click)="toggleTheme()"
+  class="px-3 py-2 border rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)]"
+  [attr.aria-label]="currentTheme() === 'light'
+    ? 'Switch to dark theme'
+    : 'Switch to light theme'"
+>
+  @if (currentTheme() === 'light') {
+    <span>🌙</span>
+  } @else {
+    <span>☀️</span>
+  }
+</button>
