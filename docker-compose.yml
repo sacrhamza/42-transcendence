@@ -358,6 +358,8 @@ services:
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
+      elastic:
+        condition: service_healthy
     ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
     deploy:
       resources:

@@ -4,17 +4,19 @@ CREATE TABLE discussion_posts (
     PRIMARY KEY,
 
     fk_post_id
-    BIGSERIAL
-    UNIQUE,
+    BIGINT 
+    UNIQUE
+    NOT NULL,
 
     fk_collection_id
-    BIGSERIAL,
+    BIGINT
+    NOT NULL,
 
     FOREIGN KEY (fk_post_id)
     REFERENCES posts (id),
 
-    FOREIGN KEY (fk_collection_id)
-    REFERENCES collections (id)
+    FOREIGN KEY (fk_community_id)
+    REFERENCES community (id)
 );
 
 CREATE TABLE posts (
