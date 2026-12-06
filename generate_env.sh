@@ -37,6 +37,9 @@ PROMETHEUS_PORT=9000
 NESTJS_PORT=6000
 NEST_URL='http://localhost:6000/'
 
+#================================FAST API BACKEND======================#
+FASTAPI_PORT=8080
+
 #=============================ELK STACK=================================#
 ELASTIC_PORT=3000
 ELASTIC_DATA_DIR='/var/lib/elasticsearch/'
@@ -116,7 +119,7 @@ create_web_config_dirs
 # # list of services that need to create a secret file
 # services=(grafana prometheus elasticsearch)
 
-mkdir -p ./secrets/tokens
+mkdir -p ./secrets/jwt
 
 create_cred 'prometheus' 'odin'
 create_cred 'redis_exporter' 'hephaestus'
@@ -127,8 +130,8 @@ create_cred 'postgres_exporter' 'pgnarok'
 create_cred 'suf' 'suf'
 create_cred 'redis'
 create_cred 'logstash'
-create_pass 'secrets/tokens/jwt_refresh_token'
-create_pass 'secrets/tokens/jwt_access_token'
+create_pass 'secrets/jwt/refresh_secret'
+create_pass 'secrets/jwt/access_secret'
 
 chmod 600 ./secrets/elastic/elastic_password
 

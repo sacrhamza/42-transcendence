@@ -12,11 +12,10 @@ services:
       mail_server:
         condition: service_healthy
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
-      FASTAPI_URL: 'test'
+      POSTGRES_DB: "${POSTGRES_DB:?}"
+      POSTGRES_PORT: "${POSTGRES_PORT:?}"
       INTERNAL_API_KEY: 'test'
-      REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      REDIS_PORT: "${REDIS_PORT:?}"
       SMTP_HOST: "mail_server" 
       SMTP_PORT: "${SMTP_PORT}" 
       SMTP_USER: "${SMTP_USER}"
@@ -29,8 +28,8 @@ services:
       - suf_user
       - suf_password
       - redis_password
-      - jwt_refresh_token
-      - jwt_access_token
+      - jwt_refresh_secret
+      - jwt_access_secret
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
@@ -47,8 +46,9 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
       POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
       REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      FASTAPI_PORT: "${FASTAPI_PORT:?}"
     ports:
-      - 8080:8080
+      - ${FASTAPI_PORT}:${FASTAPI_PORT}
     secrets:
       - suf_user
       - suf_password
@@ -61,17 +61,22 @@ services:
     container_name: nginx
     build: ./devops/nginx/
     environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME IS REQUIRED}"
-      NGINX_ADDR: "${NGINX_ADDR:?NGINX_ADDR IS REQUIRED}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT IS REQUIRED}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS IS REQUIRED}"
-      NGINX_PORT: ${NGINX_PORT:?NGINX_PORT IS REQUIRED}
+      - NGINX_STUB_STATUS_SCHEME=${NGINX_STUB_STATUS_SCHEME:?}
+      - NGINX_ADDR=${NGINX_ADDR:?}
+      - NGINX_STUB_STATUS_PORT=${NGINX_STUB_STATUS_PORT:?}
+      - NGINX_STUB_STATUS=${NGINX_STUB_STATUS:?}
+      - NGINX_PORT=${NGINX_PORT:?}
+      - FASTAPI_PORT
+      - NESTJS_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - ./devops/nginx/docker-entrypoint.d/setup_ssl.sh/:/docker-entrypoint.d/setup_ssl.sh:ro
     ports:
       - ${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}
       - ${NGINX_PORT}:${NGINX_PORT}
+    depends_on:
+      fastapi_backend:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -382,7 +387,7 @@ services:
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
       - /tmp/file.txt:/tmp/file.txt
     secrets:
-      logstash_password
+      - logstash_password
 
 
 secrets:
@@ -422,10 +427,10 @@ secrets:
     file: ./secrets/elastic/elastic_password
   discord_webhook:
     file: ./secrets/alertmanager/discord_webhook
-  jwt_access_token:
-    file: ./secrets/tokens/jwt_access_token
-  jwt_refresh_token:
-    file: ./secrets/tokens/jwt_refresh_token
+  jwt_access_secret:
+    file: ./secrets/jwt/access_secret
+  jwt_refresh_secret:
+    file: ./secrets/jwt/refresh_secret
   logstash_password:
     file: ./secrets/logstash/logstash_password
 
