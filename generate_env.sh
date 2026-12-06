@@ -46,6 +46,8 @@ KIBANA_PORT=3000
 KIBANA_SERVER_NAME='kibana'
 ELASTIC_ADDR='https://elastic'
 
+LOGSTASH_PORT=9100
+
 #============================EXPORTERS==================================#
 POSTGRES_EXPORTER_PORT=9121
 REDIS_EXPORTER_PORT=9122
@@ -124,6 +126,7 @@ create_cred 'nginx_exporter' 'argus'
 create_cred 'postgres_exporter' 'pgnarok'
 create_cred 'suf' 'suf'
 create_cred 'redis'
+create_cred 'logstash'
 create_pass 'secrets/tokens/jwt_refresh_token'
 create_pass 'secrets/tokens/jwt_access_token'
 

@@ -1,7 +1,7 @@
 services:
 
   nestjs_backend:
-    container_name: nestjsBackend
+    container_name: nestjs-backend
     build: ./backend/business-logic/
     depends_on:
       postgresql:
@@ -34,8 +34,8 @@ services:
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
-  fastapi-backend:
-    container_name: fastapiBackend
+  fastapi_backend:
+    container_name: fastapi-backend
     build: ./backend/fastAPI-backend/
     depends_on:
       postgresql:
@@ -302,12 +302,13 @@ services:
       - DEVOLEPMENT=test
     volumes:
       - ./secrets/elk-stack/kibana/tokens/:/run/secrets/kibana/tokens/
-      # - ./secrets/elk-stack/logstash:/run/secrets/logstash/
+      - ./secrets/elk-stack/logstash:/run/secrets/logstash/
     depends_on:
       elastic:
         condition: service_healthy
     secrets:
       - elastic_password
+      - logstash_password
 
 
   elastic:
@@ -354,7 +355,6 @@ services:
       - SERVER_PORT=${KIBANA_PORT:?}
       - SERVER_NAME=${KIBANA_SERVER_NAME:?}
       - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
-      # - ELASTICSEARCH_HOSTS=[""]
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
@@ -365,6 +365,24 @@ services:
       resources:
         limits:
           memory: 1.5G
+
+  logstash:
+    container_name: logstash
+    image: docker.elastic.co/logstash/logstash:9.5.7
+    environment:
+      XPACK_MONITORING_ELASTICSEARCH_HOSTS: '["http://elastic:${ELASTIC_PORT}"]'
+      API_HTTP_PORT: ${LOGSTASH_PORT:?}
+    # depends_on:
+    #   tokens-generator:
+    #     condition: service_completed_successfully
+    #   elasticsearch:
+    #     condition: service_healthy
+    volumes:
+      - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
+      # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
+      - /tmp/file.txt:/tmp/file.txt
+    secrets:
+      logstash_password
 
 
 secrets:
@@ -408,6 +426,8 @@ secrets:
     file: ./secrets/tokens/jwt_access_token
   jwt_refresh_token:
     file: ./secrets/tokens/jwt_refresh_token
+  logstash_password:
+    file: ./secrets/logstash/logstash_password
 
 volumes:
   db_data:

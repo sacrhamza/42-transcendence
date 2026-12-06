@@ -1,9 +1,26 @@
 server {
-	listen ${NGINX_PORT} ssl;
-	ssl_certificate /etc/nginx/ssl/certificate.pem;
-	ssl_certificate_key /etc/nginx/ssl/server.key;
+  listen ${NGINX_PORT} ssl;
+  ssl_certificate /etc/nginx/ssl/certificate.pem;
+  ssl_certificate_key /etc/nginx/ssl/server.key;
 
-	location / {
-		return 200 'ok';
-	}
+  location / {
+    return 200 'ok';
+  }
+
+  location ~ "^(/api/auth)" {
+   # ayoub
+    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}' 
+  }
+
+  location /api/chat {
+    # ayoub
+    return 200 'ayoub\n';
+ proxy_pass 'http://nestjs-backend:${NESTJS_PORT}' 
+  }
+
+  location ~ "^(/api/friends)" {
+    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}'
+  }
+
+# here add grafana and prometheus and kibana 
 }
