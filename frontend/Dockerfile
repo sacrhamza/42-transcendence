@@ -1,11 +1,12 @@
 ARG VERSION=26-bookworm-slim
 FROM node:${VERSION}
 
-
 WORKDIR /app
 
+COPY ./srcs/SUF/package.json .
 
 RUN npm install
-RUN npm install -g @angular/cli
 
-ENTRYPOINT ["npm", "start"]
+COPY ./srcs/SUF/ .
+
+ENTRYPOINT ["npm", "run", "start"]

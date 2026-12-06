@@ -133,3 +133,16 @@ CREATE TABLE peer_requests (
 
     PRIMARY KEY (fk_sender_id, fk_recipient_id)
 );
+
+-- CREATE OR FUNCTION add_user(bio text)
+-- RETURNS void AS $$
+--     INSERT INTO users (bio)
+--     VALUES (bio);
+-- $$ LANGUAGE SQL;
+--
+-- -- create normal users
+-- CREATE FUNCTION add_normal_user(username text, passwd text, mail text)
+-- RETURNS void AS $$
+--   INSERT INTO users(bio) VALUES('');
+-- $$
+

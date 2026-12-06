@@ -1,0 +1,35 @@
+<main class="overflow-x-hidden flex items-center justify-center min-h-screen">
+  <section aria-labelledby="login-title" class="w-sm rounded-3xl p-8 shadow-2xl">
+    <header>
+      <p class="w-full text-right">
+        Don’t have an account?
+        <a routerLink="/register" class="border-b border-dotted">Register</a>
+      </p>
+      <h1 id="login-title" class="text-6xl font-bold mt-5">Log in</h1>
+      <p class="text-sm mt-2 mb-5">Welcome back! Please enter your details to log in.</p>
+    </header>
+
+    <form>
+      <div class="flex items-center justify-between mb-5 border-b">
+        <i class="fa-solid fa-envelope p-3 pl-0 text-lg m-0"></i>
+        <input class="placeholder:text-md w-full p-3 pl-0" autocomplete="email " id="email" name="email"
+          placeholder="you@example.com" required type="email" />
+      </div>
+
+      <div class="flex items-center justify-between mb-5 border-b">
+        <i class="fa-solid fa-lock p-3 pl-0 text-lg m-0"></i>
+        <input class=" placeholder:text-md w-full p-3 pl-0" autocomplete="current-password" id="password"
+          name="password" placeholder="Enter your password" required type="password" />
+      </div>
+
+      <div class="flex items-center justify-between mb-5">
+        <button class="inline-block px-8 py-1 border rounded-full hover:bg-gray-100" type="submit">Log in</button>
+        <p class="inline-block text-lg text-gray-500 mt-2">or</p>
+        <button class="inline-block p-2 border rounded-full" type="button"> <img class="w-5 h-5" alt=""
+            src="/42_logo_black.svg" /> </button>
+      </div>
+    </form>
+    <p class="text-sm mt-2">By continuing, you agree to our <a href="/terms" class="border-b border-dotted">Terms</a>
+      and <a href="/privacy" class="border-b border-dotted">Privacy Policy</a>.</p>
+  </section>
+</main>

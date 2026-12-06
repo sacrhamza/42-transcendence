@@ -13,15 +13,13 @@
     },
     "annotations": {
       "grafana.app/createdBy": "user:eg69ggmias64ga",
-      "grafana.app/folder": "eg69ggsh4jsowe",
       "grafana.app/managerId": "transcendence",
       "grafana.app/message": "asdfasdfasd",
       "grafana.app/saved-from-ui": "Grafana v13.0.14 (5950a95fa4)",
       "grafana.app/sourcePath": "/tmp/nginx.json",
       "grafana.app/updatedBy": "user:eg69ggmias64ga",
       "grafana.app/updatedTimestamp": "2026-12-04T16:32:42Z",
-      "grafana.app/folderTitle": "Monitoring",
-      "grafana.app/folderUrl": "/dashboards/f/eg69ggsh4jsowe/monitoring"
+      "grafana.app/folderTitle": "Monitoring"
     }
   },
   "spec": {
@@ -1237,7 +1235,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "New dashboard",
+    "title": "nginx dashboard",
     "variables": [],
     "preferences": {
       "layout": {

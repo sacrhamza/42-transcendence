@@ -1,7 +1,7 @@
 services:
 
   nestjs_backend:
-    container_name: nestjsBackend
+    container_name: nestjs-backend
     build: ./backend/business-logic/
     depends_on:
       postgresql:
@@ -12,11 +12,10 @@ services:
       mail_server:
         condition: service_healthy
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
-      FASTAPI_URL: 'test'
+      POSTGRES_DB: "${POSTGRES_DB:?}"
+      POSTGRES_PORT: "${POSTGRES_PORT:?}"
       INTERNAL_API_KEY: 'test'
-      REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      REDIS_PORT: "${REDIS_PORT:?}"
       SMTP_HOST: "mail_server" 
       SMTP_PORT: "${SMTP_PORT}" 
       SMTP_USER: "${SMTP_USER}"
@@ -34,13 +33,13 @@ services:
       - suf_user
       - suf_password
       - redis_password
-      - jwt_refresh_token
-      - jwt_access_token
+      - jwt_refresh_secret
+      - jwt_access_secret
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
-  fastapi-backend:
-    container_name: fastapiBackend
+  fastapi_backend:
+    container_name: fastapi-backend
     build: ./backend/fastAPI-backend/
     depends_on:
       postgresql:
@@ -52,8 +51,9 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
       POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
       REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      FASTAPI_PORT: "${FASTAPI_PORT:?}"
     ports:
-      - 8080:8080
+      - ${FASTAPI_PORT}:${FASTAPI_PORT}
     secrets:
       - suf_user
       - suf_password
@@ -66,17 +66,22 @@ services:
     container_name: nginx
     build: ./devops/nginx/
     environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME IS REQUIRED}"
-      NGINX_ADDR: "${NGINX_ADDR:?NGINX_ADDR IS REQUIRED}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT IS REQUIRED}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS IS REQUIRED}"
-      NGINX_PORT: ${NGINX_PORT:?NGINX_PORT IS REQUIRED}
+      - NGINX_STUB_STATUS_SCHEME=${NGINX_STUB_STATUS_SCHEME:?}
+      - NGINX_ADDR=${NGINX_ADDR:?}
+      - NGINX_STUB_STATUS_PORT=${NGINX_STUB_STATUS_PORT:?}
+      - NGINX_STUB_STATUS=${NGINX_STUB_STATUS:?}
+      - NGINX_PORT=${NGINX_PORT:?}
+      - FASTAPI_PORT
+      - NESTJS_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - ./devops/nginx/docker-entrypoint.d/setup_ssl.sh/:/docker-entrypoint.d/setup_ssl.sh:ro
     ports:
       - ${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}
       - ${NGINX_PORT}:${NGINX_PORT}
+    depends_on:
+      fastapi_backend:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -125,6 +130,8 @@ services:
       - postgres_user
       - suf_user
       - suf_password
+    # ports:
+    #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
       # - db_data:$PGDATA
@@ -307,12 +314,13 @@ services:
       - DEVOLEPMENT=test
     volumes:
       - ./secrets/elk-stack/kibana/tokens/:/run/secrets/kibana/tokens/
-      # - ./secrets/elk-stack/logstash:/run/secrets/logstash/
+      - ./secrets/elk-stack/logstash:/run/secrets/logstash/
     depends_on:
       elastic:
         condition: service_healthy
     secrets:
       - elastic_password
+      - logstash_password
 
 
   elastic:
@@ -359,15 +367,34 @@ services:
       - SERVER_PORT=${KIBANA_PORT:?}
       - SERVER_NAME=${KIBANA_SERVER_NAME:?}
       - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
-      # - ELASTICSEARCH_HOSTS=[""]
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
+      elastic:
+        condition: service_healthy
     ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
     deploy:
       resources:
         limits:
           memory: 1.5G
+
+  logstash:
+    container_name: logstash
+    image: docker.elastic.co/logstash/logstash:9.5.7
+    environment:
+      XPACK_MONITORING_ELASTICSEARCH_HOSTS: '["http://elastic:${ELASTIC_PORT}"]'
+      API_HTTP_PORT: ${LOGSTASH_PORT:?}
+    # depends_on:
+    #   tokens-generator:
+    #     condition: service_completed_successfully
+    #   elasticsearch:
+    #     condition: service_healthy
+    volumes:
+      - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
+      # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
+      - /tmp/file.txt:/tmp/file.txt
+    secrets:
+      - logstash_password
 
 
 secrets:
@@ -407,10 +434,12 @@ secrets:
     file: ./secrets/elastic/elastic_password
   discord_webhook:
     file: ./secrets/alertmanager/discord_webhook
-  jwt_access_token:
-    file: ./secrets/tokens/jwt_access_token
-  jwt_refresh_token:
-    file: ./secrets/tokens/jwt_refresh_token
+  jwt_access_secret:
+    file: ./secrets/jwt/access_secret
+  jwt_refresh_secret:
+    file: ./secrets/jwt/refresh_secret
+  logstash_password:
+    file: ./secrets/logstash/logstash_password
 
 volumes:
   db_data:

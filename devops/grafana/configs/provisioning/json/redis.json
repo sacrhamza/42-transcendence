@@ -4,26 +4,27 @@
   "metadata": {
     "name": "jah88q5",
     "namespace": "default",
-    "uid": "65da5ab4-b9f0-48cc-9325-0504776a6792",
-    "resourceVersion": "1796403307596007",
-    "generation": 26,
-    "creationTimestamp": "2026-12-04T13:31:44Z",
+    "uid": "aebd884b-31c1-4b49-a343-cde5cec7be5a",
+    "resourceVersion": "1796510136033985",
+    "generation": 13,
+    "creationTimestamp": "2026-12-05T22:19:58Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "3145681351405568"
+      "grafana.app/deprecatedInternalID": "3641002719297536"
     },
     "annotations": {
       "grafana.app/createdBy": "access-policy:service",
-      "grafana.app/folder": "transcendence",
+      "grafana.app/folder": "ag6dxbju1v11cc",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerAllowsEdits": "true",
-      "grafana.app/managerId": "transcendence",
-      "grafana.app/sourceChecksum": "44dc6508265dc7a00a771c6273f0853c",
+      "grafana.app/managerId": "redis",
+      "grafana.app/saved-from-ui": "Grafana v13.0.14 (5950a95fa4)",
+      "grafana.app/sourceChecksum": "791567d614cd06b6378ffdc7acf4e877",
       "grafana.app/sourcePath": "/tmp/redis.json",
-      "grafana.app/sourceTimestamp": "1796403302000",
-      "grafana.app/updatedBy": "access-policy:service",
-      "grafana.app/updatedTimestamp": "2026-12-04T16:55:07Z",
+      "grafana.app/sourceTimestamp": "1796509228000",
+      "grafana.app/updatedBy": "user:dg6dxbdx8ighsb",
+      "grafana.app/updatedTimestamp": "2026-12-05T22:35:36Z",
       "grafana.app/folderTitle": "Monitoring",
-      "grafana.app/folderUrl": "/dashboards/f/eg69ggsh4jsowe/monitoring"
+      "grafana.app/folderUrl": "/dashboards/f/ag6dxbju1v11cc/monitoring"
     }
   },
   "spec": {
@@ -165,7 +166,7 @@
         "kind": "Panel",
         "spec": {
           "id": 10,
-          "title": "connection received total [last 5h]",
+          "title": "connection received total",
           "description": "",
           "links": [],
           "data": {
@@ -184,7 +185,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "increase(redis_connections_received_total[5h])",
+                        "expr": "increase(redis_connections_received_total[$__range])",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -433,6 +434,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "displayName": "used memory",
                   "unit": "bytes",
                   "thresholds": {
                     "mode": "absolute",
@@ -491,7 +493,7 @@
         "kind": "Panel",
         "spec": {
           "id": 14,
-          "title": "command percentage last 5h",
+          "title": "command percentage",
           "description": "",
           "links": [],
           "data": {
@@ -593,7 +595,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cmd) (increase(redis_commands_failed_calls_total[5h]))",
+                        "expr": "sum by (cmd) (increase(redis_commands_failed_calls_total[$__interval]))",
                         "legendFormat": "__auto",
                         "range": true
                       }
@@ -735,10 +737,6 @@
                       {
                         "value": 0,
                         "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
                       }
                     ]
                   },
@@ -1105,7 +1103,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "redis_memory_used_rss_bytes / 1024",
+                        "expr": "redis_memory_used_rss_bytes",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -1315,7 +1313,7 @@
         "kind": "Panel",
         "spec": {
           "id": 8,
-          "title": "blocked clients [last 5h]",
+          "title": "blocked clients",
           "description": "",
           "links": [],
           "data": {
@@ -1334,7 +1332,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "increase(redis_blocked_clients[5h])",
+                        "expr": "increase(redis_blocked_clients[$__interval])",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -1400,7 +1398,7 @@
         "kind": "Panel",
         "spec": {
           "id": 9,
-          "title": "rejected clients [last 5h]",
+          "title": "rejected clients",
           "description": "",
           "links": [],
           "data": {
@@ -1419,7 +1417,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "increase(redis_rejected_connections_total[5h])",
+                        "expr": "increase(redis_rejected_connections_total[$__interval])",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -1719,9 +1717,9 @@
     "tags": [],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-30m",
+      "from": "now-1h",
       "to": "now",
-      "autoRefresh": "5s",
+      "autoRefresh": "",
       "autoRefreshIntervals": [
         "5s",
         "10s",
