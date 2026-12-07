@@ -1,5 +1,42 @@
 services:
 
+  nginx:
+    container_name: nginx
+    build: ./devops/nginx/
+    environment:
+      - NGINX_STUB_STATUS_SCHEME=${NGINX_STUB_STATUS_SCHEME:?}
+      - NGINX_ADDR=${NGINX_ADDR:?}
+      - NGINX_STUB_STATUS_PORT=${NGINX_STUB_STATUS_PORT:?}
+      - NGINX_STUB_STATUS=${NGINX_STUB_STATUS:?}
+      - NGINX_PORT=${NGINX_PORT:?}
+      - FASTAPI_PORT
+      - NESTJS_PORT
+    volumes:
+      - ./devops/nginx/templates/:/etc/nginx/templates/:ro
+      - ./data:/var/lib/data/
+    ports:
+      - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
+      - "${NGINX_PORT}:${NGINX_PORT}"
+    depends_on:
+    #   fastapi_backend:
+    #     condition: service_started
+      frontend:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    container_name: frontend
+    image: frontend:transcendence
+    build: ./frontend/
+    entrypoint: npm -- run build --output-path /var/lib/data/
+    volumes:
+      - ./data:/var/lib/data/
+
   nestjs_backend:
     container_name: nestjs-backend
     build: ./backend/business-logic/
@@ -36,6 +73,7 @@ services:
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
+
   fastapi_backend:
     container_name: fastapi-backend
     build: ./backend/fastAPI-backend/
@@ -60,32 +98,6 @@ services:
       - jwt_access_secret
 
 
-  nginx:
-    container_name: nginx
-    build: ./devops/nginx/
-    environment:
-      - NGINX_STUB_STATUS_SCHEME=${NGINX_STUB_STATUS_SCHEME:?}
-      - NGINX_ADDR=${NGINX_ADDR:?}
-      - NGINX_STUB_STATUS_PORT=${NGINX_STUB_STATUS_PORT:?}
-      - NGINX_STUB_STATUS=${NGINX_STUB_STATUS:?}
-      - NGINX_PORT=${NGINX_PORT:?}
-      - FASTAPI_PORT
-      - NESTJS_PORT
-    volumes:
-      - ./devops/nginx/templates/:/etc/nginx/templates/:ro
-      - ./devops/nginx/docker-entrypoint.d/setup_ssl.sh/:/docker-entrypoint.d/setup_ssl.sh:ro
-    ports:
-      - ${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}
-      - ${NGINX_PORT}:${NGINX_PORT}
-    depends_on:
-      fastapi_backend:
-        condition: service_started
-    healthcheck:
-      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
-      start_period: 10s
-      interval: 30s
-      timeout: 5s
-      retries: 5
 
 
   # in memory database

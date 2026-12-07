@@ -6,8 +6,6 @@
 
 set -ue -o pipefail
 
-PASSWORD_FILE="/run/secrets/elastic_password"
-
 die() {
   printf "%s" "$@" 2>&1
   exit 1
@@ -16,41 +14,32 @@ die() {
 # NOTE: alpine sh and command echo does have -e support
 # for that supress shellcheck error for echo
 log() {
-  if [ "${DEVOLEPMENT}" = "true" ]
-  then
-    /bin/echo -e  "\033[35mKIBANA: \033[33m[$(date '+%Y-%m-%d %H:%M:%S')] \033[32m[$*]\033[0m"
-  else
-    printf  "tokens-generator: [%s] $*\n" "$(date '+%Y-%m-%d %H:%M:%S')"
-  fi
+    echo  "tokens-generator: [%s] $*\n" ""
 }
 
-check_password_file() {
-  # check if there is the password, is regular file
-  # and the user can read it
-  if [ ! -r "$PASSWORD_FILE" ]
-  then
-    die "elastic password file is either not exist or don't have read access"
-  fi
-}
+get_cred() {
+  local cred_file
+  local cred
+  cred_file="$1"
 
-set_elastic_password() {
-  # $(<) is undefined in sh
-  # but in bash you can use $(<) which is faster
-  # then $(cat file) source=>
-  # https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html
-  # note: when assigning there is no word splitting
-  ELASTIC_PASSWORD=$(< "${PASSWORD_FILE}")
-
-  if [ -z "$(printf "%s" "${ELASTIC_PASSWORD}" | tr -d '\n\t \r')" ]
+  # check if there is the cred file and have read access
+   if [ ! -r "$cred_file" ]
   then
-    die "String is empty or contains only spaces"
+    die "${cred_file} file is either not exist or don't have read access"
   fi
+  cred=$(< "${cred_file}")
+  # check credential
+  if [ -z "$(printf "%s" "${cred}" | tr -d '\n\t \r')" ]
+  then
+    die "cred in ${cred_file} is empty or contains only spaces"
+  fi
+  echo "$cred"
 }
 
 send_request() {
   local method="$1"
   local url="$2"
-  curl --fail -s -k -X "$method" -u "${USER_PASSWORD_PAIR}" "$url"
+  curl --fail -s -k -X "$method" -u "${user_password_pair}" "$url"
 }
 
 ping_elastic() {
@@ -62,7 +51,7 @@ ping_elastic() {
 token_found() {
   local service="$1"
   local token_name="$2"
-  local cred_url="${ELASTIC_HOST}/_security/service/elastic/${service}/credential"
+  local cred_url="${elastic_host}/_security/service/elastic/${service}/credential"
   local json
 
   json="$(send_request GET "$cred_url")"
@@ -79,13 +68,13 @@ token_found() {
 delete_token_if_found() {
   local service="$1"
   local token_name="$2"
-  local cred_url="${ELASTIC_HOST}/_security/service/elastic/${service}/credential/token/kibana-token"
+  local cred_url="${elastic_host}/_security/service/elastic/${service}/credential/token/kibana-token"
 
   if token_found "$service" "$token_name"
   then
     log "${token_name} for service ${service} found"
 
-    # curl --fail -s -k -X DELETE -u "${USER_PASSWORD_PAIR}" \
+    # curl --fail -s -k -X DELETE -u "${user_password_pair}" \
     #   "${cred_url}/token/kibana-token" 2>/dev/null 1>&2
     send_request DELETE "$cred_url" || die "curl failed to delete token ${token_name}"
     log "${token_name} for service ${service} deleted successfully"
@@ -103,7 +92,7 @@ delete_token_if_found() {
 create_new_token() {
   local service="$1"
   local token_name="$2"
-  local cred_url="${ELASTIC_HOST}/_security/service/elastic/${service}/credential/token/$token_name"
+  local cred_url="${elastic_host}/_security/service/elastic/${service}/credential/token/$token_name"
   local json
 
   # create kibana token to use to connect to elasticsearch
@@ -113,8 +102,9 @@ create_new_token() {
 
 create_kibana_token() {
   local kibana_token token_name kiban_token_file
+
   token_name='kibana-token'
-  kiban_token_file="${CRED_DIR}/kibana/tokens/$token_name"
+  kiban_token_file="${cred_dir}/kibana/tokens/$token_name"
 
   if  ! token_found kibana "$token_name"
   then
@@ -134,30 +124,27 @@ create_kibana_token() {
   fi
 }
 
+# change_logstach_password() {
+#
+# }
+
 
 main() {
-  check_password_file
-  set_elastic_password
+  local cred_dir user_password_pair \
+    elastic_host elastic_password elastic_password_file
 
-  CRED_DIR='/run/secrets/'
-  # KIBANA_TOKENS_DIR="${CRED_DIR}/kibana"
-  # LOGSTASH_TOKENS_DIR="${CRED_DIR}/logstash"
+  cred_dir='/run/secrets/'
+  elastic_password_file="${cred_dir}/elastic_password"
+
+  # elastic admin password
+  elastic_password=$(get_cred "${elastic_password_file}")
 
   # compinason of elastic user password for curl to work
-  USER_PASSWORD_PAIR="elastic:${ELASTIC_PASSWORD}"
-
+  user_password_pair="elastic:${elastic_passwrod}"
   # elastic server url
-  ELASTIC_HOST="http://elastic:${ELASTIC_PORT}"
+  elastic_host="http://elastic:${ELASTIC_PORT}"
 
   create_kibana_token
-
-  # create_logstash_api_token
-  # if [ ! -f "${KIBANA_TOKENS_DIR}/logstash-token" ] ||  ! token_found "logstash-token" 
-  # then
-  #   log "try to create a new logstash token"
-  #   logstash_token=$(create_new_token logstash "logstash-token")
-  #   echo -n "$logstash_token"
-  # fi
 }
 
 

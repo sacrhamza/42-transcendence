@@ -1,77 +1,5 @@
 #!/usr/bin/env bash
 
-echo "
-#NGINX
-NGINX_STUB_STATUS_SCHEME=http
-NGINX_ADDR=nginx
-NGINX_STUB_STATUS_PORT=8888
-NGINX_STUB_STATUS=/stub_status
-
-NGINX_PORT=6666
-
-# ========================== POSTGRESQL ========================== #
-POSTGRES_DB=postgres
-# to generate a strong  password you can use: openssl rand -hex 32, 32 means 32 char
-POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
-POSTGRES_USER_FILE=/run/secrets/postgres_user
-PGDATA=/var/lib/postgresql
-POSTGRES_PORT=5432
-
-# ========================== REDIS ========================== #
-REDIS_PORT=6379
-
-#============================== Nodemailer config =================#
-SMTP_PORT=1025
-SMTP_SECURE=false
-SMTP_USER=
-SMTP_PASSWORD=
-SMTP_FROM='Transcendence <synadesigner@gmail.com>'
-
-#=============================PROMETHEUS================================#
-PROMETHEUS_PORT=9000
-
-#================================ NESTJS BACKEND========================#
-NESTJS_PORT=6000
-NEST_URL='http://localhost:6000/'
-
-#================================FAST API BACKEND======================#
-FASTAPI_PORT=8080
-
-#=============================ELK STACK=================================#
-ELASTIC_PORT=3000
-ELASTIC_DATA_DIR='/var/lib/elasticsearch/'
-ELASTIC_LOGS_DIR='/var/log/elasticsearch/'
-
-KIBANA_PORT=3000
-KIBANA_SERVER_NAME='kibana'
-ELASTIC_ADDR='https://elastic'
-
-LOGSTASH_PORT=9100
-
-#============================EXPORTERS==================================#
-POSTGRES_EXPORTER_PORT=9121
-REDIS_EXPORTER_PORT=9122
-ALERTMANGER_PORT=9123
-NGINX_EXPORTER_PORT=9125
-
-
-#=============================GRAFANA====================================#
-GF_SERVER_HTTP_PORT=7800
-GF_PATH_LOGS=/var/logs/grafana
-GF_PATH_PROVISIONING=/etc/grafana/provisioning/
-
-" > .env
-
-
-mkdir -p secrets/postgresql/suf
-
-printf "postgres" > ./secrets/postgresql/postgres_user
-openssl rand -hex 32 > ./secrets/postgresql/postgres_password
-
-
-mkdir -p secrets/redis_exporter/
-
-source .env
 
 create_pass() {
   file="$1"
@@ -90,13 +18,16 @@ create_cred() {
   local pass_file="${dir_name}/${service_name}_password"
   mkdir -p "$dir_name"
   create_pass "${pass_file}"
+  printf "create pass "
 
   if [ $# -eq 2 ]
   then
     local user_name="$2"
     local user_file="${dir_name}/${service_name}_user"
     echo -n "${user_name}" > "${user_file}"
+    printf "and user "
   fi
+  printf "for ${service_name}\n"
 }
 
 create_web_config_dirs() {
@@ -104,43 +35,81 @@ create_web_config_dirs() {
     prometheus
     nginx_exporter
     postgres_exporter
-    )
+  )
   for service in "${services[@]}"
   do
     mkdir -p "web-config/$service"
   done
 }
 
-create_web_config_dirs
 
-# # list of services that need to create a secret file
-# services=(grafana prometheus elasticsearch)
-
-mkdir -p ./secrets/jwt
-
-create_cred 'prometheus' 'odin'
-create_cred 'redis_exporter' 'hephaestus'
-create_cred 'grafana' 'Janus'
-create_cred 'elastic' 
-create_cred 'nginx_exporter' 'argus'
-create_cred 'postgres_exporter' 'pgnarok'
-create_cred 'suf' 'suf'
-create_cred 'redis'
-create_cred 'logstash'
-create_pass 'secrets/jwt/refresh_secret'
-create_pass 'secrets/jwt/access_secret'
-
-chmod 600 ./secrets/elastic/elastic_password
-
-mkdir -p ./secrets/redis_exporter/hash/
-mkdir -p ./secrets/elk-stack/{kibana,logstash}
-mkdir -p ./secrets/elk-stack/kibana/tokens/
+setup_dot_env() {
+  cp ./env.example .env
+}
 
 
-# for service in "${services[@]}"
-# do
-#   create_cred "${service}"
-# done
+setup_service_creds() {
+  mkdir -p secrets/postgresql/suf
+
+  printf "postgres" > ./secrets/postgresql/postgres_user
+  openssl rand -hex 32 > ./secrets/postgresql/postgres_password
+
+  setup_dot_env
+  source .env
+
+  create_web_config_dirs
+
+  # # list of services that need to create a secret file
+  # services=(grafana prometheus elasticsearch)
+
+  mkdir -p ./secrets/jwt
+
+  create_cred 'prometheus' 'odin'
+  create_cred 'redis_exporter' 'hephaestus'
+  create_cred 'grafana' 'Janus'
+  create_cred 'elastic' 
+  create_cred 'nginx_exporter' 'argus'
+  create_cred 'postgres_exporter' 'pgnarok'
+  create_cred 'suf' 'suf'
+  create_cred 'redis'
+  create_cred 'logstash'
+  create_pass 'secrets/jwt/refresh_secret'
+  create_pass 'secrets/jwt/access_secret'
+
+  chmod 600 ./secrets/elastic/elastic_password
+
+  mkdir -p ./secrets/redis_exporter/hash/
+  mkdir -p ./secrets/elk-stack/{kibana,logstash}
+  mkdir -p ./secrets/elk-stack/kibana/tokens/
+}
+
+setup_intra_creds() {
+  if [[ ! -r ./secrets.txt ]]
+  then
+    printf "secrets.txt does not exist" 1>&2
+    exit 1
+  fi
+
+  if ! python3 -c "import infisical_sdk" 2>/dev/null; then
+    printf "[NOTE] install infisical_sdk"
+    pip install infisicalsdk --break-system-packages 1>/dev/null
+  fi
+
+  ./devops/tools/get_creds.py
+}
+
+main() {
+  if [[ "$1" == '--intra' ]]
+  then
+    setup_intra_creds
+  elif [[ "$1" == '--creds-services' ]]
+  then
+    setup_service_creds
+  else
+    setup_service_creds
+    setup_intra_creds
+  fi
+}
 
 
-
+main "$@"

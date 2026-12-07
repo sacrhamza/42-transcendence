@@ -8,5 +8,3 @@ COPY ./srcs/SUF/package.json .
 RUN npm install
 
 COPY ./srcs/SUF/ .
-
-ENTRYPOINT ["npm", "run", "start"]

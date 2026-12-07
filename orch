@@ -139,8 +139,16 @@ exec() {
   docker exec -it --user=root "$@" sh
 }
 
+secrets() {
+  ./generate_env.sh
+}
+
+intra() {
+  ./generate_env.sh --intra
+}
+
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'intra') ]]
 	then
     help
     exit 1

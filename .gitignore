@@ -3,6 +3,8 @@ secrets/
 tests/
 certs/
 web-config/
+data/
+secrets.txt
 
 # Keep the business-logic manual API test plans in version control.
 !/backend/business-logic/tests/
