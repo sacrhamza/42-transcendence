@@ -21,11 +21,7 @@ services:
       SMTP_USER: "${SMTP_USER}"
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
-      SMTP_FROM: "${SMTP_FROM}" 
-      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
-      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
-      INTRA_UID: "${INTRA_UID:?INTRA_UID is required}"
-      INTRA_SECRET: "${INTRA_SECRET:?INTRA_SECRET is required}"
+      SMTP_FROM: "${SMTP_FROM}"
       INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
@@ -35,6 +31,8 @@ services:
       - redis_password
       - jwt_refresh_secret
       - jwt_access_secret
+      - intra_secret
+      - intra_uid
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
@@ -58,8 +56,8 @@ services:
       - suf_user
       - suf_password
       - redis_password
-      - jwt_refresh_token
-      - jwt_access_token
+      - jwt_refresh_secret
+      - jwt_access_secret
 
 
   nginx:
@@ -440,6 +438,11 @@ secrets:
     file: ./secrets/jwt/refresh_secret
   logstash_password:
     file: ./secrets/logstash/logstash_password
+  intra_uid:
+    file: ./secrets/42/intra_uid
+  intra_secret:
+    file: ./secrets/42/intra_secret
+
 
 volumes:
   db_data:

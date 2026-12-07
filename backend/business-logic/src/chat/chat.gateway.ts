@@ -21,7 +21,10 @@ import { WsAuthenticationGuard } from '../guards/ws-authentication.guard.js';
 import { ChatService } from './chat.service.js';
 import { OnEvent } from '@nestjs/event-emitter';
 
-@WebSocketGateway()
+@WebSocketGateway({
+  path: '/api/ws/',
+  // cors: { origin: '*' },
+})
 @UseGuards(WsAuthenticationGuard)
 @UsePipes(
   new ValidationPipe({
@@ -61,7 +64,7 @@ export class ChatGateway
           session_id: string;
           exp: number;
         } = await this.jwtservice.verifyAsync(token, {
-          secret: this.secretservice.getEnv('JWT_ACCESS_SECRET'),
+          secret: this.secretservice.jwt_access_secret,
         });
         client.data.user = {
           user_id: BigInt(pylode.sub),

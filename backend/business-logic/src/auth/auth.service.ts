@@ -22,6 +22,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class AuthService {
+  jwt_access_secret: string;
+  jwt_refresh_secret: string;
   constructor(
     private readonly userservice: UsersService,
     private readonly emailverification: EmailVerificationService,
@@ -30,7 +32,10 @@ export class AuthService {
     private readonly secretsserver: SecretsService,
     private readonly sesstionservice: SessionService,
     private readonly eventEmitter: EventEmitter2,
-  ) {}
+  ) {
+    this.jwt_access_secret = this.secretsserver.jwt_access_secret;
+    this.jwt_refresh_secret = this.secretsserver.jwt_refresh_secret;
+  }
 
   async registerNewUser(data: RegisterDto) {
     // additional check for if the password username
@@ -99,7 +104,7 @@ export class AuthService {
         role: 'normal_user',
       },
       {
-        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
+        secret: this.jwt_refresh_secret,
         expiresIn: '7d',
       },
     );
@@ -127,7 +132,7 @@ export class AuthService {
         role: 'normal_user',
       },
       {
-        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
+        secret: this.jwt_access_secret,
         expiresIn: '5m',
       },
     );
@@ -152,7 +157,7 @@ export class AuthService {
         exp: number;
         role: string;
       }>(refreshToken, {
-        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
+        secret: this.jwt_refresh_secret,
       });
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
@@ -175,7 +180,7 @@ export class AuthService {
     const newAccessToken = await this.jwtservice.signAsync(
       { sub: pylode.sub, session_id: session.id.toString(), role: pylode.role },
       {
-        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
+        secret: this.jwt_access_secret,
         expiresIn: '5m',
       },
     );
@@ -189,7 +194,7 @@ export class AuthService {
         role: pylode.role,
       },
       {
-        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
+        secret: this.jwt_refresh_secret,
       },
     );
 
@@ -223,7 +228,7 @@ export class AuthService {
       pylode = await this.jwtservice.verifyAsync<{ sub: string; jti: string }>(
         refresh_token,
         {
-          secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
+          secret: this.jwt_refresh_secret,
         },
       );
     } catch {
@@ -272,7 +277,7 @@ export class AuthService {
         role: 'fortytow_user',
       },
       {
-        secret: this.secretsserver.getEnv('JWT_REFRESH_SECRET'),
+        secret: this.jwt_refresh_secret,
         expiresIn: '7d',
       },
     );
@@ -301,7 +306,7 @@ export class AuthService {
         role: 'fortytow_user',
       },
       {
-        secret: this.secretsserver.getEnv('JWT_ACCESS_SECRET'),
+        secret: this.jwt_access_secret,
         expiresIn: '5m',
       },
     );

@@ -7,19 +7,19 @@ server {
     return 200 'ok';
   }
 
-#  location ~ "^(/api/auth)" {
-#   # ayoub
-#    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
-#  }
-#
-#  location /api/chat {
-#    # ayoub
-#    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
-#  }
-
-  location ~ "^(/api/friends)" {
-    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
+  location ~ "^(/api/auth|/api/chat)" {
+    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
+
+  location /api/ws/ {
+    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+
+  #location ~ "^(/api/friends)" {
+    #proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
+  #}
 
 # here add grafana and prometheus and kibana 
 }

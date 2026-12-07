@@ -24,7 +24,7 @@ export class AuthenticationGuard implements CanActivate {
     };
     try {
       pylode = await this.jwtservice.verifyAsync(token, {
-        secret: this.secretservice.getEnv('JWT_ACCESS_SECRET'),
+        secret: this.secretservice.jwt_access_secret,
       });
     } catch {
       throw new UnauthorizedException('Invalid or expired access token');
