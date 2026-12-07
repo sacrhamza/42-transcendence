@@ -11,7 +11,13 @@ CREATE TABLE community (
     NOT NULL,
 
     fk_owner_id
-    BIGSERIAL,
+    BIGINT
+    NOT NULL,
+
+    creation_date
+    DATE 
+    DEFAULT CURRENT_DATE()
+    NOT NULL,
 
     description
     TEXT
@@ -22,9 +28,6 @@ CREATE TABLE community (
     VARCHAR(256)
     NOT NULL
     DEFAULT 'something',
-
-    FOREIGN KEY (fk_collection_id)
-    REFERENCES collections (id),
 
     FOREIGN KEY (fk_owner_id)
     REFERENCES users (id)
