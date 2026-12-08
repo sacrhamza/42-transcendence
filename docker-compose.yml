@@ -396,21 +396,25 @@ services:
 
   logstash:
     container_name: logstash
-    image: docker.elastic.co/logstash/logstash:9.5.7
+    build: ./devops/elk-stack/logstash/
     environment:
-      XPACK_MONITORING_ELASTICSEARCH_HOSTS: '["http://elastic:${ELASTIC_PORT}"]'
-      API_HTTP_PORT: ${LOGSTASH_PORT:?}
+      # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
+      - API_HTTP_PORT=${LOGSTASH_PORT:?}
+      - ELASTIC_PORT
+      
     # depends_on:
     #   tokens-generator:
     #     condition: service_completed_successfully
     #   elasticsearch:
     #     condition: service_healthy
     volumes:
-      - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
+      # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
       - /tmp/file.txt:/tmp/file.txt
     secrets:
+      - elastic_password
       - logstash_password
+      - keystore_pass
 
 
 secrets:
@@ -460,6 +464,8 @@ secrets:
     file: ./secrets/42/intra_uid
   intra_secret:
     file: ./secrets/42/intra_secret
+  keystore_pass:
+    file: ./secrets/logstash/keystore_pass
 
 
 volumes:

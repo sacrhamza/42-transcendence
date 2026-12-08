@@ -1,44 +1,55 @@
 #!/usr/bin/env bash
 
 
-# first thing read the file that contains the password from /run/secrets/logstash_password
+# first thing read the file that contains the password from /run/secrets/elastic_password
 # and load it as a keystore and use it in yml file
 
 set -ue -o pipefail
 
 
-log() {
-  local name='kibana'
-  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
-}
-
-# log and exit
+# print in stderr
+# and exit failure
 die() {
-  log "$@"
+  echo "$@" 1>&2
   exit 1
 }
 
-check_password_file() {
-  if [ ! -r "$logstash_password_file" ]
-  then
-    die "logstash password file '${logstash_password_file}' is either not exist or don't have read access"
-  fi
+# usage: log text text text, print anything passed to this function in stdout
+# and print also time
+# ex: log "create init file"
+log() {
+  local name='logstash'
+  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
-set_logstash_password() {
-  logstash_password=$(< "${logstash_password_file}")
 
-  if [ -z "$(printf "%s" "${logstash_password}" | tr -d '\n\t \r')" ]
+# that func takes a file as argument
+# and check read access, and check that password is valid
+# and then print the password
+get_cred() {
+  local cred_file
+  local cred
+  cred_file="$1"
+
+  # check if there is the cred file and have read access
+   if [ ! -r "$cred_file" ]
   then
-    die "String is empty or contains only spaces"
+    die "${cred_file} file is either not exist or don't have read access"
   fi
+  cred=$(< "${cred_file}")
+  # check credential
+  if [ -z "$(printf "%s" "${cred}" | tr -d '\n\t \r')" ]
+  then
+    die "cred in ${cred_file} is empty or contains only spaces"
+  fi
+  echo "$cred"
 }
 
 
 set_setting() {
   local setting="$1"
   local value="$2"
-  printf "%s" "$value" | "$logstash_bin_dir"/kibana-keystore add "$setting" --stdin
+  printf "%s" "$value" | "$logstash_bin_dir"/logstash-keystore add "$setting" --stdin
   log "setting '${setting}' was created"
 }
 
@@ -46,21 +57,30 @@ set_setting() {
 # if not or the keystore does not exist, change it
 
 main() {
-  local logstash_password_file logstash_password \
+  local elastic_password_file elastic_password \
     logstash_bin_dir
-  logstash_password_file='/run/secrets/logstash_password'
+
+  elastic_password_file='/run/secrets/elastic_password'
   logstash_bin_dir='/usr/share/logstash/bin/'
 
-  check_password_file
-  set_logstash_password
+  log 'read password and check if it is valid'
+  elastic_password=$(get_cred "${elastic_password_file}")
+  log 'password is valid'
 
-  if [ ! -f /usr/share/kibana/config/kibana.keystore ]
+   export LOGSTASH_KEYSTORE_PASS
+
+   LOGSTASH_KEYSTORE_PASS=$(get_cred '/run/secrets/keystore_pass')
+
+  log 'check if keystore is created'
+  if [ ! -f /usr/share/logstash/config/logstash.keystore ]
   then
+    log 'try to create keystore'
     "$logstash_bin_dir"/logstash-keystore create
   fi
 
 
-  set_setting "LOGSTASH_SYSTEM_PASSWORD" "${logstash_password}"
+  set_setting "ELASTIC_PASSWORD" "${elastic_password}"
+ 
   exec "$@"
 }
 
