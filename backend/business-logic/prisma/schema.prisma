@@ -40,6 +40,7 @@ model users {
   bio                                                String             @default("")
   updated_date                                       DateTime           @default(dbgenerated("CURRENT_DATE")) @db.Date
   deleted                                            Boolean            @default(false)
+  community                                          community[]
   conversations_user1                                conversations[]    @relation("ConversationUser1")
   conversations_user2                                conversations[]    @relation("ConversationUser2")
   ft_users                                           ft_users?
@@ -50,6 +51,7 @@ model users {
   peers_peers_fk_peer_id1Tousers                     peers[]            @relation("peers_fk_peer_id1Tousers")
   peers_peers_fk_peer_id2Tousers                     peers[]            @relation("peers_fk_peer_id2Tousers")
   refresh_sessions                                   refresh_sessions[]
+  ugc                                                ugc[]
 }
 
 model refresh_sessions {
@@ -92,4 +94,35 @@ model messages {
   created_at         DateTime      @default(dbgenerated("CURRENT_TIMESTAMP(2)")) @db.Timestamptz(6)
   conversation       conversations @relation(fields: [fk_conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sender             users         @relation("MessageSender", fields: [fk_sender_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model community {
+  id               BigInt             @id @default(autoincrement())
+  name             String             @unique @db.VarChar(100)
+  fk_owner_id      BigInt
+  creation_date    DateTime           @default(dbgenerated("CURRENT_DATE")) @db.Date
+  description      String             @default("")
+  image            String             @default("something") @db.VarChar(256)
+  users            users              @relation(fields: [fk_owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  discussion_posts discussion_posts[]
+}
+
+model discussion_posts {
+  id              BigInt    @id @default(autoincrement())
+  title           String
+  fk_community_id BigInt
+  fk_ugc_id       BigInt
+  community       community @relation(fields: [fk_community_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ugc             ugc       @relation(fields: [fk_ugc_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model ugc {
+  id               BigInt             @id @default(autoincrement())
+  body             String
+  fk_owner_id      BigInt
+  edited           Boolean            @default(false)
+  post_time        DateTime           @default(dbgenerated("CURRENT_TIMESTAMP(2)")) @db.Timestamptz(6)
+  update_time      DateTime           @default(dbgenerated("CURRENT_TIMESTAMP(2)")) @db.Timestamptz(6)
+  discussion_posts discussion_posts[]
+  users            users              @relation(fields: [fk_owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
