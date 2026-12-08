@@ -16,8 +16,8 @@ CREATE TABLE conversations (
     DEFAULT CURRENT_TIMESTAMP(2)
     NOT NULL,
 
-    CHECK CONSTRTAINT chk_conversation_user_order
-    (fk_user_id1, fk_user_id2),
+    CONSTRAINT chk_conversation_user_order
+    CHECK  (fk_user_id1 < fk_user_id2),
 
     CONSTRAINT unique_conversation_pair
     UNIQUE (fk_user_id1, fk_user_id2),

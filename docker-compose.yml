@@ -198,7 +198,7 @@ services:
       - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
     depends_on:
       nginx:
-        condition: service_healthy
+        condition: service_started
 
   # TODO: add env  redis_exporter_port
   redis_exporter:
@@ -318,13 +318,14 @@ services:
 
   # ELK STACK
   tokens-generator:
+    container_name: tokens-generator
     build: ./devops/elk-stack/tokens-generator/
     environment:
       - ELASTIC_PORT
       - DEVOLEPMENT=test
     volumes:
-      - ./secrets/elk-stack/kibana/tokens/:/run/secrets/kibana/tokens/
-      - ./secrets/elk-stack/logstash:/run/secrets/logstash/
+      - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
+      - ./secrets/logstash:/run/secrets/logstash/
     depends_on:
       elastic:
         condition: service_healthy
@@ -335,7 +336,6 @@ services:
 
   elastic:
     image: docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.5.6-amd64
-    # build: ./devops/elk-stack/elasticsearch/
     container_name: elastic
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
@@ -343,11 +343,10 @@ services:
       # ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
       # ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
-      - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
+      - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       # - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
       # - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
-      - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
-      - ./devops/elk-stack/elasticsearch/tools/healthcheck.sh:/bin/healthcheck.sh
+      # - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
     secrets:
       - elastic_password
     ulimits:
@@ -371,8 +370,8 @@ services:
     container_name: kibana
     volumes:
       # TODO: change path here
-      - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml
-      - ./secrets/elk-stack/kibana/tokens/:/run/secrets/kibana/tokens/
+      - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/:ro
     environment:
       - SERVER_PORT=${KIBANA_PORT:?}
       - SERVER_NAME=${KIBANA_SERVER_NAME:?}
@@ -387,6 +386,7 @@ services:
       resources:
         limits:
           memory: 1.5G
+
 
   logstash:
     container_name: logstash
@@ -443,7 +443,7 @@ secrets:
   elastic_password:
     file: ./secrets/elastic/elastic_password
   discord_webhook:
-    file: ./secrets/alertmanager/discord_webhook
+    file: ./secrets/alertmanager/alert_discrod_webhook
   jwt_access_secret:
     file: ./secrets/jwt/access_secret
   jwt_refresh_secret:

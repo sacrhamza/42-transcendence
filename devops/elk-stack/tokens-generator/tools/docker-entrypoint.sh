@@ -5,16 +5,19 @@
 # if not, the script exit fail
 
 set -ue -o pipefail
+# set -x
 
 die() {
-  printf "%s" "$@" 2>&1
+  echo "$@" 1>&2
   exit 1
 }
 
-# NOTE: alpine sh and command echo does have -e support
-# for that supress shellcheck error for echo
+# usage: log text text text, print anything passed to this function in stdout
+# and print also time
+# ex: log "create init file"
 log() {
-    echo  "tokens-generator: [%s] $*\n" ""
+  local name='tokens-generator'
+  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
 get_cred() {
@@ -36,10 +39,20 @@ get_cred() {
   echo "$cred"
 }
 
+# send request
+# first arg: method, second url
 send_request() {
   local method="$1"
   local url="$2"
-  curl --fail -s -k -X "$method" -u "${user_password_pair}" "$url"
+  # local data="$3"
+  if [[ $# -eq 2 ]]
+  then
+    curl --fail -s -k -X "$method" -u "${user_password_pair}" "$url"
+  else
+    local data
+    data="$3"
+    curl --fail -s -H "Content-Type: application/json" -s -k -X "$method" -u "${user_password_pair}" "$url" --data "${data}"
+  fi
 }
 
 ping_elastic() {
@@ -119,14 +132,24 @@ create_kibana_token() {
     kibana_token=$(create_new_token 'kibana' "${token_name}")
     log "token ${token_name} created for service kibana"
     echo -n "$kibana_token" > "$kiban_token_file"
+    chmod +w "${kiban_token_file}"
   else
     log "all good"
   fi
 }
 
-# change_logstach_password() {
-#
-# }
+change_logstach_password() {
+  local logstash_password_file logstash_password
+
+  logstash_password_file='/run/secrets/logstash_password'
+  logstash_password=$(get_cred "${logstash_password_file}")
+
+  log "try to change logstash password"
+
+  send_request POST "${elastic_host}/_security/user/logstash_system/_password" "{\"password\": \"${logstash_password}\"}"
+
+  log "logstash password changed successfully"
+}
 
 
 main() {
@@ -140,11 +163,12 @@ main() {
   elastic_password=$(get_cred "${elastic_password_file}")
 
   # compinason of elastic user password for curl to work
-  user_password_pair="elastic:${elastic_passwrod}"
+  user_password_pair="elastic:${elastic_password}"
   # elastic server url
   elastic_host="http://elastic:${ELASTIC_PORT}"
 
   create_kibana_token
+  change_logstach_password
 }
 
 

@@ -17,6 +17,7 @@ create_cred() {
   local dir_name="secrets/${service_name}/"
   local pass_file="${dir_name}/${service_name}_password"
   mkdir -p "$dir_name"
+
   create_pass "${pass_file}"
   printf "create pass "
 
@@ -27,7 +28,7 @@ create_cred() {
     echo -n "${user_name}" > "${user_file}"
     printf "and user "
   fi
-  printf "for ${service_name}\n"
+  echo "for ${service_name}"
 }
 
 create_web_config_dirs() {
@@ -67,7 +68,6 @@ setup_service_creds() {
   create_cred 'prometheus' 'odin'
   create_cred 'redis_exporter' 'hephaestus'
   create_cred 'grafana' 'Janus'
-  create_cred 'elastic' 
   create_cred 'nginx_exporter' 'argus'
   create_cred 'postgres_exporter' 'pgnarok'
   create_cred 'suf' 'suf'
@@ -75,12 +75,13 @@ setup_service_creds() {
   create_cred 'logstash'
   create_pass 'secrets/jwt/refresh_secret'
   create_pass 'secrets/jwt/access_secret'
+  create_cred 'elastic' 
+
+  mkdir -p ./secrets/redis_exporter/hash/
 
   chmod 600 ./secrets/elastic/elastic_password
 
-  mkdir -p ./secrets/redis_exporter/hash/
-  mkdir -p ./secrets/elk-stack/{kibana,logstash}
-  mkdir -p ./secrets/elk-stack/kibana/tokens/
+  mkdir -p ./secrets/kibana/tokens/
 }
 
 setup_intra_creds() {
@@ -99,10 +100,10 @@ setup_intra_creds() {
 }
 
 main() {
-  if [[ "$1" == '--intra' ]]
+  if [[ "$1" == '--foreign' ]]
   then
     setup_intra_creds
-  elif [[ "$1" == '--creds-services' ]]
+  elif [[ "$1" == '--local' ]]
   then
     setup_service_creds
   else

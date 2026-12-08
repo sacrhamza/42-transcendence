@@ -139,16 +139,20 @@ exec() {
   docker exec -it --user=root "$@" sh
 }
 
-secrets() {
-  ./generate_env.sh
-}
 
-intra() {
-  ./generate_env.sh --intra
+
+get-secrets() {
+  if [[ "$1" == "local" ]]
+  then
+    ./generate_env.sh --local
+  elif [[ "$1" == "foreign" ]]
+  then
+    ./generate_env.sh --foreign
+  fi
 }
 
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'intra') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets') ]]
 	then
     help
     exit 1
