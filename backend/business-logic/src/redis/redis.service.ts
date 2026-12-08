@@ -67,4 +67,8 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async getDel(key: string): Promise<string | null> {
     return await this.client.getDel(key);
   }
+
+  async ping(): Promise<string> {
+    return await this.client.ping();
+  }
 }

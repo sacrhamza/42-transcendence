@@ -351,39 +351,62 @@ export class UsersService {
       }
     }
 
-    const updateUser = await this.prisma.users.update({
-      where: {
-        id: userId,
-        deleted: false,
-      },
+    let updateUser;
+    try {
+      updateUser = await this.prisma.users.update({
+        where: {
+          id: userId,
+          deleted: false,
+        },
 
-      data: {
-        bio: data.bio,
-        profile_image: data.profileImage,
-        ...(data.username && {
+        data: {
+          bio: data.bio,
+          profile_image: data.profileImage,
+          ...(data.username && {
+            normal_users: {
+              update: {
+                username: data.username,
+              },
+            },
+          }),
+        },
+        select: {
+          id: true,
+          bio: true,
+          profile_image: true,
           normal_users: {
-            update: {
-              username: data.username,
+            select: {
+              username: true,
             },
           },
-        }),
-      },
-      select: {
-        id: true,
-        bio: true,
-        profile_image: true,
-        normal_users: {
-          select: {
-            username: true,
+          ft_users: {
+            select: {
+              username: true,
+            },
           },
         },
-        ft_users: {
-          select: {
-            username: true,
-          },
-        },
-      },
-    });
+      });
+    } catch (err) {
+      this.logger.error('Profile update failed', err);
+
+      if (err instanceof PrismaClientKnownRequestError) {
+        if (err.code === 'P2002') {
+          throw new ConflictException('Username already in use');
+        }
+
+        if (err.code === 'P2025') {
+          throw new NotFoundException('User not found');
+        }
+
+        if (err.code === 'P1001') {
+          throw new ServiceUnavailableException(
+            'Database temporarily unavailable',
+          );
+        }
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
 
     return updateUser;
   }
