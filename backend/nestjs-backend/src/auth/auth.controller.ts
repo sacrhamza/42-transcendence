@@ -38,8 +38,8 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
-  async register(@Body() data: RegisterDto) {
-    return this.authService.registerNewUser(data);
+  async register(@Body() data: RegisterDto, @Req() req: Request) {
+    return this.authService.registerNewUser(data, req.host);
   }
 
   @Post('verify-email')
@@ -192,8 +192,8 @@ export class AuthController {
   // forget password for generate a rest password link
 
   @Post('forgot-password')
-  async forgotpassword(@Body() dto: forgotPasswordDto) {
-    await this.authService.forgotPassword(dto.email);
+  async forgotpassword(@Body() dto: forgotPasswordDto, @Req() req: Request) {
+    await this.authService.forgotPassword(dto.email, req.host);
 
     return {
       message:

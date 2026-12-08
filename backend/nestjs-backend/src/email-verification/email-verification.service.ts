@@ -22,7 +22,10 @@ export class EmailVerificationService {
     private readonly userservice: UsersService,
   ) {}
 
-  async createPendingRegistration(data: RegisterDto): Promise<void> {
+  async createPendingRegistration(
+    data: RegisterDto,
+    baseUrl: string,
+  ): Promise<void> {
     // Generate random verification token
     const token = randomBytes(32).toString('hex');
 
@@ -57,6 +60,7 @@ export class EmailVerificationService {
       data.email,
       data.username,
       token,
+      baseUrl,
     );
   }
 
@@ -83,17 +87,17 @@ export class EmailVerificationService {
     };
   }
 
-  async createPendingForgotPassword(email: string, username: string): Promise<void> {
+  async createPendingForgotPassword(
+    email: string,
+    username: string,
+    baseUrl: string,
+  ): Promise<void> {
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
 
     // save this token in redis for 15 min ...
     try {
-      await this.redisService.set(
-        `forgot-password:${tokenHash}`,
-        email,
-        900,
-      );
+      await this.redisService.set(`forgot-password:${tokenHash}`, email, 900);
     } catch (err) {
       this.logger.error('Failed to store forgot password token', err);
       throw new ServiceUnavailableException(
@@ -102,7 +106,12 @@ export class EmailVerificationService {
     }
 
     // send email for reset password ...
-    await this.mailService.sendForgotPasswordEmail(email, username, token);
+    await this.mailService.sendForgotPasswordEmail(
+      email,
+      username,
+      token,
+      baseUrl,
+    );
   }
 
   async verifyForgotPasswordToken(token: string): Promise<string> {
@@ -110,7 +119,9 @@ export class EmailVerificationService {
       throw new BadRequestException('Reset token is required');
     }
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const email = await this.redisService.getDel(`forgot-password:${tokenHash}`);
+    const email = await this.redisService.getDel(
+      `forgot-password:${tokenHash}`,
+    );
     if (!email) {
       throw new BadRequestException('Reset token is invalid or expired');
     }
