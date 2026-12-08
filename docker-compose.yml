@@ -39,7 +39,7 @@ services:
 
   nestjs_backend:
     container_name: nestjs-backend
-    build: ./backend/business-logic/
+    build: ./backend/nestjs-backend/
     depends_on:
       postgresql:
         condition: service_healthy
