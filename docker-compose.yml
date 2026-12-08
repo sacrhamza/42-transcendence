@@ -200,7 +200,7 @@ services:
       nginx:
         condition: service_started
 
-  # TODO: add env  redis_exporter_port
+
   redis_exporter:
     container_name: redis-exporter
     build: ./devops/exporters/redis_exporter/
@@ -214,6 +214,8 @@ services:
     depends_on:
       secret_forge:
         condition: service_completed_successfully
+      redis:
+        condition: service_started
     volumes:
       - ./secrets/redis_exporter/hash/:/run/secrets/hash/
     secrets:
@@ -230,11 +232,15 @@ services:
       - --web.listen-address=:${POSTGRES_EXPORTER_PORT}
       - --web.config.file=/etc/postgres_exporter/web-config.yml
       - --web.telemetry-path=/metrics
+      - --config.file=""
     secrets:
       - postgres_password
       - postgres_user
     volumes:
       - ./web-config/postgres_exporter:/etc/postgres_exporter
+    depends_on:
+      postgresql:
+        condition: service_started
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
