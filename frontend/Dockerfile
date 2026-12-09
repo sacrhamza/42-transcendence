@@ -1,7 +1,10 @@
 ARG VERSION=26-bookworm-slim
 FROM node:${VERSION}
 
-COPY --chmod=755 ./tools/docker-entrypoint.sh /usr/local/bin/
+WORKDIR /app
 
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["some_command"]
+COPY ./srcs/SUF/package.json .
+
+RUN npm install
+
+COPY ./srcs/SUF/ .

@@ -1,0 +1,15 @@
+groups:
+  - name: Instances
+    rules:
+      - alert: NginxDown
+        expr: vector(1)
+        for: 1s
+        labels:
+          severity: critical
+        annotations:
+          hello: world
+      - alert: DatabaseDown
+        expr: vector(1)
+        for: 1s
+        labels:
+          severity: not_critical 

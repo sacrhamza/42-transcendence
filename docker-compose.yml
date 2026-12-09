@@ -1,8 +1,45 @@
 services:
 
+  nginx:
+    container_name: nginx
+    build: ./devops/nginx/
+    environment:
+      - NGINX_STUB_STATUS_SCHEME=${NGINX_STUB_STATUS_SCHEME:?}
+      - NGINX_ADDR=${NGINX_ADDR:?}
+      - NGINX_STUB_STATUS_PORT=${NGINX_STUB_STATUS_PORT:?}
+      - NGINX_STUB_STATUS=${NGINX_STUB_STATUS:?}
+      - NGINX_PORT=${NGINX_PORT:?}
+      - FASTAPI_PORT
+      - NESTJS_PORT
+    volumes:
+      - ./devops/nginx/templates/:/etc/nginx/templates/:ro
+      - ./data:/var/lib/data/
+    ports:
+      - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
+      - "${NGINX_PORT}:${NGINX_PORT}"
+    depends_on:
+    #   fastapi_backend:
+    #     condition: service_started
+      frontend:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    container_name: frontend
+    image: frontend:transcendence
+    build: ./frontend/
+    entrypoint: npm -- run build --output-path /var/lib/data/
+    volumes:
+      - ./data:/var/lib/data/
+
   nestjs_backend:
-    container_name: nestjsBackend
-    build: ./backend/business-logic/
+    container_name: nestjs-backend
+    build: ./backend/nestjs-backend/
     depends_on:
       postgresql:
         condition: service_healthy
@@ -12,30 +49,33 @@ services:
       mail_server:
         condition: service_healthy
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
-      FASTAPI_URL: 'test'
+      POSTGRES_DB: "${POSTGRES_DB:?}"
+      POSTGRES_PORT: "${POSTGRES_PORT:?}"
       INTERNAL_API_KEY: 'test'
-      REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      REDIS_PORT: "${REDIS_PORT:?}"
       SMTP_HOST: "mail_server" 
       SMTP_PORT: "${SMTP_PORT}" 
       SMTP_USER: "${SMTP_USER}"
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
-      SMTP_FROM: "${SMTP_FROM}" 
-      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET}"
-      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET}"
+      SMTP_FROM: "${SMTP_FROM}"
+      INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
     secrets:
       - suf_user
       - suf_password
       - redis_password
+      - jwt_refresh_secret
+      - jwt_access_secret
+      - intra_secret
+      - intra_uid
     ports:
       - "${NESTJS_PORT}:${NESTJS_PORT}"
 
-  fastapi-backend:
-    container_name: fastapiBackend
+
+  fastapi_backend:
+    container_name: fastapi-backend
     build: ./backend/fastAPI-backend/
     depends_on:
       postgresql:
@@ -47,33 +87,41 @@ services:
       POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
       POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
       REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
+      FASTAPI_PORT: "${FASTAPI_PORT:?}"
+    ports:
+      - ${FASTAPI_PORT}:${FASTAPI_PORT}
     secrets:
       - suf_user
       - suf_password
       - redis_password
+      - jwt_refresh_secret
+      - jwt_access_secret
 
 
-  nginx:
-    container_name: nginx
-    build: ./devops/nginx/
+
+
+  # in memory database
+  # because it does not support env or secrets
+  # i have used shell to get secret password and REDIS_PORT env
+  # save redis data in disk
+  redis:
+    container_name: redis
+    build: ./devops/redis/
+    # ports:
+    #   - ${REDIS_PORT}:${REDIS_PORT}
     environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME IS REQUIRED}"
-      NGINX_ADDR: "${NGINX_ADDR:?NGINX_ADDR IS REQUIRED}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT IS REQUIRED}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS IS REQUIRED}"
-      NGINX_PORT: ${NGINX_PORT:?NGINX_PORT IS REQUIRED}
-    volumes:
-      - ./devops/nginx/templates/:/etc/nginx/templates/:ro
-      - ./devops/nginx/docker-entrypoint.d/setup_ssl.sh/:/docker-entrypoint.d/setup_ssl.sh:ro
-    ports:
-      - ${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}
-      - ${NGINX_PORT}:${NGINX_PORT}
+      - REDIS_PORT
     healthcheck:
-      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
-      start_period: 10s
+      test: ["CMD", "redis-cli", "ping"]
       interval: 30s
-      timeout: 5s
       retries: 5
+      start_period: 10s
+      timeout: 10s
+    secrets:
+      - redis_password
+    ports:
+      - "127.0.0.1:6379:6379"
+
 
   postgresql:
     container_name: postgresql
@@ -81,9 +129,9 @@ services:
     command: postgres -p "$POSTGRES_PORT"
     environment:
       POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?POSTGRES_PASSWORD is required}"
-      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?POSTGRES_USER_FILE is required}"
+      POSTGRES_DB: "${POSTGRES_DB:?}"
+      POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
+      POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
       DEVELOPMENT: ''
     ports:
       - $POSTGRES_PORT:$POSTGRES_PORT
@@ -104,25 +152,6 @@ services:
       start_period: 10s
       timeout: 10s
 
-  # in memory database
-  # because it does not support env or secrets
-  # i have used shell to get secret password and REDIS_PORT env
-  redis:
-    container_name: redis
-    build: ./devops/redis/
-    # ports:
-    #   - ${REDIS_PORT}:${REDIS_PORT}
-    environment:
-      - REDIS_PORT
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
-      retries: 5
-      start_period: 10s
-      timeout: 10s
-    secrets:
-      - redis_password
-
   mail_server:
     container_name: mail_server
     image: axllent/mailpit
@@ -136,40 +165,64 @@ services:
       - 8025:8025
       - 1025:1025
 
+  secret_forge:
+    container_name: secret-forge
+    build: ./devops/secret_forge/
+    volumes:
+      - ./web-config:/web-config
+      - ./secrets/redis_exporter/:/run/secrets/redis_exporter
+    secrets:
+      - prometheus_password
+      - prometheus_user
+      - nginx_exporter_user
+      - nginx_exporter_password
+      - postgres_exporter_user
+      - postgres_exporter_password
+
 
   nginx_exporter:
-    container_name: nginx_prometheus_exporter
+    container_name: nginx-exporter
     image: nginx/nginx-prometheus-exporter:1.5.3
     command:
       - "--nginx.scrape-uri=${NGINX_STUB_STATUS_SCHEME}://nginx:${NGINX_STUB_STATUS_PORT}/${NGINX_STUB_STATUS}"
       - "--web.listen-address=:${NGINX_EXPORTER_PORT}"
+      - --web.config.file=/etc/nginx_exporter/web-config.yml
     environment:
-      NGINX_STUB_STATUS_SCHEME: "${NGINX_STUB_STATUS_SCHEME:?NGINX_STUB_STATUS_SCHEME is required}"
-      NGINX_STUB_STATUS_PORT: "${NGINX_STUB_STATUS_PORT:?NGINX_STUB_STATUS_PORT is required}"
-      NGINX_STUB_STATUS: "${NGINX_STUB_STATUS:?NGINX_STUB_STATUS is required}"
-      NGINX_EXPORTER_PORT: "${NGINX_EXPORTER_PORT:?NGINX_EXPORTER_PORT is required}"
+      - NGINX_STUB_STATUS_SCHEME
+      - NGINX_STUB_STATUS_PORT
+      - NGINX_STUB_STATUS
+      - NGINX_EXPORTER_PORT=${NGINX_EXPORTER_PORT:?}
+    volumes:
+      - ./web-config/nginx_exporter/:/etc/nginx_exporter/
     ports:
       - ${NGINX_EXPORTER_PORT}:${NGINX_EXPORTER_PORT}
     depends_on:
       nginx:
-        condition: service_healthy
+        condition: service_started
+
 
   redis_exporter:
-    container_name: redis_exporter
-    image: oliver006/redis_exporter
+    container_name: redis-exporter
+    build: ./devops/exporters/redis_exporter/
+    environment:
+      - REDIS_PORT
     command:
-      - -redis.password-file=/run/secrets/redis_exporter.json
-      - -redis.addr=redis:$REDIS_PORT
+      - -redis.password-file=/etc/redis_exporter/redis_exporter.json
+      - -redis.addr=redis:${REDIS_PORT}
       - -check-keys=db0=names,users
-      - -basic-auth-username=hamza
-      - -basic-auth-password=9999
+      - -web.listen-address=:${REDIS_EXPORTER_PORT:?}
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    volumes:
+      - ./secrets/redis_exporter/hash/:/run/secrets/hash/
     secrets:
-      - source: redis_exporter_password
-        target: /run/secrets/redis_exporter.json
-    ports:
-      - 9121:9121
+      - redis_password
+      - redis_exporter_user
 
-  postgres-exporter:
+  postgres_exporter:
     container_name: postgres-exporter
     image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1 
     command:
@@ -177,54 +230,73 @@ services:
       - --datasource.user-file=/run/secrets/postgres_user
       - --datasource.uri=postgresql:${POSTGRES_PORT}/postgres?sslmode=disable
       - --web.listen-address=:${POSTGRES_EXPORTER_PORT}
-      - --web.config.file=/etc/postgres-exporter/config.yml
+      - --web.config.file=/etc/postgres_exporter/web-config.yml
       - --web.telemetry-path=/metrics
+      - --config.file=""
     secrets:
       - postgres_password
       - postgres_user
     volumes:
-      - ./devops/postgres-exporter/configs/config.yml:/etc/postgres-exporter/config.yml
-    ports:
-      - $POSTGRES_EXPORTER_PORT:$POSTGRES_EXPORTER_PORT
+      - ./web-config/postgres_exporter:/etc/postgres_exporter
+    depends_on:
+      postgresql:
+        condition: service_started
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
-  node-exporter:
-    container_name: node-exporter
-    image: prom/node-exporter:v1.13.1-distroless
-    volumes:
-      - '/:/host:ro,rslave'
-    command:
-      - --path.rootfs=/host
+  # node-exporter:
+  #   container_name: node-exporter
+  #   image: prom/node-exporter:v1.13.1-distroless
+  #   volumes:
+  #     - '/:/host:ro,rslave'
+  #   command:
+  #     - --path.rootfs=/host
 
   prometheus:
     container_name: prometheus
     build: ./devops/prometheus/
-    environment:
-      PROMETHEUS_PORT: "${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}"
-    volumes:
-      - ./devops/prometheus/scrapes.d/:/etc/prometheus/scrapes.d/
     command:
       - --config.file=/etc/prometheus/prometheus.yml
-      - --web.config.file=/etc/prometheus/web.yml
+      - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+    environment:
+      - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
+      - NGINX_EXPORTER_PORT
+      - POSTGRES_EXPORTER_PORT
+      - REDIS_EXPORTER_PORT
+    volumes:
+      - ./devops/prometheus/templates/:/etc/prometheus/templates
+      - ./devops/prometheus/rules/:/etc/prometheus/rules/
+      - ./web-config/prometheus/:/etc/prometheus/web-config/
+    secrets:
+      - prometheus_user
+      - prometheus_password
+      - redis_exporter_user
+      - redis_exporter_password
+      - nginx_exporter_password
+      - nginx_exporter_user
+      - postgres_exporter_user
+      - postgres_exporter_password
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
-  # grafana:
-  #   container_name: grafana
-  #   image: grafana:13.1-slim
-  #   environment:
-  #     ;
+
 
   alertmanager:
     image: prom/alertmanager:v0.35.0-distroless
     container_name: alertmanager
+    volumes:
+      - ./devops/alertmanager/configs/alertmanager.yml:/etc/alertmanager/alertmanager.yml
     command:
       - --web.listen-address=:${ALERTMANGER_PORT}
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
     ports:
       - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
+    secrets:
+      - discord_webhook
 
   grafana:
     container_name: grafana
@@ -239,43 +311,48 @@ services:
       PROMETHEUS_PORT: "${PROMETHEUS_PORT}"
     ports:
       - "$GF_SERVER_HTTP_PORT:$GF_SERVER_HTTP_PORT"
-      
     volumes: 
       - ./devops/grafana/configs/grafana.ini:/etc/grafana/grafana.ini
       - ./devops/grafana/configs/provisioning/:/etc/grafana/provisioning/
+      - ./devops/grafana/configs/provisioning/json/:/tmp/
     secrets:
       - grafana_password
       - grafana_user
       - prometheus_password
+      - prometheus_user
 
 
   # ELK STACK
   tokens-generator:
+    container_name: tokens-generator
     build: ./devops/elk-stack/tokens-generator/
+    environment:
+      - ELASTIC_PORT
+      - DEVOLEPMENT=test
     volumes:
-      - ./secrets/kibana:/run/secrets/kibana/
+      - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
       - ./secrets/logstash:/run/secrets/logstash/
-      - ./devops/elk-stack/tokens-generator/tools/docker-entrypoint.sh:/bin/script.sh
+    depends_on:
+      elastic:
+        condition: service_healthy
     secrets:
       - elastic_password
+      - logstash_password
 
 
-  elasticsearch:
+  elastic:
     image: docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.5.6-amd64
-    # build: ./devops/elk-stack/elasticsearch/
     container_name: elastic
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
-      # ELASTIC_USER: 'hamza'
-      ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
-      ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
+      # ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
+      # ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
-      - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
-      - "/tmp/elasticsearch/data:${ELASTIC_DATA_DIR}"
-      - "/tmp/elasticsearch/logs:${ELASTIC_LOGS_DIR}"
-      - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
-      - ./devops/elk-stack/elasticsearch/tools/healthcheck.sh:/bin/healthcheck.sh
+      - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+      # - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
+      # - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
+      # - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
     secrets:
       - elastic_password
     ulimits:
@@ -285,7 +362,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 1.5G
     ports: ["${ELASTIC_PORT}:${ELASTIC_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s \"http://elastic:${ELASTIC_PORT}\" | grep -q 'missing authentication credentials'"]
@@ -294,28 +371,102 @@ services:
       start_period: 5s
       timeout: 20s
 
+  kibana:
+    build: ./devops/elk-stack/kibana/
+    container_name: kibana
+    volumes:
+      # TODO: change path here
+      - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+      - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/:ro
+    environment:
+      - SERVER_PORT=${KIBANA_PORT:?}
+      - SERVER_NAME=${KIBANA_SERVER_NAME:?}
+      - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+    depends_on:
+      tokens-generator:
+        condition: service_completed_successfully
+      elastic:
+        condition: service_healthy
+    ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+
+  logstash:
+    container_name: logstash
+    build: ./devops/elk-stack/logstash/
+    environment:
+      # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
+      - API_HTTP_PORT=${LOGSTASH_PORT:?}
+      - ELASTIC_PORT
+      
+    # depends_on:
+    #   tokens-generator:
+    #     condition: service_completed_successfully
+    #   elasticsearch:
+    #     condition: service_healthy
+    volumes:
+      # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
+      # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
+      - /tmp/file.txt:/tmp/file.txt
+    secrets:
+      - elastic_password
+      - logstash_password
+      - keystore_pass
+
 
 secrets:
+  prometheus_user:
+    file: ./secrets/prometheus/prometheus_user
+  prometheus_password:
+    file: ./secrets/prometheus/prometheus_password
+  postgres_exporter_user:
+    file: ./secrets/postgres_exporter/postgres_exporter_user
+  postgres_exporter_password:
+    file: ./secrets/postgres_exporter/postgres_exporter_password
+  redis_exporter_password:
+    file: ./secrets/redis_exporter/redis_exporter_password
+  redis_exporter_user:
+    file: ./secrets/redis_exporter/redis_exporter_user
+  redis_password_json:
+    file: ./secrets/redis_exporter/redis_exporter.json
   postgres_password:
     file: ./secrets/postgresql/postgres_password
   postgres_user:
     file: ./secrets/postgresql/postgres_user
   suf_user:
-    file: ./secrets/postgresql/suf/suf_user
+    file: ./secrets/suf/suf_user
   suf_password:
-    file: ./secrets/postgresql/suf/suf_password
+    file: ./secrets/suf/suf_password
   redis_password:
     file: ./secrets/redis/redis_password
-  redis_exporter_password:
-    file: ./secrets/redis_exporter/redis_exporter.json
   grafana_password:
     file: ./secrets/grafana/grafana_password
   grafana_user:
     file: ./secrets/grafana/grafana_user
-  prometheus_password:
-    file: ./secrets/prometheus/prometheus_password
+  nginx_exporter_password:
+    file: ./secrets/nginx_exporter/nginx_exporter_password
+  nginx_exporter_user:
+    file: ./secrets/nginx_exporter/nginx_exporter_user
   elastic_password:
-    file: ./secrets/elasticsearch/elastic_password
+    file: ./secrets/elastic/elastic_password
+  discord_webhook:
+    file: ./secrets/alertmanager/alert_discrod_webhook
+  jwt_access_secret:
+    file: ./secrets/jwt/access_secret
+  jwt_refresh_secret:
+    file: ./secrets/jwt/refresh_secret
+  logstash_password:
+    file: ./secrets/logstash/logstash_password
+  intra_uid:
+    file: ./secrets/42/intra_uid
+  intra_secret:
+    file: ./secrets/42/intra_secret
+  keystore_pass:
+    file: ./secrets/logstash/keystore_pass
+
 
 volumes:
   db_data:

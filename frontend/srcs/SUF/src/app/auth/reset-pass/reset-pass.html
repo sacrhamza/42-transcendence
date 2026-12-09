@@ -1,0 +1,84 @@
+<main class="form-page overflow-x-hidden flex items-center justify-center min-h-screen">
+  <section aria-labelledby="reset-pass-title" class="form-card w-sm rounded-3xl p-8 shadow-2xl">
+    <div class="absolute top-4 right-4">
+      <app-theme-switcher></app-theme-switcher>
+    </div>
+    <div class="absolute top-4 right-20">
+      <app-lang-switcher></app-lang-switcher>
+    </div>
+
+    <header>
+      <h1 id="reset-pass-title" class="w-full text-5xl font-bold mt-5">{{ 'resetPass.title' | translate }}</h1>
+      <p class="w-full text-sm mt-3 mb-5">{{ 'resetPass.description' | translate }}</p>
+    </header>
+
+    <form [formGroup]="resetPassForm" (ngSubmit)="onSubmit()">
+      @let passwordControl = resetPassForm.controls.password;
+      @let confirmPasswordControl = resetPassForm.controls.confirmPassword;
+
+      <div class="form-field flex items-center justify-between mb-5 border-b">
+        <i class="form-icon fa-solid fa-lock p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="new-password"
+          formControlName="password" id="password" name="password"
+          [placeholder]="'login.passwordPlaceholder' | translate" required type="password" />
+        @if (passwordControl.valid && (passwordControl.dirty || passwordControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'login.validPassword' | translate"></i>
+        } @else if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark"
+            [attr.aria-label]="'login.invalidPassword' | translate"></i>
+        }
+      </div>
+      @if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (passwordControl.hasError('required')) {
+            {{ 'login.passwordRequired' | translate }}
+          } @else if (passwordControl.hasError('minlength')) {
+            {{ 'login.passwordMinLength' | translate: { min: 8 } }}
+          } @else if (passwordControl.hasError('maxlength')) {
+            {{ 'login.passwordMaxLength' | translate: { max: 20 } }}
+          } @else if (passwordControl.hasError('uppercase')) {
+            {{ 'login.passwordUppercase' | translate }}
+          } @else if (passwordControl.hasError('lowercase')) {
+            {{ 'login.passwordLowercase' | translate }}
+          } @else if (passwordControl.hasError('number')) {
+            {{ 'login.passwordNumber' | translate }}
+          } @else if (passwordControl.hasError('specialChar')) {
+            {{ 'login.passwordSpecialChar' | translate }}
+          }
+        </p>
+      }
+
+      <div class="form-field flex items-center justify-between mb-8 border-b">
+        <i class="form-icon fa-solid fa-lock p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="new-password"
+          formControlName="confirmPassword" id="confirm-password" name="confirmPassword"
+          [placeholder]="'register.confirmPasswordPlaceholder' | translate" required type="password" />
+        @if (confirmPasswordControl.valid && !resetPassForm.hasError('passwordMismatch') &&
+          (confirmPasswordControl.dirty || confirmPasswordControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check"
+            [attr.aria-label]="'register.validConfirmPassword' | translate"></i>
+        } @else if (confirmPasswordControl.dirty || confirmPasswordControl.touched) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark"
+            [attr.aria-label]="'register.invalidConfirmPassword' | translate"></i>
+        }
+      </div>
+      @if ((confirmPasswordControl.invalid || resetPassForm.hasError('passwordMismatch')) &&
+        (confirmPasswordControl.dirty || confirmPasswordControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (confirmPasswordControl.hasError('required')) {
+            {{ 'register.confirmPasswordRequired' | translate }}
+          } @else if (resetPassForm.hasError('passwordMismatch')) {
+            {{ 'register.passwordMismatch' | translate }}
+          }
+        </p>
+      }
+
+      <button class="form-submit inline-block px-9 py-2 border rounded-full w-full mb-5"
+        [disabled]="resetPassForm.invalid" type="submit">{{ 'resetPass.submit' | translate }}</button>
+    </form>
+
+    <p class="text-sm text-center">
+      <a routerLink="/login" class="form-link border-b border-dotted">{{ 'resetPass.backToLogin' | translate }}</a>
+    </p>
+  </section>
+</main>

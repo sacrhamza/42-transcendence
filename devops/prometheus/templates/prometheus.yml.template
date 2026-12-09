@@ -1,0 +1,9 @@
+scrape_configs:
+  - job_name: prometheus
+    metrics_path: /metrics
+    scheme: http
+    basic_auth:
+      username_file: /run/secrets/prometheus_user
+      password_file: /run/secrets/prometheus_password
+    static_configs:
+      - targets: ["prometheus:${PROMETHEUS_PORT}"]

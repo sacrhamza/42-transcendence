@@ -2,6 +2,9 @@
 secrets/
 tests/
 certs/
+web-config/
+data/
+secrets.txt
 
 # Keep the business-logic manual API test plans in version control.
 !/backend/business-logic/tests/
@@ -473,3 +476,42 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Include the frontend dependency lockfile
 !frontend/pnpm-lock.yaml
+
+
+# ANGULAR
+# Created by https://www.toptal.com/developers/gitignore/api/angular
+# Edit at https://www.toptal.com/developers/gitignore?templates=angular
+
+### Angular ###
+## Angular ##
+# compiled output
+dist/
+tmp/
+app/**/*.js
+app/**/*.js.map
+
+# dependencies
+node_modules/
+bower_components/
+
+# IDEs and editors
+.idea/
+
+# misc
+.sass-cache/
+connect.lock/
+coverage/
+libpeerconnection.log/
+npm-debug.log
+testem.log
+typings/
+.angular/
+
+# e2e
+e2e/*.js
+e2e/*.map
+
+# System Files
+.DS_Store/
+
+# End of https://www.toptal.com/developers/gitignore/api/angular

@@ -1,0 +1,50 @@
+<main class="form-page overflow-x-hidden flex items-center justify-center min-h-screen">
+  <section aria-labelledby="forget-pass-title" class="form-card w-sm rounded-3xl p-8 shadow-2xl">
+    <div class="absolute top-4 right-4">
+      <app-theme-switcher></app-theme-switcher>
+    </div>
+    <div class="absolute top-4 right-20">
+      <app-lang-switcher></app-lang-switcher>
+    </div>
+
+    <header>
+      <h1 id="forget-pass-title" class="w-full text-5xl font-bold mt-5">{{ 'forgetPass.title' | translate }}</h1>
+      <p class="w-full text-sm mt-3 mb-5">{{ 'forgetPass.description' | translate }}</p>
+    </header>
+
+    <form [formGroup]="forgetPassForm" (ngSubmit)="onSubmit()">
+      @let emailControl = forgetPassForm.controls.email;
+
+      <div class="form-field flex items-center justify-between mb-5 border-b">
+        <i class="form-icon fa-solid fa-envelope p-3 pl-0 text-lg m-0"></i>
+        <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="email" formControlName="email"
+          id="email" name="email" [placeholder]="'login.emailPlaceholder' | translate" required type="email" />
+        @if (emailControl.valid && (emailControl.dirty || emailControl.touched)) {
+          <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'login.validEmail' | translate"></i>
+        } @else if (emailControl.invalid && (emailControl.dirty || emailControl.touched)) {
+          <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'login.invalidEmail' | translate"></i>
+        }
+      </div>
+      @if (emailControl.invalid && (emailControl.dirty || emailControl.touched)) {
+        <p class="form-validation-error text-sm" role="alert">
+          @if (emailControl.hasError('required')) {
+            {{ 'login.emailRequired' | translate }}
+          } @else if (emailControl.hasError('email') || emailControl.hasError('pattern')) {
+            {{ 'login.emailInvalid' | translate }}
+          } @else if (emailControl.hasError('minlength')) {
+            {{ 'login.emailMinLength' | translate: { min: 10 } }}
+          } @else if (emailControl.hasError('maxlength')) {
+            {{ 'login.emailMaxLength' | translate: { max: 50 } }}
+          }
+        </p>
+      }
+
+      <button class="form-submit inline-block px-9 py-2 border rounded-full w-full mb-5"
+        [disabled]="forgetPassForm.invalid" type="submit">{{ 'forgetPass.submit' | translate }}</button>
+    </form>
+
+    <p class="text-sm text-center">
+      <a routerLink="/login" class="form-link border-b border-dotted">{{ 'forgetPass.backToLogin' | translate }}</a>
+    </p>
+  </section>
+</main>

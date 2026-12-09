@@ -1,0 +1,9 @@
+scrape_configs:
+  - job_name: nginx_exporter
+    metrics_path: /metrics
+    scheme: http
+    basic_auth:
+      username_file: /run/secrets/nginx_exporter_user
+      password_file: /run/secrets/nginx_exporter_password
+    static_configs:
+      - targets: ['nginx-exporter:${NGINX_EXPORTER_PORT}']
