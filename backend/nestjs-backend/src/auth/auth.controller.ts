@@ -139,24 +139,6 @@ export class AuthController {
     };
   }
 
-  // just test for authorisation ...
-  // @Get('user')
-  // @UseGuards(AuthenticationGuard)
-  // someprotectedroute1() {
-  //   return {
-  //     msg: 'hello from protected route guards it work perfectly',
-  //   };
-  // }
-  // just for testing if req hold the userid !
-  // @Get('users')
-  // @UseGuards(AuthenticationGuard)
-  // someprotectedroute2(@Req() req: AuthRequest) {
-  //   return {
-  //     userId: req.user,
-  //     msg: 'Protected route works',
-  //   };
-  // }
-
   // endpoint for 42
 
   @Get('42')

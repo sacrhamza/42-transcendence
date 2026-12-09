@@ -2,22 +2,25 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
   Patch,
   Req,
+  Res,
   UnauthorizedException,
   UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { UsersService } from './user.service.js';
-// import type { Request } from 'express';
+import type { Response } from 'express';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
 import type { AuthRequest } from '../common/types/auth-request.type.js';
 import { ProfileResponse } from '../common/types/profile-response.type.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
+import { ChangePasswordDto } from '../dto/change-password.dto.js';
 
 @Controller('api/user')
 @UsePipes(
@@ -86,5 +89,47 @@ export class UserController {
     }
 
     return await this.usersService.updateProfile(BigInt(userId), data);
+  }
+
+  // chnage password user-connected
+  @Patch('password')
+  @UseGuards(AuthenticationGuard)
+  async changePassword(
+    @Req() req: AuthRequest,
+    @Body() data: ChangePasswordDto,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    return this.usersService.changePassword(BigInt(userId), data);
+  }
+
+  // delete user ...
+  @Delete('profile/me')
+  @UseGuards(AuthenticationGuard)
+  async deleteAccount(
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    const result = await this.usersService.deleteAccount(BigInt(userId));
+
+    res.clearCookie('access_token', {
+      path: '/',
+    });
+
+    res.clearCookie('refresh_token', {
+      path: '/api/auth',
+    });
+
+    return result;
   }
 }

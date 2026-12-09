@@ -136,7 +136,7 @@ Complete provider login and set the same auth cookies as normal login.
 
 ### POST /api/auth/forgot-password
 
-Request an emailed password-reset link for a normal account.
+Request an emailed password-reset link for an active normal account.
 
 - **Auth:** none.
 - **Body:** `{"email":"reader@example.com"}`; required valid email, not normalized.
@@ -144,30 +144,32 @@ Request an emailed password-reset link for a normal account.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Invalid/missing email | `email must be an email` / `email should not be empty` |
-| 404 | Email has no normal account | `No account found. Check your email address and try again.` |
+| 400 | Invalid/missing email | `email must be an email` |
+| 404 | Email has no normal account or the account is deleted | `No account found. Check your email address and try again.` |
 | 503 | Cannot store reset token | `Password reset service temporarily unavailable` |
 
-The link expires after 15 minutes. A 201 does not guarantee email delivery.
+The link expires after 15 minutes. Deleted accounts receive no reset email. A 201 does not guarantee email delivery.
 
 ### POST /api/auth/reset-password
 
 Consume the emailed reset token and set a new password. This does not log in or revoke existing sessions.
 
 - **Auth:** reset token in JSON.
-- **Body:** `{"token":"<reset-token-from-email>","newPassword":"<new-strong-password>"}`. Token: nonempty string, max 128. Password: 8–50 characters, uppercase/lowercase/number/symbol, no whitespace.
+- **Body:** `{"token":"<reset-token-from-email>","newPassword":"<new-strong-password>"}`. Token: nonempty string, max 128. Password: 8–50 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace.
 - **201:** `{"message":"Password has been reset successfully"}`.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Missing/wrong-type input | `<field> should not be empty` / `<field> must be a string`, for token or newPassword |
-| 400 | Token too long | `token must be shorter than or equal to 128 characters` |
-| 400 | Password too long, weak or contains whitespace | `newPassword must be shorter than or equal to 50 characters` / `newPassword is not strong enough` / `password must not contain whitespace` |
+| 400 | Missing, null, non-string or oversized token | `token must be shorter than or equal to 128 characters` |
+| 400 | Empty token | `token should not be empty` |
+| 400 | Missing, null, non-string or empty password; password whitespace | `password must not contain whitespace` |
+| 400 | Password too long or weak | `newPassword must be shorter than or equal to 50 characters` / `newPassword is not strong enough` |
+| 400 | Password exceeds 72 UTF-8 bytes | `Password must be between 8 and 72 bytes` |
 | 400 | Invalid/expired/used reset token | `Reset token is invalid or expired` |
 | 400 | New password equals current password | `New password cannot be the same as the old password` |
-| 404 | Account no longer exists | `User not found` |
+| 404 | Account no longer exists or is deleted, including after token issuance | `User not found` |
 
-The token is consumed even if a later check/update fails. The emailed GET link needs a frontend form that submits this POST.
+Validation reports the first error per field. The token is consumed even if a later check/update fails, including deleted-account or same-password rejection. The emailed GET link needs a frontend form that submits this POST.
 
 ## Chat
 
@@ -226,7 +228,100 @@ Shared **401/503/500** also apply. Send messages through [Socket.IO](WEBSOCKET_E
 
 ## User
 
-No active User REST endpoints. `/me`, `/api/auth/user` and `/api/auth/users` are not registered.
+Shared **401/503/500** errors above also apply to these routes. PATCH bodies reject extra fields and report the first validation error per field.
+
+### GET /api/user/profile/me
+
+Read the authenticated normal or 42 account's profile.
+
+- **Auth:** `access_token` cookie. No body/path/query parameters.
+- **200:** `{"id":"101","username":"chatreader","profileImage":"default_image","bio":""}`.
+
+`id` is a string; `username` may be null. `profileImage` and `bio` are strings; `default_image` is a marker, not necessarily an image URL.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 401 | Verified token has no user ID | `User not authenticated` |
+| 404 | Account does not exist or is deleted | `User not found` |
+
+### GET /api/user/profile/:id
+
+Read another normal or 42 account's profile by ID; the caller may also request their own ID.
+
+- **Auth:** `access_token` cookie. No body/query parameters.
+- **200:** `{"id":"102","username":"chatreader","profileImage":"default_image","bio":""}`. Same field types as GET My Profile.
+
+| Parameter | Location | Accepted value |
+| --- | --- | --- |
+| `id` | Path, required | Positive decimal ID, no leading zero, max 9223372036854775807 |
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 400 | Invalid, zero, negative, leading-zero or overflowing ID | `Invalid user ID` |
+| 404 | Target account does not exist or is deleted | `User not found` |
+
+### PATCH /api/user/profile/me
+
+Update the authenticated account's profile. Only normal accounts can change their username.
+
+- **Auth:** `access_token` cookie.
+- **Body:** `{"username":"chatreader2","bio":"Hello","profileImage":"https://example.com/avatar.png"}`; all fields optional, but at least one is required.
+- **200:** `{"id":"101","username":"chatreader2","profileImage":"https://example.com/avatar.png","bio":"Hello"}`. Same field types as GET My Profile.
+
+Omitted fields remain unchanged; explicit null is rejected. Username: string, 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`, not lowercased or trimmed. Normal accounts may submit their current username. Bio: string, max 500; `""` clears it. Profile image: string, including `""`; no URL or length validation. 42 accounts may update bio/image, but submitting any valid username is rejected even if unchanged.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 400 | Empty body | `No fields provided for update` |
+| 400 | Any profile field is null | `Profile fields cannot be null` |
+| 400 | Empty, too-short, non-string or invalid-format username | `Invalid username format` |
+| 400 | Username exceeds 50 characters | `username must be shorter than or equal to 50 characters` |
+| 400 | Bio exceeds 500 characters or is not a string | `bio must be shorter than or equal to 500 characters` |
+| 400 | Profile image is not a string | `profileImage must be a string` |
+| 401 | Verified token has no user ID | `User not authenticated` |
+| 403 | 42 account submits a username | `42 users cannot change their username` |
+| 404 | Account does not exist or is deleted | `User not found` |
+| 409 | Another normal account already has the username | `Username already in use` |
+
+The username uniqueness check/update also handles competing claims. Redis username-cache updates are best effort; a cache failure does not undo a successful database update.
+
+### PATCH /api/user/password
+
+Change the authenticated normal account's password using its current password.
+
+- **Auth:** `access_token` cookie.
+- **Body:** `{"currentPassword":"<current-password>","newPassword":"<new-strong-password>"}`; both required strings.
+- **200:** `{"message":"Password updated successfully"}`.
+
+Current password: nonempty string, with no length/strength validation. New password: at least 8 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol; must differ from the current password. Unlike registration/reset, this DTO does not forbid whitespace. Body validation runs before the password comparison. No authentication cookies are changed and existing sessions are not revoked.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 400 | Missing, null or empty current password | `currentPassword should not be empty` |
+| 400 | Non-string current password | `currentPassword must be a string` |
+| 400 | Missing, null, non-string or byte-length-invalid new password | `newPassword's byte length must fall into (8, 72) range` |
+| 400 | Weak new password | `Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol` |
+| 400 | New password equals current password | `New password must be different from current password` |
+| 401 | Missing user ID / wrong current password | `User not authenticated` / `Current password is incorrect` |
+| 403 | 42 account attempts a password change | `42 users cannot change their password` |
+| 404 | Account does not exist or is deleted | `User not found` |
+
+### DELETE /api/user/profile/me
+
+Soft-delete the authenticated normal or 42 account and remove its refresh sessions in one transaction. The user record, identity/profile fields and existing content remain stored. Existing sockets for that user are disconnected after the transaction succeeds.
+
+- **Auth:** `access_token` cookie. No body/path/query parameters required; body/query IDs are ignored and cannot select another account.
+- **200:** `{"message":"Account deleted successfully"}`.
+- **Cookies:** clears `access_token` at path `/` and `refresh_token` at path `/api/auth`.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 401 | Verified token has no user ID | `User not authenticated` |
+| 404 | Account does not exist, is already deleted or another deletion wins | `User not found` |
+
+Only `users.deleted` changes to true; credentials, username, email, bio and image remain unchanged. Repeating deletion returns 404. Concurrent deletion requests allow one success; losing requests return 404.
+
+**MVP limitations:** cookie clearing and session deletion do not revoke retained access JWTs before their original expiry, at most five minutes after issuance. The HTTP/Socket.IO guards do not check current user/session state; retained tokens can still read chat/other profiles, reconnect and send to active users. Deletion is not serialized with login, refresh, password changes/resets or chat writes: in-flight operations may finish afterward. A concurrent login can create a session after cleanup, and refresh does not check whether the account is deleted.
 
 ## Swagger documentation
 

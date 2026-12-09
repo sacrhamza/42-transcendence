@@ -6,6 +6,7 @@ import {
   MaxLength,
   MinLength,
   Matches,
+  IsByteLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
@@ -20,7 +21,8 @@ export class RegisterDto {
     return value;
   })
   @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
-    message: 'Username must start with letters, followed by letters or numbers, optionally separated by a single underscore',
+    message:
+      'Username must start with letters, followed by letters or numbers, optionally separated by a single underscore',
   })
   @MaxLength(50, {
     message: 'Username must be at most 50 characters',
@@ -63,7 +65,10 @@ export class RegisterDto {
   @Matches(/^\S+$/, {
     message: 'Password must not contain whitespace',
   })
-  @MaxLength(100, { message: 'Password must be at most 50 characters' })
+  @MaxLength(72, { message: 'Password must be at most 50 characters' })
+  @IsByteLength(8, 72, {
+    message: 'Password must be between 8 and 72 bytes',
+  })
   @IsString({ message: 'Password must be a string' })
   @IsNotEmpty({ message: 'Password is required' })
   password: string;

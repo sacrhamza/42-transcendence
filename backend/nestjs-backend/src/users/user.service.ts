@@ -7,6 +7,7 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -16,6 +17,10 @@ import { RedisService } from '../redis/redis.service.js';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { MailService } from '../mail/mail.service.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
+import type { ProfileResponse } from '../common/types/profile-response.type.js';
+import { ChangePasswordDto } from '../dto/change-password.dto.js';
+import * as bcrypt from 'bcrypt';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class UsersService {
@@ -24,6 +29,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
     private readonly mailservice: MailService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   // find
@@ -55,6 +61,11 @@ export class UsersService {
         select: {
           mail: true,
           username: true,
+          users: {
+            select: {
+              deleted: true,
+            },
+          },
         },
       });
     } catch (err: unknown) {
@@ -316,7 +327,10 @@ export class UsersService {
     }
   }
 
-  async updateProfile(userId: bigint, data: UpdateProfileDto) {
+  async updateProfile(
+    userId: bigint,
+    data: UpdateProfileDto,
+  ): Promise<ProfileResponse> {
     if (
       data.username === null ||
       data.bio === null ||
@@ -408,6 +422,158 @@ export class UsersService {
       throw new InternalServerErrorException('An unexpected error occurred');
     }
 
-    return updateUser;
+    // update redis cache ...
+    const oldUsername = user.normal_users?.username;
+    const newUsername = updateUser.normal_users?.username;
+
+    if (oldUsername && newUsername && oldUsername !== newUsername) {
+      try {
+        if (this.redisService.client.isReady) {
+          await this.redisService.client
+            .multi() // for exec plusure cmds in one cmd {Transactions1 and 2 and 3 ...}
+            .sRem('names', oldUsername) // remove old name in our list names
+            .sAdd('names', newUsername) // set new username in our list names
+            .exec(); // exec our Transactions exec use await methode for bloce section of updateprofile to save the changes
+        }
+      } catch (error: unknown) {
+        this.logger.error(
+          'Redis cache update failed after profile update',
+          error,
+        );
+      }
+    }
+
+    return {
+      id: updateUser.id.toString(),
+      username:
+        updateUser.normal_users?.username ??
+        updateUser.ft_users?.username ??
+        null,
+      profileImage: updateUser.profile_image,
+      bio: updateUser.bio,
+    };
+  }
+
+  // this methode for change password i need get hashed pass ..
+  async findByIdForAuth(userId: bigint) {
+    try {
+      return await this.prisma.users.findUnique({
+        where: {
+          id: userId,
+        },
+        select: {
+          id: true,
+          deleted: true,
+          normal_users: {
+            select: {
+              mail: true,
+              passwd: true,
+              username: true,
+            },
+          },
+        },
+      });
+    } catch (err: unknown) {
+      this.logger.error('User authentication lookup failed', err);
+
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+  }
+
+  async changePassword(userId: bigint, data: ChangePasswordDto) {
+    const user = await this.findByIdForAuth(userId);
+
+    if (!user || user.deleted) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (!user.normal_users) {
+      throw new ForbiddenException('42 users cannot change their password');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      data.currentPassword,
+      user.normal_users.passwd,
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    if (await bcrypt.compare(data.newPassword, user.normal_users.passwd)) {
+      throw new BadRequestException(
+        'New password must be different from current password',
+      );
+    }
+
+    const newPasswordHash = await bcrypt.hash(data.newPassword, 12);
+
+    await this.updateUserPassword(user.normal_users.mail, newPasswordHash);
+
+    return {
+      message: 'Password updated successfully',
+    };
+  }
+
+  // delete account service
+  async deleteAccount(userId: bigint) {
+    const user = await this.findById(userId);
+
+    if (!user || user.deleted) {
+      throw new NotFoundException('User not found');
+    }
+
+    try {
+      await this.prisma.$transaction([
+        this.prisma.users.update({
+          where: {
+            id: userId,
+            deleted: false,
+          },
+          data: {
+            deleted: true,
+          },
+        }),
+
+        this.prisma.refresh_sessions.deleteMany({
+          where: {
+            fk_user_id: userId,
+          },
+        }),
+      ]);
+    } catch (error: unknown) {
+      this.logger.error('Account deletion failed', error);
+
+      if (error instanceof PrismaClientKnownRequestError) {
+        if (error.code === 'P2025') {
+          throw new NotFoundException('User not found');
+        }
+
+        if (error.code === 'P1001') {
+          throw new ServiceUnavailableException(
+            'Database temporarily unavailable',
+          );
+        }
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+
+    this.eventEmitter.emit('user.deleted', {
+      user_id: userId,
+    });
+
+    return {
+      message: 'Account deleted successfully',
+    };
   }
 }

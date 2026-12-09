@@ -116,21 +116,6 @@ export class ChatGateway
     // });
   }
 
-  /*
-
-  2 ways:
-  1. Database oriented;
-    - LISTEN, NOTIFY SQL commands for realtime communication and event based responses on the database layer.
-  2. In-memory cache
-    - Create a string[], containing all online users.
-    - On connection insert to the array.
-    - On disconnect remove from the array.
-    - Open a websocket to connected users to poll for connectivity and detect disconnection.
-    - On user A connection, find all friends, and use their already established websocket connection to inform of A becoming online / offline. 
-
-
-  */
-
   handleDisconnect(client: Socket): void {
     console.log('DISCONNECTED:', {
       socket_id: client.id,
@@ -139,15 +124,23 @@ export class ChatGateway
     });
   }
 
+  // listing to events that other service send to the chat getway !
   @OnEvent('session.revoked')
   handleSessionRevoked(payload: { session_id: bigint }): void {
     // console.log('Session revoked:', payload.session_id);
     const room = `session:${payload.session_id}`;
-    console.log('Session revoked:', payload.session_id);
+    // console.log('Session revoked:', payload.session_id);
 
-    console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
+    // console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
 
     this.server.in(`session:${payload.session_id}`).disconnectSockets(true);
+  }
+
+  @OnEvent('user.deleted')
+  handleUserDeleted(payload: { user_id: bigint }): void {
+    const room = `user:${payload.user_id}`;
+
+    this.server.in(room).disconnectSockets(true);
   }
 
   // event for send a message !
