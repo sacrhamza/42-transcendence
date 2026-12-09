@@ -401,16 +401,17 @@ services:
       # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
       - API_HTTP_PORT=${LOGSTASH_PORT:?}
       - ELASTIC_PORT
+      - API_HTTP_HOST=0.0.0.0
       
-    # depends_on:
-    #   tokens-generator:
-    #     condition: service_completed_successfully
-    #   elasticsearch:
-    #     condition: service_healthy
+    depends_on:
+      tokens-generator:
+        condition: service_completed_successfully
+      elastic:
+        condition: service_healthy
     volumes:
       # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
-      - /tmp/file.txt:/tmp/file.txt
+      - /tmp/hey:/tmp/hey
     secrets:
       - elastic_password
       - logstash_password
