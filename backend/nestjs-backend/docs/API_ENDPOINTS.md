@@ -323,6 +323,39 @@ Only `users.deleted` changes to true; credentials, username, email, bio and imag
 
 **MVP limitations:** cookie clearing and session deletion do not revoke retained access JWTs before their original expiry, at most five minutes after issuance. The HTTP/Socket.IO guards do not check current user/session state; retained tokens can still read chat/other profiles, reconnect and send to active users. Deletion is not serialized with login, refresh, password changes/resets or chat writes: in-flight operations may finish afterward. A concurrent login can create a session after cleanup, and refresh does not check whether the account is deleted.
 
+## Health Check
+
+### GET /health
+
+Check backend readiness for DevOps. PostgreSQL runs `SELECT 1` and Redis runs `PING`; both checks run concurrently. NestJS reports `up` when it serves the response.
+
+- **Auth:** none. No body/path/query parameters.
+- **200:** both dependencies respond successfully.
+
+```json
+{"status":"healthy","services":{"nestjs":"up","postgresql":"up","redis":"up"}}
+```
+
+**503**, example when PostgreSQL is unavailable:
+
+```json
+{"status":"unhealthy","services":{"nestjs":"up","postgresql":"down","redis":"up"}}
+```
+
+Each failed dependency reports `down`; a successful dependency reports `up`. Redis-only failure returns:
+
+```json
+{"status":"unhealthy","services":{"nestjs":"up","postgresql":"up","redis":"down"}}
+```
+
+If both fail, the same **503** response contains `postgresql:"down"` and `redis:"down"`. These responses use the health object directly, without the shared error envelope.
+
+Use the configured backend origin:
+
+```sh
+curl -i http://localhost:9100/health
+```
+
 ## Swagger documentation
 
 All are public, with no body/path/query parameters. They return documentation rather than application data.
