@@ -1,0 +1,20 @@
+input {
+  file {
+    path => "/tmp/hey/postgres*.json"
+    start_position => "beginning"
+    sinced_path => "/dev/null"
+    tags => ["postgres"]
+  }
+}
+
+filter {
+  json {
+    source => "message"
+  }
+}
+
+output {
+  stdout {
+
+  }
+}

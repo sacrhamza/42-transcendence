@@ -126,13 +126,21 @@ services:
   postgresql:
     container_name: postgresql
     build: ./database/postgresql/
-    command: postgres -p "$POSTGRES_PORT"
     environment:
       POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
       DEVELOPMENT: ''
+    command:
+      - -c
+      - log_directory=/tmp/
+      - -c
+      - log_destination=jsonlog,stderr
+      - -c
+      - log_filename=postgresql-%Y-%m-%d
+      - -c
+      - logging_collector=on
     ports:
       - $POSTGRES_PORT:$POSTGRES_PORT
     secrets:
@@ -144,6 +152,7 @@ services:
     #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
+      - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
       # - db_data:$PGDATA
     healthcheck:
       test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
