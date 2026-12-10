@@ -29,38 +29,43 @@ up-d() {
   fi
 }
 
+
+
 up() {
   # shellcheck disable=SC2034
-  command=(compose up --build) services=("$@")
+  services=("$@")
   len=${#services[@]}
   if [ "$len" -eq 0 ]
   then
-    "${command[@]}"
+    docker compose up --build
   else
-    run_for_each command services
+    docker compose up --build "$@"
   fi
 }
 
 down() {
   # shellcheck disable=SC2034
-  command=(compose down) services=("$@")
+  services=("$@")
   len=${#services[@]}
   if [ "$len" -eq 0 ]
   then
-    "${command[@]}"
+    docker compose down
   else
-    run_for_each command services
+    docker compose down  "$@"
   fi
 }
+
+logs() {
+  compose logs "$@" 
+}
+
 
 re() {
   down "${@}"
   up "${@}"
 }
 
-logs() {
-  compose logs "$@" 
-}
+
 
 die() {
   echo "$*" 1>&2

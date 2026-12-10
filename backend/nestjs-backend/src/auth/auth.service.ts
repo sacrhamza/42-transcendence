@@ -37,7 +37,7 @@ export class AuthService {
     this.jwt_refresh_secret = this.secretsserver.jwt_refresh_secret;
   }
 
-  async registerNewUser(data: RegisterDto) {
+  async registerNewUser(data: RegisterDto, baseUrl: string) {
     // additional check for if the password username
     if (validations.validators.register.password(data))
       throw new BadRequestException(
@@ -74,7 +74,7 @@ export class AuthService {
     if (existingEmail) throw new ConflictException('Email already registered');
 
     // creat pendingregistration ...
-    await this.emailverification.createPendingRegistration(data);
+    await this.emailverification.createPendingRegistration(data, baseUrl);
     return {
       message: 'check your email',
     };
@@ -319,7 +319,7 @@ export class AuthService {
   }
 
   // service for the generate and send resetPassword email ...
-  async forgotPassword(email: string) {
+  async forgotPassword(email: string, baseUrl: string) {
     const check_user = await this.userservice.findByEmail(email);
     if (!check_user)
       throw new NotFoundException(
@@ -330,6 +330,7 @@ export class AuthService {
     await this.emailverification.createPendingForgotPassword(
       check_user.mail,
       check_user.username,
+      baseUrl,
     );
   }
 

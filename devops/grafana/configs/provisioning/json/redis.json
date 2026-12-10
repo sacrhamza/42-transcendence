@@ -4,27 +4,25 @@
   "metadata": {
     "name": "jah88q5",
     "namespace": "default",
-    "uid": "aebd884b-31c1-4b49-a343-cde5cec7be5a",
-    "resourceVersion": "1796510136033985",
-    "generation": 13,
-    "creationTimestamp": "2026-12-05T22:19:58Z",
+    "uid": "cc616e91-6643-4fd2-afff-38c03e6c2088",
+    "resourceVersion": "1796690467924010",
+    "generation": 6,
+    "creationTimestamp": "2026-12-08T00:31:01Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "3641002719297536"
+      "grafana.app/deprecatedInternalID": "4398760606068736"
     },
     "annotations": {
       "grafana.app/createdBy": "access-policy:service",
-      "grafana.app/folder": "ag6dxbju1v11cc",
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerAllowsEdits": "true",
       "grafana.app/managerId": "redis",
       "grafana.app/saved-from-ui": "Grafana v13.0.14 (5950a95fa4)",
-      "grafana.app/sourceChecksum": "791567d614cd06b6378ffdc7acf4e877",
+      "grafana.app/sourceChecksum": "e2edf532b476bf4ab545e3bafbdcd478",
       "grafana.app/sourcePath": "/tmp/redis.json",
-      "grafana.app/sourceTimestamp": "1796509228000",
-      "grafana.app/updatedBy": "user:dg6dxbdx8ighsb",
-      "grafana.app/updatedTimestamp": "2026-12-05T22:35:36Z",
-      "grafana.app/folderTitle": "Monitoring",
-      "grafana.app/folderUrl": "/dashboards/f/ag6dxbju1v11cc/monitoring"
+      "grafana.app/sourceTimestamp": "1796690427000",
+      "grafana.app/updatedBy": "user:dg6lsfgb0nta8c",
+      "grafana.app/updatedTimestamp": "2026-12-08T00:41:07Z",
+      "grafana.app/folderTitle": "Monitoring"
     }
   },
   "spec": {
@@ -868,7 +866,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cmd) (redis_commands_total)",
+                        "expr": "sum by (cmd) (rate(redis_commands_total[$__rate_interval]))",
                         "legendFormat": "__auto",
                         "range": true
                       }
@@ -1234,7 +1232,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "redis_connected_clients / redis_max_clients * 100",
+                        "expr": "redis_connected_clients / redis_max_clients",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -1273,6 +1271,7 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "unit": "percent",
                   "mappings": [
                     {
                       "type": "special",
@@ -1292,10 +1291,6 @@
                       {
                         "value": 0,
                         "color": "green"
-                      },
-                      {
-                        "value": 75,
-                        "color": "red"
                       }
                     ]
                   },
@@ -1717,7 +1712,7 @@
     "tags": [],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-1h",
+      "from": "now-5m",
       "to": "now",
       "autoRefresh": "",
       "autoRefreshIntervals": [

@@ -76,6 +76,7 @@ setup_service_creds() {
   create_pass 'secrets/jwt/refresh_secret'
   create_pass 'secrets/jwt/access_secret'
   create_cred 'elastic' 
+  create_pass 'secrets/logstash/keystore_pass'
 
   mkdir -p ./secrets/redis_exporter/hash/
 

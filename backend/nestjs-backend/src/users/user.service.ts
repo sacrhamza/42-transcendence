@@ -4,6 +4,9 @@ import {
   Logger,
   ServiceUnavailableException,
   InternalServerErrorException,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -12,6 +15,7 @@ import { CreateUserDataDto } from '../dto/CreateUserDataDto.js';
 import { RedisService } from '../redis/redis.service.js';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { MailService } from '../mail/mail.service.js';
+import { UpdateProfileDto } from '../dto/update-profile.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -270,5 +274,140 @@ export class UsersService {
       }
       throw new InternalServerErrorException('An unexpected error occurred');
     }
+  }
+
+  // that for users profile informations services GET PATCH DELETE ...
+
+  async findById(userId: bigint) {
+    try {
+      return await this.prisma.users.findUnique({
+        where: {
+          id: userId,
+        },
+        select: {
+          id: true,
+          profile_image: true,
+          bio: true,
+          deleted: true,
+          normal_users: {
+            select: {
+              username: true,
+            },
+          },
+          ft_users: {
+            select: {
+              username: true,
+            },
+          },
+        },
+      });
+    } catch (err) {
+      this.logger.error('PostgreSQL userInfo lookup failed', err);
+      // ila tra chy mochkil ...
+      if (
+        err instanceof PrismaClientKnownRequestError &&
+        err.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+  }
+
+  async updateProfile(userId: bigint, data: UpdateProfileDto) {
+    if (
+      data.username === null ||
+      data.bio === null ||
+      data.profileImage === null
+    ) {
+      throw new BadRequestException('Profile fields cannot be null');
+    }
+
+    if (
+      data.username === undefined &&
+      data.bio === undefined &&
+      data.profileImage === undefined
+    ) {
+      throw new BadRequestException('No fields provided for update');
+    }
+
+    const user = await this.findById(userId);
+
+    if (!user || user.deleted) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.ft_users && data.username) {
+      throw new ForbiddenException('42 users cannot change their username');
+    }
+
+    if (data.username && data.username !== user.normal_users?.username) {
+      const existingUser = await this.findByUsername(data.username);
+
+      if (existingUser) {
+        throw new ConflictException('Username already in use');
+      }
+    }
+
+    let updateUser;
+    try {
+      updateUser = await this.prisma.users.update({
+        where: {
+          id: userId,
+          deleted: false,
+        },
+
+        data: {
+          bio: data.bio,
+          profile_image: data.profileImage,
+          ...(data.username && {
+            normal_users: {
+              update: {
+                username: data.username,
+              },
+            },
+          }),
+        },
+        select: {
+          id: true,
+          bio: true,
+          profile_image: true,
+          normal_users: {
+            select: {
+              username: true,
+            },
+          },
+          ft_users: {
+            select: {
+              username: true,
+            },
+          },
+        },
+      });
+    } catch (err) {
+      this.logger.error('Profile update failed', err);
+
+      if (err instanceof PrismaClientKnownRequestError) {
+        if (err.code === 'P2002') {
+          throw new ConflictException('Username already in use');
+        }
+
+        if (err.code === 'P2025') {
+          throw new NotFoundException('User not found');
+        }
+
+        if (err.code === 'P1001') {
+          throw new ServiceUnavailableException(
+            'Database temporarily unavailable',
+          );
+        }
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+
+    return updateUser;
   }
 }

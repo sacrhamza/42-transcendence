@@ -69,18 +69,23 @@ The SUF Team
   }
 
   // zid try catch matnsach
-  async sendEmailVerefecation(email: string, username: string, token: string) {
+  async sendEmailVerefecation(
+    email: string,
+    username: string,
+    token: string,
+    baseUrl: string,
+  ) {
     // creat valide URL ...
-    const baseUrl = this.config.getOrThrow<string>('NEST_URL');
-    const url = new URL('/api/auth/verify-email', baseUrl);
+    const url = new URL('/api/auth/verify-email', 'https://' + baseUrl + '/');
     url.searchParams.set('token', token);
     const verificationLink = url.toString();
 
-    await this.transporter.sendMail({
-      from: this.config.getOrThrow<string>('SMTP_FROM'),
-      to: email,
-      subject: 'Complete Your SUF Registration',
-      text: `
+    try {
+      await this.transporter.sendMail({
+        from: this.config.getOrThrow<string>('SMTP_FROM'),
+        to: email,
+        subject: 'Complete Your SUF Registration',
+        text: `
 Hello ${username},
 
 Welcome to SUF - StackUnderFlow!
@@ -98,7 +103,7 @@ If you did not request this registration, please ignore this email.
 Best regards,
 The SUF Team
 `,
-      html: `
+        html: `
   <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #333;">
 
     <h1 style="color: #2563eb; text-align: center;">
@@ -151,7 +156,11 @@ The SUF Team
 
   </div>
 `,
-    });
+      });
+    } catch (err) {
+      console.error('Error while sending mail:', err);
+      // no throw here that's allow us to kepping server throw the right err !
+    }
   }
 
   async send_try_registreation(email: string, username: string): Promise<void> {
@@ -243,9 +252,9 @@ The SUF Team
     email: string,
     username: string,
     token: string,
+    baseUrl: string,
   ): Promise<void> {
-    const baseUrl = this.config.getOrThrow<string>('NEST_URL');
-    const url = new URL('/api/auth/reset-password', baseUrl);
+    const url = new URL('/api/auth/reset-password', 'https://' + baseUrl + '/');
     url.searchParams.set('token', token);
     const resetLink = url.toString();
 

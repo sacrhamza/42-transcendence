@@ -39,7 +39,7 @@ services:
 
   nestjs_backend:
     container_name: nestjs-backend
-    build: ./backend/business-logic/
+    build: ./backend/nestjs-backend/
     depends_on:
       postgresql:
         condition: service_healthy
@@ -200,7 +200,7 @@ services:
       nginx:
         condition: service_started
 
-  # TODO: add env  redis_exporter_port
+
   redis_exporter:
     container_name: redis-exporter
     build: ./devops/exporters/redis_exporter/
@@ -214,6 +214,8 @@ services:
     depends_on:
       secret_forge:
         condition: service_completed_successfully
+      redis:
+        condition: service_started
     volumes:
       - ./secrets/redis_exporter/hash/:/run/secrets/hash/
     secrets:
@@ -230,11 +232,15 @@ services:
       - --web.listen-address=:${POSTGRES_EXPORTER_PORT}
       - --web.config.file=/etc/postgres_exporter/web-config.yml
       - --web.telemetry-path=/metrics
+      - --config.file=""
     secrets:
       - postgres_password
       - postgres_user
     volumes:
       - ./web-config/postgres_exporter:/etc/postgres_exporter
+    depends_on:
+      postgresql:
+        condition: service_started
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
@@ -390,21 +396,25 @@ services:
 
   logstash:
     container_name: logstash
-    image: docker.elastic.co/logstash/logstash:9.5.7
+    build: ./devops/elk-stack/logstash/
     environment:
-      XPACK_MONITORING_ELASTICSEARCH_HOSTS: '["http://elastic:${ELASTIC_PORT}"]'
-      API_HTTP_PORT: ${LOGSTASH_PORT:?}
+      # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
+      - API_HTTP_PORT=${LOGSTASH_PORT:?}
+      - ELASTIC_PORT
+      
     # depends_on:
     #   tokens-generator:
     #     condition: service_completed_successfully
     #   elasticsearch:
     #     condition: service_healthy
     volumes:
-      - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
+      # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
       - /tmp/file.txt:/tmp/file.txt
     secrets:
+      - elastic_password
       - logstash_password
+      - keystore_pass
 
 
 secrets:
@@ -454,6 +464,8 @@ secrets:
     file: ./secrets/42/intra_uid
   intra_secret:
     file: ./secrets/42/intra_secret
+  keystore_pass:
+    file: ./secrets/logstash/keystore_pass
 
 
 volumes:
