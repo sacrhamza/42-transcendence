@@ -74,6 +74,10 @@ main() {
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO suf;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO suf;"
 
+    # change owner of /var/log/postgres
+    # because postgres server run as postgres
+    chown postgres:postgres /var/log/postgres
+
 }
 
 main "$@"

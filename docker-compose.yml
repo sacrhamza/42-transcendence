@@ -14,14 +14,17 @@ services:
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - ./data:/var/lib/data/
+      - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
-    depends_on:
+    # depends_on:
     #   fastapi_backend:
     #     condition: service_started
-      frontend:
-        condition: service_completed_successfully
+    #   frontend:
+    #     condition: service_completed_successfully
+    #   nestjs_backend:
+    #     condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -121,6 +124,8 @@ services:
       - redis_password
     ports:
       - "127.0.0.1:6379:6379"
+    volumes:
+      - ./logs/redis:/var/log/redis/
 
 
   postgresql:
@@ -134,7 +139,7 @@ services:
       DEVELOPMENT: ''
     command:
       - -c
-      - log_directory=/tmp/
+      - log_directory=/var/log/postgres/
       - -c
       - log_destination=jsonlog,stderr
       - -c
@@ -152,7 +157,8 @@ services:
     #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
-      - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
+      - ./logs/postgres/:/var/log/postgres
+      # - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
       # - db_data:$PGDATA
     healthcheck:
       test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
@@ -341,6 +347,7 @@ services:
     volumes:
       - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
       - ./secrets/logstash:/run/secrets/logstash/
+      - ./data/:/var/log/logs/
     depends_on:
       elastic:
         condition: service_healthy
@@ -421,6 +428,7 @@ services:
       # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
       - /tmp/hey:/tmp/hey
+      - ./logs/:/var/log/logs
     secrets:
       - elastic_password
       - logstash_password
