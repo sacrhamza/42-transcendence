@@ -14,8 +14,12 @@
       <h1 id="register-title" class="w-full text-5xl font-bold mt-5">{{ 'register.title' | translate }}</h1>
       <p class="w-full text-sm mt-3 mb-5">{{ 'register.welcome' | translate }}</p>
     </header>
-
-    <form [formGroup]="registerForm">
+    
+    <div class="mb-5">
+        <app-notify-message/>
+    </div>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
       @let usernameControl = registerForm.controls.username;
       @let emailControl = registerForm.controls.email;
       @let passwordControl = registerForm.controls.password;
@@ -38,6 +42,8 @@
             {{ 'register.usernameRequired' | translate }}
           } @else if (usernameControl.hasError('minlength')) {
             {{ 'register.usernameMinLength' | translate: { min: 3 } }}
+          } @else if (usernameControl.hasError('maxlength')) {
+            {{ 'register.usernameMaxLength' | translate: { max: 30 } }}
           } @else if (usernameControl.hasError('pattern')) {
             {{ 'register.usernamePattern' | translate }}
           }
@@ -86,7 +92,7 @@
           } @else if (passwordControl.hasError('minlength')) {
             {{ 'login.passwordMinLength' | translate: { min: 8 } }}
           } @else if (passwordControl.hasError('maxlength')) {
-            {{ 'login.passwordMaxLength' | translate: { max: 20 } }}
+            {{ 'login.passwordMaxLength' | translate: { max: 30 } }}
           } @else if (passwordControl.hasError('uppercase')) {
             {{ 'login.passwordUppercase' | translate }}
           } @else if (passwordControl.hasError('lowercase')) {

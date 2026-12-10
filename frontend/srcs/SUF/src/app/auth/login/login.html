@@ -15,8 +15,11 @@
         <h1 id="login-title" class="w-full text-5xl font-bold mt-5">{{ 'login.title' | translate }}</h1>
         <p class="w-full text-sm mt-3 mb-5">{{ 'login.welcome' | translate }}</p>
       </header>
+      <div class="mb-5">
+        <app-notify-message/>
+      </div>
 
-      <form [formGroup]="loginForm">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         @let emailControl = loginForm.controls.email;
         @let passwordControl = loginForm.controls.password;
 
@@ -82,7 +85,7 @@
             type="submit">{{ 'login.submit' | translate }}</button>
           <p class="form-muted inline-block text-lg mt-2">{{ 'login.or' | translate }}</p>
           <button class="form-provider inline-block p-2 border rounded-full" type="button"
-            [attr.aria-label]="'login.provider' | translate"> <img class="w-5 h-5" alt="" src="/42_logo_black.svg" />
+            [attr.aria-label]="'login.provider' | translate" (click)="onLoginWith42()"> <img class="w-5 h-5" alt="" src="/42_logo_black.svg" />
           </button>
         </div>
       </form>
