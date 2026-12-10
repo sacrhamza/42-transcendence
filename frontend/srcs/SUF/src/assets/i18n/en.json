@@ -9,6 +9,7 @@
     "invalidUsername": "Invalid username",
     "usernameRequired": "Username is required.",
     "usernameMinLength": "Username must be at least {{min}} characters long.",
+    "usernameMaxLength": "Username must be no more than {{max}} characters long.",
     "usernamePattern": "Use at least one letter and only letters, numbers, -, _, ., or @.",
     "confirmPasswordPlaceholder": "Re-type your password",
     "validConfirmPassword": "Passwords match",
