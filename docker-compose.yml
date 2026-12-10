@@ -214,6 +214,8 @@ services:
     depends_on:
       nginx:
         condition: service_started
+      secret_forge:
+        condition: service_completed_successfully
 
 
   redis_exporter:
@@ -256,6 +258,8 @@ services:
     depends_on:
       postgresql:
         condition: service_started
+      secret_forge:
+        condition: service_completed_successfully
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
