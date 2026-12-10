@@ -76,7 +76,7 @@ The SUF Team
     baseUrl: string,
   ) {
     // creat valide URL ...
-    const url = new URL('/api/auth/verify-email', 'https://' + baseUrl + '/');
+    const url = new URL('verify-email', baseUrl + '/');
     url.searchParams.set('token', token);
     const verificationLink = url.toString();
 
@@ -254,7 +254,7 @@ The SUF Team
     token: string,
     baseUrl: string,
   ): Promise<void> {
-    const url = new URL('/api/auth/reset-password', 'https://' + baseUrl + '/');
+    const url = new URL('reset-password', baseUrl + '/');
     url.searchParams.set('token', token);
     const resetLink = url.toString();
 

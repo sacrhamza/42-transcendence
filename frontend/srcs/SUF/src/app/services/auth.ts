@@ -61,10 +61,12 @@ export class Auth {
           return throwError(() => error);
 
         return this.refreshToken().pipe(
-          switchMap(() => this.http.get(`${this.authUrl}/me`, {
-            withCredentials: true
-          })),
-          map(() => true)
+          switchMap(refreshed => refreshed
+            ? this.http.get(`${this.authUrl}/me`, {
+                withCredentials: true
+              }).pipe(map(() => true))
+            : of(false)
+          )
         );
       })
     );

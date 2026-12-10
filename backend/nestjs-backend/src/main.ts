@@ -11,10 +11,10 @@ async function bootstrap() {
   // Parse incoming cookies
   app.use(cookieParser());
   // use enabelcors
-  // app.enableCors({
-  //   origin: process.env.FRONTEND_URL ?? 'http://localhost:5173', // just this url enable to reed my respons
-  //   credentials: true,
-  // });
+  app.enableCors({
+    origin: process.env.FRONTEND_URL ?? 'https://localhost:8000', // just this url enable to reed my respons
+    credentials: true,
+  });
 
   // for test our apis with simple interface
   const swagger = new DocumentBuilder().setVersion('1.0').build();

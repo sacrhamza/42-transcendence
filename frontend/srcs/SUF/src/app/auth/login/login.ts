@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { passwordRulesValidator } from '../../validators/password.validator';
 import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
@@ -19,6 +19,7 @@ import { Auth, LoginRequest } from '../../services/auth';
 export class Login {
 
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   public readonly notification = inject(NotificationService);
   
   private readonly loginForm = new FormGroup({
@@ -54,6 +55,7 @@ export class Login {
       this.auth.login(data).subscribe({
         next: (response) => {
           this.notification.showSuccess(response.message);
+          this.router.navigate(['/home']);
         },
         error: (error) => {
           this.notification.showError(error.message, 6000);
@@ -65,7 +67,6 @@ export class Login {
   }
 
   onLoginWith42(): void {
-    this.notification.showSuccess("hello");
-    // this.auth.loginWith42();
+    this.auth.loginWith42();
   }
 }

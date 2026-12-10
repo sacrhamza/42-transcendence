@@ -40,7 +40,9 @@ export class AuthController {
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
   async register(@Body() data: RegisterDto, @Req() req: Request) {
-    return this.authService.registerNewUser(data, req.host);
+    const origin = req.headers.origin ?? `${req.protocol}://${req.host}`;
+
+    return this.authService.registerNewUser(data, origin);
   }
 
   @Post('verify-email')
@@ -169,14 +171,21 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
-    return res.redirect(303, `http://${req.host}/home`);
+    
+    const frontendUrl = process.env.FRONTEND_URL;
+    if (!frontendUrl) {
+      throw new Error('FRONTEND_URL is required');
+    }
+
+    return res.redirect(303, new URL('/home', frontendUrl).toString());
   }
 
   // forget password for generate a rest password link
 
   @Post('forgot-password')
   async forgotpassword(@Body() dto: forgotPasswordDto, @Req() req: Request) {
-    await this.authService.forgotPassword(dto.email, req.host);
+    const origin = req.headers.origin ?? `${req.protocol}://${req.host}`;
+    await this.authService.forgotPassword(dto.email, origin);
 
     return {
       message:

@@ -60,6 +60,7 @@ services:
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
       INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
+      FRONTEND_URL: "${FRONTEND_URL:?FRONTEND_URL is required}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
     secrets:
