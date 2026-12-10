@@ -23,6 +23,7 @@ import type { FortyTwoRequest } from '../common/types/auth-fortytow.type.js';
 import { forgotPasswordDto } from '../dto/ForgotPasswordDto.js';
 import { ResetPasswordDto } from '../dto/ResetPasswordDto.js';
 import { VerifyEmailDto } from '../dto/VerifyEmailDto.js';
+import { AuthenticationGuard } from '../guards/authentication.guard.js';
 
 @Controller('api/auth')
 @UsePipes(
@@ -168,7 +169,7 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
-    return res.redirect(303, 'http://localhost:3001/feed');
+    return res.redirect(303, `http://${req.host}/home`);
   }
 
   // forget password for generate a rest password link
@@ -188,6 +189,16 @@ export class AuthController {
 
     return {
       message: 'Password has been reset successfully',
+    };
+  }
+
+  // this route for front-end to check if user loged or not !
+  @Get('/me')
+  @UseGuards(AuthenticationGuard)
+  async userloged() {
+    // gurd check that
+    return {
+      message: 'user authenticated !',
     };
   }
 }
