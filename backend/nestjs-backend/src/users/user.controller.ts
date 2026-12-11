@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -21,6 +22,12 @@ import type { AuthRequest } from '../common/types/auth-request.type.js';
 import { ProfileResponse } from '../common/types/profile-response.type.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
 import { ChangePasswordDto } from '../dto/change-password.dto.js';
+import { SearchUserDto } from '../dto/serchUser.dto.js';
+
+import { Post, UseInterceptors, UploadedFile } from '@nestjs/common';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+import { avatarUploadConfig } from '../common/config/avatar-upload.config.js';
 
 @Controller('api/user')
 @UsePipes(
@@ -55,6 +62,16 @@ export class UserController {
     };
   }
 
+  @Get('profile/search')
+  @UseGuards(AuthenticationGuard)
+  async searchUsers(@Req() req: AuthRequest, @Query() data: SearchUserDto) {
+    const userId = req.user?.id;
+
+    if (!userId) throw new UnauthorizedException('User not authenticated');
+
+    return await this.usersService.searchUsers(BigInt(userId), data.username);
+  }
+
   @Get('profile/:id')
   @UseGuards(AuthenticationGuard)
   async getProfileById(@Param('id') id: string): Promise<ProfileResponse> {
@@ -77,6 +94,28 @@ export class UserController {
       profileImage: user.profile_image,
       bio: user.bio,
     };
+  }
+
+  // uplode image ...
+
+  @Post('profile/me/avatar')
+  @UseGuards(AuthenticationGuard)
+  @UseInterceptors(FileInterceptor('file', avatarUploadConfig))
+  async uploadAvatar(
+    @Req() req: AuthRequest,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    if (!file) {
+      throw new BadRequestException('Image is required');
+    }
+
+    return await this.usersService.uploadOwnAvatar(BigInt(userId), file);
   }
 
   @Patch('profile/me')

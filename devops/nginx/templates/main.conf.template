@@ -11,9 +11,9 @@ server {
     try_files $uri  $uri/ /index.html; 
   }
 
-  #location ~ "^(/api/auth|/api/chat)" {
-  #  proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
-  #}
+  location ~ "^(/api/auth|/api/chat)" {
+    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
+  }
 
   #location /api/ws/ {
   #  proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';

@@ -2,7 +2,7 @@
 
 [Socket.IO events](WEBSOCKET_EVENTS.md) · [Project files](PROJECT_STRUCTURE.md)
 
-Use the configured backend origin (localhost:4000 in the recorded test environment). JSON requests use `Content-Type: application/json`. Browser requests use `credentials: 'include'`; tokens are HttpOnly cookies, not response JSON or bearer headers. IDs are decimal strings. Unless listed, body, path and query parameters are **none**.
+Use the configured backend origin. Nest listens on `NESTJS_PORT`, default 3000; public proxy ports may differ. JSON requests use `Content-Type: application/json`. Browser requests use `credentials: 'include'`; tokens are HttpOnly cookies, not response JSON or bearer headers. IDs are decimal strings. Unless listed, body, path and query parameters are **none**.
 
 ## Shared errors
 
@@ -16,9 +16,9 @@ Errors usually contain `statusCode`, `error` and `message`; validation messages 
 | --- | --- | --- |
 | 400 | Extra JSON field | `property <field> should not exist` |
 | 400 | Invalid DTO input | Field validation messages; route-specific examples below |
-| 401 | Chat request without access cookie | `Missing access token` |
-| 401 | Chat request with invalid/expired access token | `Invalid or expired access token` |
-| 503 | Handled database failure in auth/chat routes | `Database temporarily unavailable` |
+| 401 | Protected request without access cookie | `Missing access token` |
+| 401 | Protected request with invalid/expired access token | `Invalid or expired access token` |
+| 503 | Handled database failure | `Database temporarily unavailable` |
 | 500 | Other handled database error | `An unexpected error occurred` |
 | 500 | Unhandled runtime failure | `Internal server error` |
 
@@ -34,7 +34,7 @@ Request account registration and a verification email. The account is not create
 - **Body:** `{"username":"chatreader","email":"reader@example.com","password":"<strong-password>"}`.
 - **202:** `{"message":"check your email"}`. No login cookies.
 
-Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–100 characters, uppercase/lowercase/number/symbol, no whitespace or full username substring. The password-length error incorrectly says 50 although the limit is 100.
+Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace or full username substring. The DTO defines a character-length error saying 50 although its limit is 72; byte-length validation runs first and rejects oversized passwords.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
@@ -42,7 +42,8 @@ Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `
 | 400 | Username too short/long | `Username must be at least 2 characters` / `Username must be at most 50 characters` |
 | 400 | Invalid/oversized email | `Email must be a valid email address` / `Email must be at most 50 characters` |
 | 400 | Weak password | `Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol` |
-| 400 | Password whitespace / over 100 characters | `Password must not contain whitespace` / `Password must be at most 50 characters` |
+| 400 | Password whitespace (within the byte limit) | `Password must not contain whitespace` |
+| 400 | Password outside 8–72 UTF-8 bytes | `Password must be between 8 and 72 bytes` |
 | 400 | Password includes username, ignoring case | `Password must not contain username` |
 | 400 | Missing/wrong-type field | `Username is required`, `Email is required`, `Password is required`; or `Username must be a string`, `Email must be a string`, `Password must be a string` |
 | 409 | Existing username | `User already registered` or `Username already taken` |
@@ -79,6 +80,14 @@ Log in a verified normal account and set authentication cookies.
 | 400 | Invalid/missing fields | `email must be an email`, `email should not be empty`, `password must be a string`, `password should not be empty` |
 | 401 | Unknown email, unverified account or wrong password | `Invalid credentials` |
 | 403 | Deactivated account | `Account deactivated` |
+
+### GET /api/auth/me
+
+Check whether the access token is valid. This does not return a profile or check current account/session state.
+
+- **Auth:** `access_token` cookie. No body/path/query parameters.
+- **200:** `{"message":"user authenticated !"}`.
+- **401:** `Missing access token` / `Invalid or expired access token`.
 
 ### POST /api/auth/refresh
 
@@ -124,14 +133,14 @@ Complete provider login and set the same auth cookies as normal login.
 
 - **Auth:** provider flow; no existing application login required.
 - **Query:** provider-supplied `code`, or provider error fields. No body/path parameters.
-- **303:** redirect to `http://localhost:3001/feed`; no JSON success body.
+- **303:** redirect to `/home` on the required `FRONTEND_URL` origin; no JSON success body.
 
 | Status | Condition | Exact message/result |
 | --- | --- | --- |
 | 302 | No code or provider error | Redirect back to provider authorization |
 | 401 | Provider denies authorization | `Unauthorized` |
 | 403 | Existing local account is deactivated | `Account deactivated` |
-| 500 | Provider exchange/profile fails | `Internal server error` |
+| 500 | Missing/invalid `FRONTEND_URL` or provider exchange/profile fails | `Internal server error` |
 | 500 | Duplicate account creation or other handled database error | `An unexpected error occurred` |
 
 ### POST /api/auth/forgot-password
@@ -190,7 +199,7 @@ List the authenticated user's conversations, newest last-message timestamp first
 ]
 ```
 
-`participant.username` may be null; `lastMessage` may be null. `default_image` is a marker, not necessarily an image URL. Errors: shared **401/503/500** above.
+`participant.username` may be null; `lastMessage` may be null. `default_image` is a marker, not necessarily an image URL. Errors: shared **401/503/500** above; missing authenticated request data returns **401** `Unauthorized`.
 
 ### GET /api/chat/conversations/:conversation_id/messages
 
@@ -244,6 +253,66 @@ Read the authenticated normal or 42 account's profile.
 | 401 | Verified token has no user ID | `User not authenticated` |
 | 404 | Account does not exist or is deleted | `User not found` |
 
+### GET /api/user/profile/search
+
+Search normal and 42 accounts by username substring.
+
+- **Auth:** `access_token` cookie. No body/path parameters.
+- **200:** array containing only `id`, `username` and `profileImage`; no matches returns `[]`.
+
+| Parameter | Location | Accepted value |
+| --- | --- | --- |
+| `username` | Query, required | String, 2–75 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$` |
+
+Start with ASCII letters, followed by letters or digits, optionally separated by a single underscore. An underscore must follow the leading letters and have letters/digits after it. No leading/trailing underscore, whitespace or other symbols. Input is not trimmed or lowercased.
+
+Search uses case-insensitive `contains` matching across both account types. The authenticated user and deleted accounts are excluded. Underscores are escaped for PostgreSQL and matched literally, not as single-character wildcards. Results contain at most 20 users, ordered by user ID ascending. There is no pagination; extra query parameters, including `limit` and `cursor`, are rejected.
+
+Example request:
+
+```http
+GET /api/user/profile/search?username=ay HTTP/1.1
+Cookie: access_token=<access-token>
+```
+
+**200**, example response:
+
+```json
+[
+  {"id":"102","username":"Ayoub","profileImage":"default_image"},
+  {"id":"105","username":"ay_ben","profileImage":"https://example.com/avatar.png"}
+]
+```
+
+`id` is a string; `username` may be null according to the response type. `profileImage` is a string; `default_image` is a marker, not necessarily an image URL. An empty result is **200 OK** with `[]`, not 404.
+
+For a literal underscore substring, use:
+
+```http
+GET /api/user/profile/search?username=ay_b HTTP/1.1
+Cookie: access_token=<access-token>
+```
+
+This can match `ay_ben`, but not `ayxben`.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 400 | Missing, empty, one-character, non-string or invalid-format username | `Invalid username format` |
+| 400 | Username exceeds 75 characters and otherwise matches the format | `Username cannot exceed 75 characters` |
+| 400 | Extra query parameter | `property <field> should not exist` |
+| 401 | Missing access cookie | `Missing access token` |
+| 401 | Invalid/expired access token | `Invalid or expired access token` |
+| 401 | Verified token has no user ID | `User not authenticated` |
+| 503 | Database unreachable (handled Prisma P1001 error) | `Database temporarily unavailable` |
+| 500 | Other handled search failure | `An unexpected error occurred` |
+| 500 | Unhandled runtime failure | `Internal server error` |
+
+Validation reports the first error per field. For example, `GET /api/user/profile/search?username=a` with a valid access cookie returns **400**:
+
+```json
+{"statusCode":400,"error":"Bad Request","message":["Invalid username format"]}
+```
+
 ### GET /api/user/profile/:id
 
 Read another normal or 42 account's profile by ID; the caller may also request their own ID.
@@ -260,15 +329,61 @@ Read another normal or 42 account's profile by ID; the caller may also request t
 | 400 | Invalid, zero, negative, leading-zero or overflowing ID | `Invalid user ID` |
 | 404 | Target account does not exist or is deleted | `User not found` |
 
+### POST /api/user/profile/me/avatar
+
+Upload or replace the authenticated normal or 42 account's profile image.
+
+- **Auth:** `access_token` cookie.
+- **Body:** `multipart/form-data`, one file in the `file` field. No path/query parameters. Other form fields are not used.
+- **201:** `{"profileImage":"/uploads/550e8400-e29b-41d4-a716-446655440000.png"}`. Only the image path is returned.
+
+Accepted MIME types: `image/jpeg`, `image/png`, `image/webp`. The file size limit is 2 MiB (2,097,152 bytes). Multer buffers the file in memory; the service detects its binary signature with `file-type` and requires an allowed detected MIME type that matches the submitted MIME type. Renaming a file is insufficient; the original filename is not used for storage. This is signature detection, not a full image decode or re-encode.
+
+Files are saved under `UPLOAD_DIR`, default `./uploads` relative to the process working directory, using a random UUID and the detected extension. The database stores `/uploads/<filename>`. After the database update succeeds, the previous local image is deleted when its path starts with `/uploads/` and contains a single filename. External images and default markers are not deleted. Old-image cleanup is best effort; failure does not fail the upload. A failed database update attempts to remove the new file.
+
+```sh
+curl -i -b 'access_token=<access-token>' -F 'file=@avatar.png;type=image/png' https://backend.example.test/api/user/profile/me/avatar
+```
+
+Browsers should send `FormData` with `credentials: 'include'` and let the browser set the multipart boundary.
+
+| Status | Condition | Exact message |
+| --- | --- | --- |
+| 400 | No file supplied | `Image is required` |
+| 400 | Submitted MIME type is not allowed | `Avatar must be a JPEG, PNG, or WebP image` |
+| 400 | Unrecognized/disallowed signature or MIME mismatch | `Invalid image format` |
+| 400 | More than one file | `Too many files` |
+| 400 | Wrong file field | `Unexpected file field - <field>` |
+| 413 | File size limit reached | `File too large` |
+| 401 | Missing/invalid/expired access cookie | `Missing access token` / `Invalid or expired access token` |
+| 401 | Verified token has no user ID | `User not authenticated` |
+| 404 | Account missing/deleted, including during update | `User not found` |
+| 500 | Directory creation or file write fails | `Failed to save profile image` |
+| 503 | Handled database P1001 error | `Database temporarily unavailable` |
+| 500 | Other handled database error | `An unexpected error occurred` |
+
+Malformed multipart requests may also return 400 parser errors, such as `Multipart: Boundary not found`.
+
+### GET /uploads/:filename
+
+Read an uploaded file publicly. Registered as static file middleware in `main.ts`, outside `/api`.
+
+- **Auth:** none. No body/query parameters required.
+- **Path:** `filename` is the stored filename returned by avatar upload.
+- **200:** file bytes with the static server's content type, not JSON.
+- **404:** file does not exist; normal Nest error response such as `{"statusCode":404,"error":"Not Found","message":"Cannot GET /uploads/missing.png"}`.
+
+Resolve relative `profileImage` paths against the backend origin. Uploaded files are public to anyone with their URL. Preserve `UPLOAD_DIR` with writable persistent storage in deployment and make it available to every backend instance serving those URLs. This is a deployment requirement; the upload code does not configure Docker volumes. Database persistence alone does not preserve image files.
+
 ### PATCH /api/user/profile/me
 
 Update the authenticated account's profile. Only normal accounts can change their username.
 
 - **Auth:** `access_token` cookie.
-- **Body:** `{"username":"chatreader2","bio":"Hello","profileImage":"https://example.com/avatar.png"}`; all fields optional, but at least one is required.
-- **200:** `{"id":"101","username":"chatreader2","profileImage":"https://example.com/avatar.png","bio":"Hello"}`. Same field types as GET My Profile.
+- **Body:** `{"username":"chatreader2","bio":"Hello"}`; all fields optional, but at least one is required.
+- **200:** `{"id":"101","username":"chatreader2","profileImage":"/uploads/550e8400-e29b-41d4-a716-446655440000.png","bio":"Hello"}`. Same field types as GET My Profile.
 
-Omitted fields remain unchanged; explicit null is rejected. Username: string, 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`, not lowercased or trimmed. Normal accounts may submit their current username. Bio: string, max 500; `""` clears it. Profile image: string, including `""`; no URL or length validation. 42 accounts may update bio/image, but submitting any valid username is rejected even if unchanged.
+Omitted fields remain unchanged; explicit null is rejected. Username: string, 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`, not lowercased or trimmed. Normal accounts may submit their current username. Bio: string, max 500; `""` clears it. `profileImage` is response-only here; upload images through the avatar endpoint. 42 accounts may update bio, but submitting any valid username is rejected even if unchanged.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
@@ -277,7 +392,7 @@ Omitted fields remain unchanged; explicit null is rejected. Username: string, 2�
 | 400 | Empty, too-short, non-string or invalid-format username | `Invalid username format` |
 | 400 | Username exceeds 50 characters | `username must be shorter than or equal to 50 characters` |
 | 400 | Bio exceeds 500 characters or is not a string | `bio must be shorter than or equal to 500 characters` |
-| 400 | Profile image is not a string | `profileImage must be a string` |
+| 400 | Submitted `profileImage` or another extra field | `property <field> should not exist` |
 | 401 | Verified token has no user ID | `User not authenticated` |
 | 403 | 42 account submits a username | `42 users cannot change their username` |
 | 404 | Account does not exist or is deleted | `User not found` |
@@ -353,7 +468,7 @@ If both fail, the same **503** response contains `postgresql:"down"` and `redis:
 Use the configured backend origin:
 
 ```sh
-curl -i http://localhost:9100/health
+curl -i https://backend.example.test/health
 ```
 
 ## Swagger documentation

@@ -18,8 +18,10 @@ services:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
     depends_on:
-    #   fastapi_backend:
-    #     condition: service_started
+      # fastapi_backend:
+      #   condition: service_started
+      nestjs_backend:
+        condition: service_started
       frontend:
         condition: service_completed_successfully
     healthcheck:

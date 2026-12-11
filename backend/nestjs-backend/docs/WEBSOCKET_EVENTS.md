@@ -2,7 +2,7 @@
 
 [REST endpoints](API_ENDPOINTS.md) · [Project files](PROJECT_STRUCTURE.md)
 
-Use Socket.IO client 4.x, default namespace `/` and path `/socket.io`. Authentication uses the **access_token cookie**; `auth.token` and bearer headers are not supported. Browsers send permitted cookies automatically and cannot read HttpOnly tokens or set a Cookie header manually.
+Use Socket.IO client 4.x, default namespace `/` and path `/api/ws/`. Authentication uses the **access_token cookie**; `auth.token` and bearer headers are not supported. Browsers send permitted cookies automatically and cannot read HttpOnly tokens or set a Cookie header manually.
 
 ## sendMessage
 
@@ -84,7 +84,7 @@ These statusCode values are Socket.IO payload fields, not HTTP responses.
 | --- | --- |
 | `connect` | Connection accepted; no application payload |
 | `connect_error` | Error.message: `Missing access token` or `Invalid or expired access token`; transport errors can also occur |
-| `disconnect` | Reason string; `io server disconnect` follows expiration or session logout |
+| `disconnect` | Reason string; `io server disconnect` follows expiration, session logout or account deletion |
 
 After a successful [HTTP login](API_ENDPOINTS.md), connect using cookies. Replace the example origin with the actual API origin; cookie/HTTPS/proxy rules must allow the connection.
 
@@ -93,6 +93,7 @@ import { io } from 'socket.io-client';
 
 const API_ORIGIN = 'https://backend.example.test';
 const socket = io(API_ORIGIN, {
+  path: '/api/ws/',
   withCredentials: true,
   transports: ['websocket'],
   autoConnect: false,
@@ -134,4 +135,4 @@ socket.connect();
 
 Refresh 401 requires login; other failures need an explicit retry/error state. Share the refresh promise with HTTP callers to avoid competing rotations. Register listeners once. Before logout, set signedOut=true, wait for any refresh, disconnect and call HTTP logout. Do not automatically reconnect on every server disconnect. The access-token-after-logout limitation is documented once in [REST logout](API_ENDPOINTS.md#post-apiauthlogout).
 
-`session.revoked` is internal to the backend, not a client Socket.IO event. No room-join, typing, presence, group-chat or socket-refresh event exists.
+`session.revoked` and `user.deleted` are internal to the backend, not client Socket.IO events. No room-join, typing, presence, group-chat or socket-refresh event exists.

@@ -5,7 +5,7 @@
 Complete NestJS project tree, excluding node_modules, dist, generated Prisma files and temporary artifacts. Descriptions refer to the current files; placeholders are not implemented features.
 
 ```text
-backend/business-logic/
+backend/nestjs-backend/
 ├── .dockerignore                         # Docker build exclusions
 ├── .env                                  # Local environment; values omitted
 ├── .gitignore                            # Git exclusions
@@ -28,7 +28,7 @@ backend/business-logic/
 │   ├── WEBSOCKET_EVENTS.md               # Socket.IO contracts and connection example
 │   └── PROJECT_STRUCTURE.md              # This file
 ├── src/                                  # Application source
-│   ├── main.ts                           # Bootstrap, cookies, CORS and Swagger
+│   ├── main.ts                           # Bootstrap, cookies, CORS, public uploads and Swagger
 │   ├── app.module.ts                     # Root module and shared configuration
 │   ├── auth/                             # Authentication and login sessions
 │   │   ├── auth.module.ts                # Register authentication dependencies
@@ -45,12 +45,16 @@ backend/business-logic/
 │   │   ├── chat.controller.ts            # Conversation list and message history
 │   │   ├── chat.gateway.ts               # Socket.IO auth, events and disconnection
 │   │   └── chat.service.ts               # Receiver checks, conversations and messages
-│   ├── common/                           # Shared TypeScript definitions
+│   ├── common/                           # Shared upload configuration and types
+│   │   ├── config/                       # Upload middleware settings
+│   │   │   └── avatar-upload.config.ts   # Memory storage, MIME allowlist and 2 MiB limit
 │   │   └── types/                        # Request/response shapes
 │   │       ├── auth-request.type.ts      # HTTP request with authenticated user
 │   │       ├── auth-fortytow.type.ts     # HTTP request with a 42 profile
 │   │       ├── conversation-response.type.ts # Conversation, participant and preview
 │   │       ├── message-response.type.ts  # History message shape
+│   │       ├── profile-response.type.ts  # Profile including image path and bio
+│   │       ├── search-user-response.type.ts # Search result shape
 │   │       └── message-history-response.type.ts # Cursor page shape
 │   ├── dto/                              # Validated inputs and internal data shapes
 │   │   ├── RegisterDto.ts                # Registration input
@@ -60,6 +64,9 @@ backend/business-logic/
 │   │   ├── ResetPasswordDto.ts           # Token and replacement password
 │   │   ├── send-message.dto.ts           # Receiver ID and message validation
 │   │   ├── CreateUserDataDto.ts          # Internal normal-account creation data
+│   │   ├── update-profile.dto.ts         # Optional username and bio input
+│   │   ├── change-password.dto.ts        # Current and replacement passwords
+│   │   ├── serchUser.dto.ts              # Required username search input
 │   │   └── forytowuserdto.ts             # Internal 42 profile data
 │   ├── email-verification/               # Registration/reset token operations
 │   │   ├── email-verification.module.ts  # Register verification dependencies
@@ -67,6 +74,10 @@ backend/business-logic/
 │   ├── guards/                           # Request/event authentication checks
 │   │   ├── authentication.guard.ts       # Verify HTTP access cookie
 │   │   └── ws-authentication.guard.ts    # Check authenticated socket expiration
+│   ├── health/                           # Dependency readiness
+│   │   ├── health.module.ts              # Register health dependencies
+│   │   ├── health.controller.ts          # Public GET /health
+│   │   └── health.service.ts             # PostgreSQL SELECT 1 and Redis PING
 │   ├── mail/                             # Application email delivery
 │   │   ├── mail.module.ts                # Export mail service
 │   │   └── mail.service.ts               # Verification, welcome, reset/failure emails
@@ -80,9 +91,10 @@ backend/business-logic/
 │   │   ├── secrets.module.ts             # Export secrets service
 │   │   ├── secrets.service.ts            # Read environment and Docker secret files
 │   │   └── test.ts                       # Standalone memory-store example
-│   └── users/                            # User persistence; no REST controller
+│   └── users/                            # Profiles, search, avatars and account persistence
 │       ├── user.module.ts                # Register user dependencies
-│       └── user.service.ts               # Account lookup, creation and password update
+│       ├── user.controller.ts            # Profile, search, avatar, password and deletion routes
+│       └── user.service.ts               # User persistence, image storage and cleanup
 ├── tests/                                # Test-directory scaffold
 │   └── your_tests                        # Placeholder, not an executable test suite
 ├── tools/                                # Container/startup support
@@ -90,3 +102,5 @@ backend/business-logic/
 │   └── dynamicimportenv.ts               # Placeholder class
 └── testfile.ts                           # Standalone SMTP experiment; not a test suite
 ```
+
+Avatar files are created at runtime under `UPLOAD_DIR` (default `./uploads`); this directory is not source code. Deployments must provide writable persistent storage shared by instances that serve `/uploads`. The application does not configure Docker volumes.

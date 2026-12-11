@@ -21,6 +21,11 @@ import type { ProfileResponse } from '../common/types/profile-response.type.js';
 import { ChangePasswordDto } from '../dto/change-password.dto.js';
 import * as bcrypt from 'bcrypt';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { SearchUserResponse } from '../common/types/search-user-response.type.js';
+import { fileTypeFromBuffer } from 'file-type';
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { join, basename } from 'node:path';
 
 @Injectable()
 export class UsersService {
@@ -331,19 +336,11 @@ export class UsersService {
     userId: bigint,
     data: UpdateProfileDto,
   ): Promise<ProfileResponse> {
-    if (
-      data.username === null ||
-      data.bio === null ||
-      data.profileImage === null
-    ) {
+    if (data.username === null || data.bio === null) {
       throw new BadRequestException('Profile fields cannot be null');
     }
 
-    if (
-      data.username === undefined &&
-      data.bio === undefined &&
-      data.profileImage === undefined
-    ) {
+    if (data.username === undefined && data.bio === undefined) {
       throw new BadRequestException('No fields provided for update');
     }
 
@@ -375,7 +372,6 @@ export class UsersService {
 
         data: {
           bio: data.bio,
-          profile_image: data.profileImage,
           ...(data.username && {
             normal_users: {
               update: {
@@ -575,5 +571,175 @@ export class UsersService {
     return {
       message: 'Account deleted successfully',
     };
+  }
+
+  async searchUsers(
+    userId: bigint,
+    username: string,
+  ): Promise<SearchUserResponse[]> {
+    // .replace(target, replacement);
+    const prefix = username.replace(/_/g, '\\_'); // for special caracters that we have in the postgress
+
+    try {
+      const users = await this.prisma.users.findMany({
+        where: {
+          deleted: false,
+          id: {
+            not: userId,
+          },
+          OR: [
+            {
+              normal_users: {
+                username: {
+                  contains: prefix,
+                  mode: 'insensitive',
+                },
+              },
+            },
+            {
+              ft_users: {
+                username: {
+                  contains: prefix,
+                  mode: 'insensitive',
+                },
+              },
+            },
+          ],
+        },
+        select: {
+          id: true,
+          profile_image: true,
+          normal_users: {
+            select: {
+              username: true,
+            },
+          },
+          ft_users: {
+            select: {
+              username: true,
+            },
+          },
+        },
+        orderBy: {
+          id: 'asc',
+        },
+        take: 20,
+      });
+
+      return users.map((user) => ({
+        id: user.id.toString(),
+        username:
+          user.normal_users?.username ?? user.ft_users?.username ?? null,
+        profileImage: user.profile_image,
+      }));
+    } catch (error: unknown) {
+      this.logger.error('User search failed', error);
+
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === 'P1001'
+      ) {
+        throw new ServiceUnavailableException(
+          'Database temporarily unavailable',
+        );
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+  }
+
+  // upload image
+
+  async uploadOwnAvatar(userId: bigint, file: Express.Multer.File) {
+    const user = await this.findById(userId);
+
+    if (!user || user.deleted) {
+      throw new NotFoundException('User not found');
+    }
+
+    // just detect type origin of file cus we can change the forma of doc.pf to image.png for example ...
+
+    const type_detect = await fileTypeFromBuffer(file.buffer).catch(
+      () => undefined,
+    ); // in the image we have some magic nubers (bits) that detect forma of file
+
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+    if (
+      !type_detect ||
+      !allowedTypes.has(type_detect.mime) ||
+      type_detect.mime !== file.mimetype
+    ) {
+      throw new BadRequestException('Invalid image format');
+    }
+
+    // Prepare filename and paths
+    const uploadDir = process.env.UPLOAD_DIR || './uploads';
+
+    const extension = type_detect.ext;
+    const filename = `${randomUUID()}.${extension}`;
+    const newFilePath = join(uploadDir, filename);
+    const profileImage = `/uploads/${filename}`;
+
+    try {
+      await mkdir(uploadDir, { recursive: true });
+      await writeFile(newFilePath, file.buffer, {
+        flag: 'wx',
+      });
+    } catch (err) {
+      this.logger.error('Avatar storage failed', err);
+      throw new InternalServerErrorException('Failed to save profile image');
+    }
+
+    // update path in the database ...
+    try {
+      await this.prisma.users.update({
+        where: {
+          id: userId,
+          deleted: false,
+        },
+        data: {
+          profile_image: profileImage,
+        },
+      });
+    } catch (err) {
+      // cleanup image in the local storege cuse data base is failed to save the path
+      await unlink(newFilePath).catch((err) => {
+        this.logger.error('Avatar cleanup failed', err);
+      });
+      this.logger.error('Avatar database update failed', err);
+      if (err instanceof PrismaClientKnownRequestError) {
+        if (err.code === 'P2025') {
+          throw new NotFoundException('User not found');
+        }
+
+        if (err.code === 'P1001') {
+          throw new ServiceUnavailableException(
+            'Database temporarily unavailable',
+          );
+        }
+      }
+
+      throw new InternalServerErrorException('An unexpected error occurred');
+    }
+
+    // Delete previous profile image
+    const oldAvatar = user.profile_image;
+
+    if (oldAvatar.startsWith('/uploads/')) {
+      const oldFilename = oldAvatar.slice('/uploads/'.length);
+      // check basename
+      if (oldFilename && basename(oldFilename) === oldFilename) {
+        const oldFilePath = join(uploadDir, oldFilename);
+
+        await unlink(oldFilePath).catch((error) => {
+          if (error.code !== 'ENOENT') {
+            this.logger.error('Old avatar cleanup failed', error);
+          }
+        });
+      }
+    }
+
+    return { profileImage };
   }
 }
