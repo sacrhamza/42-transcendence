@@ -13,7 +13,14 @@ import { NotificationService } from '../../services/notification';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LangSwitcher, ThemeSwitcher, NotifyMessage],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    LangSwitcher,
+    ThemeSwitcher,
+    NotifyMessage,
+  ],
   selector: 'app-reset-pass',
   styleUrl: './reset-pass.scss',
   templateUrl: './reset-pass.html',
@@ -22,38 +29,41 @@ export class ResetPass {
   private notification = inject(NotificationService);
   private auth = inject(Auth);
   private route = inject(ActivatedRoute);
-  readonly resetPassForm = new FormGroup({
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(20),
-        passwordRulesValidator,
-      ],
-    }),
-    confirmPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  }, {
-    validators: [passwordMatchValidator],
-  });
+  readonly resetPassForm = new FormGroup(
+    {
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(20),
+          passwordRulesValidator,
+        ],
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    {
+      validators: [passwordMatchValidator],
+    },
+  );
 
   onSubmit(): void {
     if (this.resetPassForm.valid) {
       const data: ResetPassRequest = {
         token: this.route.snapshot.queryParamMap.get('token') || '',
-        newPassword: this.resetPassForm.getRawValue().password
+        newPassword: this.resetPassForm.getRawValue().password,
       };
       this.auth.resetPass(data).subscribe({
         next: (response) => {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-           this.notification.showError(error.message);
-        }
-      })
+          this.notification.showError(error.error.message, 6000);
+        },
+      });
     }
   }
 }

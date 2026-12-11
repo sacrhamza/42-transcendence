@@ -58,7 +58,7 @@ export class Login {
           this.router.navigate(['/home']);
         },
         error: (error) => {
-          this.notification.showError(error.message, 6000);
+          this.notification.showError(error.error.message, 6000);
         }
       });
     }
