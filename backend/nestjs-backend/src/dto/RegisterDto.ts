@@ -65,7 +65,7 @@ export class RegisterDto {
   @Matches(/^\S+$/, {
     message: 'Password must not contain whitespace',
   })
-  @MaxLength(72, { message: 'Password must be at most 50 characters' })
+  @MaxLength(72, { message: 'Password must be at most 72 characters' })
   @IsByteLength(8, 72, {
     message: 'Password must be between 8 and 72 bytes',
   })
