@@ -11,7 +11,7 @@ from schemas.friend_schema import (
 )
 from sqlalchemy.orm import Session
 
-router = APIRouter(prefix="/friends", tags=["Friends"])
+router = APIRouter(prefix="/api/friends", tags=["Friends"])
 
 
 @router.get("/", response_model=list[PeerResponse])

@@ -4,15 +4,11 @@ from typing import TypedDict
 from fastapi import HTTPException, status
 from models.community_model import Community
 from models.post_model import DiscussionPost, Ugc
-from models.user_model import FtUser, NormalUser, User
+from models.user_model import User
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-
-class OwnerDict(TypedDict):
-    id: int
-    username: str
-    profile_image: str
+from crud.common import OwnerDict, fetch_owners
 
 
 class CommunityDict(TypedDict):
@@ -24,30 +20,6 @@ class CommunityDict(TypedDict):
     post_count: int
     owner: OwnerDict
 
-
-def _fetch_owners(db: Session, user_ids: list[int]) -> dict[int, OwnerDict]:
-    if not user_ids:
-        return {}
-
-    stmt = (
-        select(
-            User.id,
-            User.deleted,
-            func.coalesce(FtUser.username, NormalUser.username, "Unknown").label("username"),
-            User.profile_image,
-        )
-        .outerjoin(FtUser, FtUser.fk_user_id == User.id)
-        .outerjoin(NormalUser, NormalUser.fk_user_id == User.id)
-        .where(User.id.in_(user_ids))
-    )
-    return {
-        row.id: {
-            "id": row.id,
-            "username": "[deleted]" if row.deleted else row.username,
-            "profile_image": "default_image" if row.deleted else row.profile_image,
-        }
-        for row in db.execute(stmt).all()
-    }
 
 
 def _fetch_post_counts(db: Session, community_ids: list[int]) -> dict[int, int]:
@@ -105,7 +77,7 @@ def create_community(
     db.commit()
     db.refresh(new_community)
 
-    owners = _fetch_owners(db, [owner_id])
+    owners = fetch_owners(db, [owner_id])
     return _format_community(new_community, owners[owner_id], post_count=0)
 
 
@@ -126,7 +98,7 @@ def get_communities(
     communities = list(db.scalars(stmt).all())
     community_ids = [c.id for c in communities]
 
-    owners = _fetch_owners(db, list({c.fk_owner_id for c in communities}))
+    owners = fetch_owners(db, list({c.fk_owner_id for c in communities}))
     counts = _fetch_post_counts(db, community_ids)
 
     return [
@@ -146,7 +118,7 @@ def get_community_by_id(db: Session, community_id: int) -> CommunityDict:
             detail="Community not found.",
         )
 
-    owners = _fetch_owners(db, [community.fk_owner_id])
+    owners = fetch_owners(db, [community.fk_owner_id])
     counts = _fetch_post_counts(db, [community.id])
     return _format_community(
         community, owners[community.fk_owner_id], counts.get(community.id, 0)
@@ -195,7 +167,7 @@ def update_community(
     db.commit()
     db.refresh(community)
 
-    owners = _fetch_owners(db, [community.fk_owner_id])
+    owners = fetch_owners(db, [community.fk_owner_id])
     counts = _fetch_post_counts(db, [community.id])
     return _format_community(
         community, owners[community.fk_owner_id], counts.get(community.id, 0)

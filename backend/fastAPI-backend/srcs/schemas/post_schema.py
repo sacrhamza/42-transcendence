@@ -13,6 +13,8 @@ class DiscussionPostCreate(BaseModel):
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("Field cannot be empty or whitespace only.")
+        if len(cleaned) < 3:
+            raise ValueError("Post name must be at least 3 characters.")
         return cleaned
 
 
@@ -28,6 +30,8 @@ class DiscussionPostUpdate(BaseModel):
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("Field cannot be empty or whitespace only.")
+        if len(cleaned) < 3:
+            raise ValueError("Post name must be at least 3 characters.")
         return cleaned
 
 
