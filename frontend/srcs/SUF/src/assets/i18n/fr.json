@@ -9,6 +9,7 @@
     "invalidUsername": "Nom d'utilisateur invalide",
     "usernameRequired": "Le nom d'utilisateur est obligatoire.",
     "usernameMinLength": "Le nom d'utilisateur doit contenir au moins {{min}} caractères.",
+    "usernameMaxLength": "Le nom d'utilisateur ne doit pas dépasser {{max}} caractères.",
     "usernamePattern": "Utilisez au moins une lettre et uniquement des lettres, chiffres et les caractères -, _, . ou @.",
     "confirmPasswordPlaceholder": "Saisissez à nouveau votre mot de passe",
     "validConfirmPassword": "Les mots de passe correspondent",

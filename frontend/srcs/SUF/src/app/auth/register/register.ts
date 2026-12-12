@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -6,21 +6,27 @@ import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
 import { passwordMatchValidator } from '../../validators/password-match.validator';
 import { passwordRulesValidator } from '../../validators/password.validator';
+import { Auth, RegisterRequest } from '../../services/auth';
+import { NotifyMessage } from '../../design/notify-message/notify-message';
+import { NotificationService } from '../../services/notification';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LangSwitcher, ThemeSwitcher],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, LangSwitcher, ThemeSwitcher, NotifyMessage],
   selector: 'app-register',
   styleUrl: './register.scss',
   templateUrl: './register.html',
 })
 export class Register {
+  private readonly auth = inject(Auth);
+  public readonly notification = inject(NotificationService);
   readonly registerForm = new FormGroup({
     username: new FormControl('', {
       nonNullable: true,
       validators: [
         Validators.required,
         Validators.minLength(3),
+        Validators.maxLength(30),
         Validators.pattern(/^(?=.*[A-Za-z])[A-Za-z0-9._@-]+$/),
       ],
     }),
@@ -39,7 +45,7 @@ export class Register {
       validators: [
         Validators.required,
         Validators.minLength(8),
-        Validators.maxLength(20),
+        Validators.maxLength(30),
         passwordRulesValidator,
       ],
     }),
@@ -50,4 +56,26 @@ export class Register {
   }, {
     validators: [passwordMatchValidator],
   });
+
+  onSubmit(): void {
+    if (this.registerForm.valid) {
+      const formValue = this.registerForm.getRawValue();
+
+      const data: RegisterRequest = {
+        username: formValue.username,
+        email: formValue.email,
+        password: formValue.password
+      };
+      this.auth.register(data).subscribe({
+        next: (response) => {
+          this.notification.showSuccess(response.message);
+        },
+        error: (error) => {
+          this.notification.showError(error.message, 6000);
+        }
+      });
+    }
+    else
+      this.notification.showError('Please fill in all fields correctly.', 6000);
+  }
 }
