@@ -9,6 +9,7 @@
     "invalidUsername": "اسم المستخدم غير صالح",
     "usernameRequired": "اسم المستخدم مطلوب.",
     "usernameMinLength": "يجب ألا يقل اسم المستخدم عن {{min}} أحرف.",
+    "usernameMaxLength": "يجب ألا يزيد اسم المستخدم عن {{max}} حرفًا.",
     "usernamePattern": "استخدم حرفًا واحدًا على الأقل، واقتصر على الحروف والأرقام والرموز -, _, . أو @.",
     "confirmPasswordPlaceholder": "أعد كتابة كلمة المرور",
     "validConfirmPassword": "كلمتا المرور متطابقتان",
