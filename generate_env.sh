@@ -84,7 +84,7 @@ setup_service_creds() {
 
   mkdir -p ./secrets/kibana/tokens/
 
-  mkdir ./logs/{nginx,redis,postgres}
+  mkdir -p ./logs/{nginx,redis,postgres}
 }
 
 setup_intra_creds() {

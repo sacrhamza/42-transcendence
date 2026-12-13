@@ -1,0 +1,2 @@
+%{DATESTAMP:time} \[%{DATA:level}\] %{POSINT:pid}#%{POSINT:tid}: \*%{POSINT:id} %{DATA} client: %{IP:client}, server:
+%{DATESTAMP:time} \[%{DATA:level}\] %{POSINT:pid}#%{POSINT:tid}: \*%{POSINT:id} %{DATA} client: %{IP:client}, server: %{DATA:server}, request: \"%{DATA:method} %{%{URIPATH}:hey}  s
