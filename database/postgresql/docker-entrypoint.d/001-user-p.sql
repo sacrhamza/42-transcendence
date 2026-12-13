@@ -145,4 +145,3 @@ CREATE TABLE peer_requests (
 -- RETURNS void AS $$
 --   INSERT INTO users(bio) VALUES('');
 -- $$
-

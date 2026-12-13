@@ -5,7 +5,7 @@ CREATE TABLE community (
     BIGSERIAL
     PRIMARY KEY,
 
-    name
+    community_name
     VARCHAR(100)
     UNIQUE
     NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE community (
     NOT NULL,
 
     creation_date
-    DATE 
+    DATE
     DEFAULT CURRENT_DATE
     NOT NULL,
 
