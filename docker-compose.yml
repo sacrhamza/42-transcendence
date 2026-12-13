@@ -18,8 +18,10 @@ services:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
     depends_on:
-    #   fastapi_backend:
-    #     condition: service_started
+      # fastapi_backend:
+      #   condition: service_started
+      nestjs_backend:
+        condition: service_started
       frontend:
         condition: service_completed_successfully
     healthcheck:
@@ -60,6 +62,7 @@ services:
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
       INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
+      FRONTEND_URL: "${FRONTEND_URL:?FRONTEND_URL is required}"
       NESTJS_PORT: "${NESTJS_PORT}"
       NEST_URL: "${NEST_URL}"
     secrets:

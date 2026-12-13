@@ -1,17 +1,16 @@
+import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 import { Auth } from '../../services/auth';
-import { inject } from '@angular/core/primitives/di';
-import { map } from 'rxjs/internal/operators/map';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(Auth);
+export const authGuard: CanActivateFn = () => {
+  const auth = inject(Auth);
   const router = inject(Router);
 
-  return authService.checkAuth().pipe(
-    map(isAuthenticated => {
-      return isAuthenticated
-        ? true
-        : router.createUrlTree(['/login']);
-    })
+  return auth.checkAuth().pipe(
+    map(authenticated =>
+      authenticated ? true : router.createUrlTree(['/login'])
+    ),
+    catchError(() => of(router.createUrlTree(['/login'])))
   );
 };
