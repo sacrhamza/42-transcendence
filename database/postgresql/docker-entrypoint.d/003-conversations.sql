@@ -17,7 +17,7 @@ CREATE TABLE conversations (
     NOT NULL,
 
     CONSTRAINT chk_conversation_user_order
-    CHECK  (fk_user_id1 < fk_user_id2),
+    CHECK (fk_user_id1 < fk_user_id2),
 
     CONSTRAINT unique_conversation_pair
     UNIQUE (fk_user_id1, fk_user_id2),

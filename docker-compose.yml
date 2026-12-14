@@ -14,16 +14,17 @@ services:
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - ./data:/var/lib/data/
+      - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
     depends_on:
-      # fastapi_backend:
-      #   condition: service_started
-      nestjs_backend:
+      fastapi_backend:
         condition: service_started
       frontend:
         condition: service_completed_successfully
+      nestjs_backend:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -53,7 +54,6 @@ services:
     environment:
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PORT: "${POSTGRES_PORT:?}"
-      INTERNAL_API_KEY: 'test'
       REDIS_PORT: "${REDIS_PORT:?}"
       SMTP_HOST: "mail_server" 
       SMTP_PORT: "${SMTP_PORT}" 
@@ -61,10 +61,9 @@ services:
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
-      INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
-      FRONTEND_URL: "${FRONTEND_URL:?FRONTEND_URL is required}"
+      INTRA_CALLBACK: "${INTRA_CALLBACK:?}"
       NESTJS_PORT: "${NESTJS_PORT}"
-      NEST_URL: "${NEST_URL}"
+      FRONTEND_URL: "${FRONTEND_URL:?}"
     secrets:
       - suf_user
       - suf_password
@@ -100,9 +99,6 @@ services:
       - jwt_refresh_secret
       - jwt_access_secret
 
-
-
-
   # in memory database
   # because it does not support env or secrets
   # i have used shell to get secret password and REDIS_PORT env
@@ -124,18 +120,28 @@ services:
       - redis_password
     ports:
       - "127.0.0.1:6379:6379"
+    volumes:
+      - ./logs/redis:/var/log/redis/
 
 
   postgresql:
     container_name: postgresql
     build: ./database/postgresql/
-    command: postgres -p "$POSTGRES_PORT"
     environment:
       POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
       DEVELOPMENT: ''
+    command:
+      - -c
+      - log_directory=/var/log/postgres/
+      - -c
+      - log_destination=jsonlog,stderr
+      - -c
+      - log_filename=postgresql-%Y-%m-%d
+      - -c
+      - logging_collector=on
     ports:
       - $POSTGRES_PORT:$POSTGRES_PORT
     secrets:
@@ -147,6 +153,8 @@ services:
     #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
+      - ./logs/postgres/:/var/log/postgres
+      # - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
       # - db_data:$PGDATA
     healthcheck:
       test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
@@ -202,6 +210,8 @@ services:
     depends_on:
       nginx:
         condition: service_started
+      secret_forge:
+        condition: service_completed_successfully
 
 
   redis_exporter:
@@ -244,6 +254,8 @@ services:
     depends_on:
       postgresql:
         condition: service_started
+      secret_forge:
+        condition: service_completed_successfully
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
@@ -335,6 +347,7 @@ services:
     volumes:
       - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
       - ./secrets/logstash:/run/secrets/logstash/
+      - ./data/:/var/log/logs/
     depends_on:
       elastic:
         condition: service_healthy
@@ -404,16 +417,18 @@ services:
       # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
       - API_HTTP_PORT=${LOGSTASH_PORT:?}
       - ELASTIC_PORT
+      - API_HTTP_HOST=0.0.0.0
       
-    # depends_on:
-    #   tokens-generator:
-    #     condition: service_completed_successfully
-    #   elasticsearch:
-    #     condition: service_healthy
+    depends_on:
+      tokens-generator:
+        condition: service_completed_successfully
+      elastic:
+        condition: service_healthy
     volumes:
       # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
       # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
-      - /tmp/file.txt:/tmp/file.txt
+      - /tmp/hey:/tmp/hey
+      - ./logs/:/var/log/logs
     secrets:
       - elastic_password
       - logstash_password

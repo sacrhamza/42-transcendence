@@ -5,7 +5,7 @@ CREATE TABLE community (
     BIGSERIAL
     PRIMARY KEY,
 
-    name
+    community_name
     VARCHAR(100)
     UNIQUE
     NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE community (
     NOT NULL,
 
     creation_date
-    DATE 
+    DATE
     DEFAULT CURRENT_DATE
     NOT NULL,
 
@@ -33,3 +33,28 @@ CREATE TABLE community (
     REFERENCES users (id)
 
 );
+
+
+CREATE TABLE community_members (
+
+    members_since
+    TIMESTAMP WITH TIME ZONE
+    DEFAULT CURRENT_TIMESTAMP(2)
+    NOT NULL,
+
+    fk_community_id
+    BIGINT
+    NOT NULL,
+
+    fk_user_id
+    BIGINT
+    NOT NULL,
+
+    FOREIGN KEY (fk_community_id)
+    REFERENCES community (id),
+
+    FOREIGN KEY (fk_user_id)
+    REFERENCES users (id),
+
+    PRIMARY KEY (fk_user_id, fk_community_id)
+)
