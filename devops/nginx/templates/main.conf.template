@@ -15,19 +15,21 @@ server {
         }
         return 403;
   }
-  
-
 
   location / {
     # proxy_pass http://frontend:4200;
-    # proxy_set_header Host $host;
     #index index.html;
     root /var/lib/data/browser/;
     try_files $uri  $uri/ /index.html; 
   }
 
   location ~ "^(/api/auth|/api/chat)" {
+    proxy_set_header Host $host;
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
+  }
+
+  location ~ "^(/api/friends|/api/communities|/api/posts|/api/votes|/api/comments|/api/docs)" {
+   proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
   }
 
   location /api/ws/ {
@@ -36,9 +38,6 @@ server {
     proxy_set_header Connection "upgrade";
   }
 
-  location ~ "^(/api/friends)" {
-   proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
-  }
 
-# here add grafana and prometheus and kibana 
+# NOTE: here add grafana and prometheus and kibana 
 }

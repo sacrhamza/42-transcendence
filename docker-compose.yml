@@ -18,13 +18,13 @@ services:
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
-    # depends_on:
-    #   fastapi_backend:
-    #     condition: service_started
-    #   frontend:
-    #     condition: service_completed_successfully
-    #   nestjs_backend:
-    #     condition: service_started
+    depends_on:
+      fastapi_backend:
+        condition: service_started
+      frontend:
+        condition: service_completed_successfully
+      nestjs_backend:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -42,7 +42,7 @@ services:
 
   nestjs_backend:
     container_name: nestjs-backend
-    build: ./backend/business-logic/
+    build: ./backend/nestjs-backend/
     depends_on:
       postgresql:
         condition: service_healthy
@@ -54,7 +54,6 @@ services:
     environment:
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PORT: "${POSTGRES_PORT:?}"
-      INTERNAL_API_KEY: 'test'
       REDIS_PORT: "${REDIS_PORT:?}"
       SMTP_HOST: "mail_server" 
       SMTP_PORT: "${SMTP_PORT}" 
@@ -62,9 +61,9 @@ services:
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
-      INTRA_CALLBACK: "${INTRA_CALLBACK:?INTRA_CALLBACK is required}"
+      INTRA_CALLBACK: "${INTRA_CALLBACK:?}"
       NESTJS_PORT: "${NESTJS_PORT}"
-      NEST_URL: "${NEST_URL}"
+      FRONTEND_URL: "${FRONTEND_URL:?}"
     secrets:
       - suf_user
       - suf_password

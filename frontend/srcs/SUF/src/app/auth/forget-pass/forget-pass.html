@@ -12,6 +12,10 @@
       <p class="w-full text-sm mt-3 mb-5">{{ 'forgetPass.description' | translate }}</p>
     </header>
 
+    <div class="mb-5">
+        <app-notify-message/>
+    </div>
+  
     <form [formGroup]="forgetPassForm" (ngSubmit)="onSubmit()">
       @let emailControl = forgetPassForm.controls.email;
 

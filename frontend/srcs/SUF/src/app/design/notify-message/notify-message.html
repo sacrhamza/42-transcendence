@@ -1,0 +1,15 @@
+@if (notifications.notification(); as notification) {
+  <div
+    class="notification animate-slide-in-right"
+    [class.success]="notification.type === 'success'"
+    [class.error]="notification.type === 'error'"
+    [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
+    [attr.aria-live]="notification.type === 'error' ? 'assertive' : 'polite'"
+    aria-atomic="true"
+  >
+    <p>{{ notification.message }}</p>
+    <button type="button" aria-label="Dismiss notification" (click)="notifications.dismiss()">
+      &times;
+    </button>
+  </div>
+}

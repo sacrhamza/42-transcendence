@@ -11,7 +11,9 @@
       <h1 id="reset-pass-title" class="w-full text-5xl font-bold mt-5">{{ 'resetPass.title' | translate }}</h1>
       <p class="w-full text-sm mt-3 mb-5">{{ 'resetPass.description' | translate }}</p>
     </header>
-
+    <div class="mb-5">
+        <app-notify-message/>
+    </div>
     <form [formGroup]="resetPassForm" (ngSubmit)="onSubmit()">
       @let passwordControl = resetPassForm.controls.password;
       @let confirmPasswordControl = resetPassForm.controls.confirmPassword;
