@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser';
 
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { resolve } from 'node:path';
+// import { resolve } from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -18,9 +18,10 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.useStaticAssets(resolve(process.env.UPLOAD_DIR || './uploads'), {
-    prefix: '/uploads',
-  });
+  // app.useStaticAssets(resolve(process.env.UPLOAD_DIR || './uploads'), {
+  //   prefix: '/uploads',
+  // });
+  
   // for test our apis with simple interface
   const swagger = new DocumentBuilder().setVersion('1.0').build();
   const documentation = SwaggerModule.createDocument(app, swagger);
