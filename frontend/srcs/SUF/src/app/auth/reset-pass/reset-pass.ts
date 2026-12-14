@@ -61,7 +61,7 @@ export class ResetPass {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-          this.notification.showError(error.error.message, 6000);
+          this.notification.showError((error.error.message || 'An error occurred while resetting the password.'), 6000);
         },
       });
     }
