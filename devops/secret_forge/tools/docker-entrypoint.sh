@@ -4,6 +4,7 @@ services=(
   prometheus
   nginx_exporter
   postgres_exporter
+  node_exporter
 )
 
 

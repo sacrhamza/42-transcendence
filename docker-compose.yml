@@ -189,6 +189,8 @@ services:
       - nginx_exporter_password
       - postgres_exporter_user
       - postgres_exporter_password
+      - node_exporter_user
+      - node_exporter_password
 
 
   nginx_exporter:
@@ -259,13 +261,21 @@ services:
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
-  # node-exporter:
-  #   container_name: node-exporter
-  #   image: prom/node-exporter:v1.13.1-distroless
-  #   volumes:
-  #     - '/:/host:ro,rslave'
-  #   command:
-  #     - --path.rootfs=/host
+  node_exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:v1.13.1-distroless
+    command:
+      - --web.config.file=/etc/node_exporter/web-config.yml
+      - --web.listen-address=:${NODE_EXPORTER_PORT:?}
+      - --path.rootfs=/host
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+    volumes:
+      - '/:/host:ro,rslae'
+      - ./web-config/node_exporter:/etc/node_exporter
+    ports:
+      - $NODE_EXPORTER_PORT:$NODE_EXPORTER_PORT
 
   prometheus:
     container_name: prometheus
@@ -484,6 +494,10 @@ secrets:
     file: ./secrets/42/intra_secret
   keystore_pass:
     file: ./secrets/logstash/keystore_pass
+  node_exporter_user:
+    file: ./secrets/node_exporter/node_exporter_user
+  node_exporter_password:
+    file: ./secrets/node_exporter/node_exporter_password
 
 
 volumes:

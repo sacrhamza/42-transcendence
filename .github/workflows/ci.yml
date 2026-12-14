@@ -2,7 +2,7 @@ name: Continuous Integration
 
 on:
   push:
-    branches: ['main']
+    branches: ['main','devops']
   pull_request:
     branches: ['main']
 
@@ -32,4 +32,16 @@ jobs:
 
       - name: build
         shell: bash
-        run: ./generate_env.sh && ./orch up
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+          ENVIRONMENT_SLUG: ${{ secrets.ENVIRONMENT_SLUG }}
+          PROJECT_ID: ${{ secrets.PROJECT_ID }}
+
+        # generate creds for services
+        run: ./generate_env.sh
+
+        # start all services
+        run: ./orch-d 
+
+        # check failed services
+        run: ./devops/tools/check_failed_services.sh

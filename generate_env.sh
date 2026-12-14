@@ -36,6 +36,7 @@ create_web_config_dirs() {
     prometheus
     nginx_exporter
     postgres_exporter
+    node_exporter
   )
   for service in "${services[@]}"
   do
@@ -70,6 +71,7 @@ setup_service_creds() {
   create_cred 'grafana' 'Janus'
   create_cred 'nginx_exporter' 'argus'
   create_cred 'postgres_exporter' 'pgnarok'
+  create_cred 'node_exporter' 'hamza'
   create_cred 'suf' 'suf'
   create_cred 'redis'
   create_cred 'logstash'

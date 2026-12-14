@@ -4,17 +4,32 @@ from infisical_sdk import InfisicalSDKClient
 import os
 from dotenv import dotenv_values
 from pathlib import Path
+import sys
 
 def main():
-    config = dotenv_values("secrets.txt")
-    
-    token = config.get('TOKEN')
-    project_id = config.get('PROJECT_ID')
-    environment_slug = config.get('ENVIRONMENT_SLUG')
+    environment_slug : str | None
+    token : str | None
+    project_id : str | None
+
+    try:
+        token = os.environ['TOKEN']
+        project_id = os.environ['PROJECT_ID']
+        environment_slug = os.environ['ENVIRONMENT_SLUG']
+        print("from env")
+    except KeyError as e:
+        config = dotenv_values("secrets.txt")
+        if not config:
+            print("error config is None")
+            sys.exit(20)
+        token = config.get('TOKEN')
+        project_id = config.get('PROJECT_ID')
+        environment_slug = config.get('ENVIRONMENT_SLUG')
+
     
     secret_path="/"
     if not token or not environment_slug or not project_id:
-        return 
+        print("creds are None")
+        sys.exit(20)
     
     client = InfisicalSDKClient(host="https://app.infisical.com", token=token)
     

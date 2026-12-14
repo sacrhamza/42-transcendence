@@ -20,4 +20,4 @@ receivers:
         content: 'discord.default.content = {{ template "discord.default.content" . }}| content test'
   - name: backend
     discord_configs:
-      - webhook_url: 
+      - webhook_url_file: /run/secrets/discord_webhook 
