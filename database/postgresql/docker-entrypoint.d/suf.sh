@@ -33,9 +33,6 @@ main() {
   suf_user=$(cat /run/secrets/suf_user)
   suf_password=$(cat /run/secrets/suf_password)
 
-  log "check env vars suf_user, suf_password"
-  : "${suf_user:?suf_user is required}"
-  : "${suf_password:?suf_password is required}"
 
   # export PGUSER because docker-entrypoint.sh file does not export it,
   # PGPASSWORD is exported so i don't need to reexport it (from docker-entrypoint.sh)
