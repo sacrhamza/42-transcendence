@@ -33,3 +33,23 @@ CREATE TABLE community (
     REFERENCES users (id)
 
 );
+
+
+CREATE TABLE community_members (
+
+    fk_community_id
+    BIGINT
+    NOT NULL,
+
+    fk_user_id
+    BIGINT
+    NOT NULL,
+
+    FOREIGN KEY (fk_community_id)
+    REFERENCES community (id),
+
+    FOREIGN KEY (fk_user_id)
+    REFERENCES users (id),
+
+    PRIMARY KEY (fk_user_id, fk_community_id)
+)

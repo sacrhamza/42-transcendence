@@ -61,15 +61,6 @@ CREATE TABLE comments (
     BIGSERIAL
     PRIMARY KEY,
 
-    body
-    TEXT
-    NOT NULL,
-
-    post_time
-    TIMESTAMP WITH TIME ZONE
-    DEFAULT CURRENT_TIMESTAMP(2)
-    NOT NULL,
-
     fk_post_id
     BIGINT
     NOT NULL,

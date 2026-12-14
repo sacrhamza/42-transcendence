@@ -128,9 +128,6 @@ CREATE TABLE peer_requests (
     FOREIGN KEY (fk_recipient_id)
     REFERENCES users (id),
 
-    CONSTRAINT chk_user_order
-    CHECK (fk_sender_id < fk_recipient_id),
-
     PRIMARY KEY (fk_sender_id, fk_recipient_id)
 );
 
