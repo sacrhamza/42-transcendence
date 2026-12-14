@@ -1,7 +1,6 @@
 from typing import Annotated
 
 from crud import friend_crud
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, status
 from schemas.friend_schema import (
@@ -11,10 +10,12 @@ from schemas.friend_schema import (
 )
 from sqlalchemy.orm import Session
 
+from database import get_db
+
 router = APIRouter(prefix="/api/friends", tags=["Friends"])
 
 
-@router.get("/", response_model=list[PeerResponse])
+@router.get("", response_model=list[PeerResponse])
 def list_friends(
     current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],

@@ -4,7 +4,7 @@ from routers import community_router, friend_router, post_router
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
-app = FastAPI(title="ft_transcendence FastAPI Backend")
+app = FastAPI(title="ft_transcendence FastAPI Backend", docs_url="/docs", root_path="/api/docs")
 
 
 @app.exception_handler(IntegrityError)

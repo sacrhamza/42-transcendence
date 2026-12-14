@@ -18,12 +18,12 @@ services:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
     depends_on:
-      # fastapi_backend:
-      #   condition: service_started
-      nestjs_backend:
-        condition: service_started
-      frontend:
-        condition: service_completed_successfully
+        fastapi_backend:
+         condition: service_started
+        nestjs_backend:
+         condition: service_started
+        frontend:
+          condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -123,7 +123,7 @@ services:
     secrets:
       - redis_password
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:6378:6378"
 
 
   postgresql:
