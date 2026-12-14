@@ -38,10 +38,4 @@ jobs:
           PROJECT_ID: ${{ secrets.PROJECT_ID }}
 
         # generate creds for services
-        run: ./generate_env.sh
-
-        # start all services
-        run: ./orch-d 
-
-        # check failed services
-        run: ./devops/tools/check_failed_services.sh
+        run: ./generate_env.sh && ./orch-d && ./devops/tools/check_failed_services.sh
