@@ -37,6 +37,11 @@ CREATE TABLE community (
 
 CREATE TABLE community_members (
 
+    members_since
+    TIMESTAMP WITH TIME ZONE
+    DEFAULT CURRENT_TIMESTAMP(2)
+    NOT NULL,
+
     fk_community_id
     BIGINT
     NOT NULL,
