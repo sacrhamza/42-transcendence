@@ -71,11 +71,15 @@ export class Register {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-          this.notification.showError(error.message, 6000);
+          this.notification.showError(error.error.message,6000);
         }
       });
     }
     else
       this.notification.showError('Please fill in all fields correctly.', 6000);
+  }
+  
+  onLoginWith42(): void {
+    this.auth.loginWith42();
   }
 }

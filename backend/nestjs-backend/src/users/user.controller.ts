@@ -2,22 +2,32 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
   Patch,
+  Query,
   Req,
+  Res,
   UnauthorizedException,
   UseGuards,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
 import { UsersService } from './user.service.js';
-// import type { Request } from 'express';
+import type { Response } from 'express';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
 import type { AuthRequest } from '../common/types/auth-request.type.js';
 import { ProfileResponse } from '../common/types/profile-response.type.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
+import { ChangePasswordDto } from '../dto/change-password.dto.js';
+import { SearchUserDto } from '../dto/serchUser.dto.js';
+
+import { Post, UseInterceptors, UploadedFile } from '@nestjs/common';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+import { avatarUploadConfig } from '../common/config/avatar-upload.config.js';
 
 @Controller('api/user')
 @UsePipes(
@@ -52,6 +62,16 @@ export class UserController {
     };
   }
 
+  @Get('profile/search')
+  @UseGuards(AuthenticationGuard)
+  async searchUsers(@Req() req: AuthRequest, @Query() data: SearchUserDto) {
+    const userId = req.user?.id;
+
+    if (!userId) throw new UnauthorizedException('User not authenticated');
+
+    return await this.usersService.searchUsers(BigInt(userId), data.username);
+  }
+
   @Get('profile/:id')
   @UseGuards(AuthenticationGuard)
   async getProfileById(@Param('id') id: string): Promise<ProfileResponse> {
@@ -76,6 +96,28 @@ export class UserController {
     };
   }
 
+  // uplode image ...
+
+  @Post('profile/me/avatar')
+  @UseGuards(AuthenticationGuard)
+  @UseInterceptors(FileInterceptor('file', avatarUploadConfig))
+  async uploadAvatar(
+    @Req() req: AuthRequest,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    if (!file) {
+      throw new BadRequestException('Image is required');
+    }
+
+    return await this.usersService.uploadOwnAvatar(BigInt(userId), file);
+  }
+
   @Patch('profile/me')
   @UseGuards(AuthenticationGuard)
   async updateProfile(@Req() req: AuthRequest, @Body() data: UpdateProfileDto) {
@@ -86,5 +128,47 @@ export class UserController {
     }
 
     return await this.usersService.updateProfile(BigInt(userId), data);
+  }
+
+  // chnage password user-connected
+  @Patch('password')
+  @UseGuards(AuthenticationGuard)
+  async changePassword(
+    @Req() req: AuthRequest,
+    @Body() data: ChangePasswordDto,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    return this.usersService.changePassword(BigInt(userId), data);
+  }
+
+  // delete user ...
+  @Delete('profile/me')
+  @UseGuards(AuthenticationGuard)
+  async deleteAccount(
+    @Req() req: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+
+    const result = await this.usersService.deleteAccount(BigInt(userId));
+
+    res.clearCookie('access_token', {
+      path: '/',
+    });
+
+    res.clearCookie('refresh_token', {
+      path: '/api/auth',
+    });
+
+    return result;
   }
 }

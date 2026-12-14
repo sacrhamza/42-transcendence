@@ -5,6 +5,7 @@
 # and load it as a keystore and use it in yml file
 
 set -ue -o pipefail
+set -x
 
 
 # print in stderr
@@ -76,11 +77,11 @@ main() {
   then
     log 'try to create keystore'
     "$logstash_bin_dir"/logstash-keystore create
+    log 'create keystore'
   fi
 
 
   set_setting "ELASTIC_PASSWORD" "${elastic_password}"
- 
   exec "$@"
 }
 

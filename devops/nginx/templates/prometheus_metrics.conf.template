@@ -1,5 +1,9 @@
 server {
+  access_log /var/log/nginx/access.log;
+  error_log /var/log/nginx/error.log;
+
 	listen $NGINX_STUB_STATUS_PORT;
+
 	location $NGINX_STUB_STATUS {
    stub_status on;
 	}

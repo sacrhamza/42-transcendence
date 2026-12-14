@@ -20,6 +20,7 @@ import { UseGuards } from '@nestjs/common';
 import { WsAuthenticationGuard } from '../guards/ws-authentication.guard.js';
 import { ChatService } from './chat.service.js';
 import { OnEvent } from '@nestjs/event-emitter';
+import { PresenceService } from './presence.service.js';
 
 @WebSocketGateway({
   path: '/api/ws/',
@@ -41,6 +42,7 @@ export class ChatGateway
     private readonly jwtservice: JwtService,
     private readonly secretservice: SecretsService,
     private readonly chatservice: ChatService,
+    private readonly presenceService: PresenceService,
   ) {}
   @WebSocketServer()
   server: Server;
@@ -101,53 +103,67 @@ export class ChatGateway
       console.log('Timer cleared:', client.id);
     });
 
+    // check if this fisrt conection of user for nety her friends
+    const userId = client.data.user.user_id;
+    const wasOnline = this.presenceService.isUserOnline(this.server, userId);
     await client.join(`user:${client.data.user.user_id}`);
     await client.join(`session:${client.data.user.session_id}`);
-    // console.log('User ID:', client.data.user.user_id);
-    // console.log('Socket ID:', client.id);
-    // console.log('Rooms:', client.rooms);
 
-    // client.on('disconnecting', (reason) => {
-    //   console.log('DISCONNECTING:', {
-    //     socket_id: client.id,
-    //     reason: reason,
-    //     rooms: [...client.rooms],
-    //   });
-    // });
+    // send noty for all peers of this users !
+    if (!wasOnline) {
+      try {
+        await this.presenceService.notifyPeers(this.server, userId);
+      } catch (error) {
+        console.error('Presence snapshot failed:', error);
+      }
+    }
+
+    // Send current presence of all peers to the new socket
+    try {
+      const snapshot = await this.presenceService.getPresenceSnapshot(
+        this.server,
+        userId,
+      );
+
+      if (client.connected) {
+        client.emit('presence.snapshot', snapshot);
+      }
+    } catch (error) {
+      console.error('Presence snapshot failed:', error);
+    }
   }
 
-  /*
+  async handleDisconnect(client: Socket): Promise<void> {
+    const userId = client.data.user.user_id;
 
-  2 ways:
-  1. Database oriented;
-    - LISTEN, NOTIFY SQL commands for realtime communication and event based responses on the database layer.
-  2. In-memory cache
-    - Create a string[], containing all online users.
-    - On connection insert to the array.
-    - On disconnect remove from the array.
-    - Open a websocket to connected users to poll for connectivity and detect disconnection.
-    - On user A connection, find all friends, and use their already established websocket connection to inform of A becoming online / offline. 
+    const isOnline = this.presenceService.isUserOnline(this.server, userId);
 
-
-  */
-
-  handleDisconnect(client: Socket): void {
-    console.log('DISCONNECTED:', {
-      socket_id: client.id,
-      user_id: client.data.user?.user_id,
-      session_id: client.data.user?.session_id,
-    });
+    if (!isOnline) {
+      try {
+        await this.presenceService.notifyPeers(this.server, userId);
+      } catch (error) {
+        console.error('Presence notification failed:', error);
+      }
+    }
   }
 
+  // listing to events that other service send to the chat getway !
   @OnEvent('session.revoked')
   handleSessionRevoked(payload: { session_id: bigint }): void {
     // console.log('Session revoked:', payload.session_id);
     const room = `session:${payload.session_id}`;
-    console.log('Session revoked:', payload.session_id);
+    // console.log('Session revoked:', payload.session_id);
 
-    console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
+    // console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
 
     this.server.in(`session:${payload.session_id}`).disconnectSockets(true);
+  }
+
+  @OnEvent('user.deleted')
+  handleUserDeleted(payload: { user_id: bigint }): void {
+    const room = `user:${payload.user_id}`;
+
+    this.server.in(room).disconnectSockets(true);
   }
 
   // event for send a message !

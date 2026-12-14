@@ -321,11 +321,10 @@ export class AuthService {
   // service for the generate and send resetPassword email ...
   async forgotPassword(email: string, baseUrl: string) {
     const check_user = await this.userservice.findByEmail(email);
-    if (!check_user)
+    if (!check_user || check_user.users.deleted)
       throw new NotFoundException(
         'No account found. Check your email address and try again.',
       );
-
     // create a service that generate a token in the redis
     await this.emailverification.createPendingForgotPassword(
       check_user.mail,
@@ -339,7 +338,8 @@ export class AuthService {
     if (!newPassword) throw new BadRequestException('New password is required');
     const email = await this.emailverification.verifyForgotPasswordToken(token);
     const user = await this.userservice.findByEmailForAuth(email);
-    if (!user) throw new NotFoundException('User not found');
+    if (!user || user.users.deleted)
+      throw new NotFoundException('User not found');
 
     const is_same_password = await bcrypt.compare(newPassword, user.passwd);
     if (is_same_password)
