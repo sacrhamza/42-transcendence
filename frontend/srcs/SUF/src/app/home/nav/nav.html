@@ -1,0 +1,37 @@
+<nav class="h-[var(--navbar-height-sm)] lg:h-[var(--navbar-height-lg)] min-w-fit flex items-center justify-between p-1 lg:p-3 bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+		<!-- Left side -->
+		<div class="flex items-center gap-2 lg:gap-4">
+			<a routerLink="/profile" class="flex items-center gap-2 min-w-0 cursor-pointer">
+				<img src="assets/testprofile.jpg" alt="Profile" class="w-10 h-10 rounded-full border border-[var(--border-color)] shrink-0" />
+
+				<p class="text-sm truncate w-16">
+					Username
+				</p>
+			</a>
+			<!-- Logout button -->
+			<button class=" text-[var(--warning-color)]" [attr.aria-label]="'Logout'">
+				<i class="fa-solid fa-right-from-bracket"></i>
+			</button>
+			<!-- Desktop language switcher -->
+			<div class="hidden lg:block">
+				<app-lang-switcher></app-lang-switcher>
+			</div>
+		</div>
+
+		<!-- Right side -->
+		<div class="flex items-center gap-2 lg:gap-4">
+
+			<!-- Desktop controls -->
+			<div class="flex items-center gap-4">
+				<app-theme-switcher></app-theme-switcher>
+				<a routerLink="/home" class="cursor-pointer">
+					<img src="assets/SUF.png" title="Stack Under Flow" alt="Stack Under Flow" class="w-18" />
+				</a>
+				<button (click)="sidebar.toggleMobileSidebar()" title="Open menu" aria-label="Open menu"
+					class=" lg:hidden p-2 text-xl pointer">
+					<i class="fa-solid fa-ellipsis-vertical"></i>
+				</button>
+			</div>
+
+		</div>
+</nav>

@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.message-row {
+  display: flex;
+  width: 100%;
+}
+
+.message-row.sender {
+  justify-content: flex-end;
+}
+
+.message-row.receiver {
+  justify-content: flex-start;
+}
+
+.message-bubble {
+  max-width: min(75%, 32rem);
+  padding: 0.65rem 0.9rem;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.message-content {
+  margin: 0;
+}
+
+.message-time {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1;
+  text-align: end;
+  opacity: 0.75;
+}
+
+.sender .message-bubble {
+  border-end-end-radius: 0.25rem;
+  background: var(--primary-color);
+  color: var(--bg-primary);
+}
+
+.receiver .message-bubble {
+  border: 1px solid var(--border-color);
+  border-end-start-radius: 0.25rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}

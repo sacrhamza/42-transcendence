@@ -1,0 +1,10 @@
+@if (message) {
+  <div class="message-row" [class.sender]="isSender" [class.receiver]="!isSender">
+    <div class="message-bubble">
+      <p class="message-content">{{ message }}</p>
+      @if (sentAt) {
+        <time class="message-time">{{ sentAt | date:'short' }}</time>
+      }
+    </div>
+  </div>
+}
