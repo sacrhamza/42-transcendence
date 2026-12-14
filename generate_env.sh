@@ -83,8 +83,8 @@ setup_service_creds() {
   chmod 600 ./secrets/elastic/elastic_password
 
   mkdir -p ./secrets/kibana/tokens/
-
   mkdir -p ./logs/{nginx,redis,postgres}
+  chmod 777 ./logs/postgres/
 }
 
 setup_intra_creds() {
