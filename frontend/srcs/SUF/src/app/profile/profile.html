@@ -9,13 +9,13 @@
     <form [formGroup]="photoForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
       <div class="flex flex-col items-center gap-3 text-center">
         <img
-          [src]="photoPreviewUrl"
+          [src]="photoPreviewUrl() ?? userService.userData()?.photoUrl ?? 'assets/testprofile.jpg'"
           [attr.alt]="'profile.photo.currentAlt' | translate"
           class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
         />
         <div>
-          <h2 class="text-lg font-semibold">{{ 'profile.photo.title' | translate }}</h2>
-          <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.photo.description' | translate }}</p>
+          <h2 class="text-lg font-semibold">{{ userService.userData()?.username }}</h2>
+          <p class="text-sm text-[var(--text-secondary)]">{{ userService.userData()?.bio }}</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@
             id="profile-username"
             type="text"
             autocomplete="username"
-            [placeholder]="'profile.details.usernamePlaceholder' | translate"
+            [placeholder]="userService.userData()?.username ?? ''"
             formControlName="username"
             required
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)] "
@@ -90,7 +90,7 @@
           {{ 'profile.details.bio' | translate }}
           <textarea
             id="profile-bio"
-            [placeholder]="'profile.details.bioPlaceholder' | translate"
+            [placeholder]="userService.userData()?.bio ?? ''"
             formControlName="bio"
             minlength="5"
             maxlength="100"

@@ -19,30 +19,6 @@ export const routes: Routes = [
     redirectTo: 'home',
   },
   {
-    path: 'home',
-    component: Home,
-  },
-  {
-    path: 'community',
-    component: Home,
-    children: [{ path: '', component: Community }],
-  },
-  {
-    path: 'friends',
-    component: Home,
-    children: [{ path: '', component: Friends }],
-  },
-  {
-    path: 'messages',
-    component: Home,
-    children: [{ path: '', component: Messages }],
-  },
-  {
-    path: 'profile',
-    component: Home,
-    children: [{ path: '', component: Profile }],
-  },
-  {
     path: 'login',
     component: Login,
     canActivate: [guestGuard],
@@ -67,11 +43,31 @@ export const routes: Routes = [
     component: VerifyEmail,
     canActivate: [guestGuard],
   },
-  // { 
-  //   path: '',
-  //   canActivate: [authGuard], 
-  //   children: [
-  //     { path: 'home', component: Home }
-  //   ]
-  // },
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: 'home', component: Home },
+      {
+        path: 'community',
+        component: Home,
+        children: [{ path: '', component: Community }],
+      },
+      {
+        path: 'friends',
+        component: Home,
+        children: [{ path: '', component: Friends }],
+      },
+      {
+        path: 'messages',
+        component: Home,
+        children: [{ path: '', component: Messages }],
+      },
+      {
+        path: 'profile',
+        component: Home,
+        children: [{ path: '', component: Profile }],
+      },
+    ]
+  },
 ];

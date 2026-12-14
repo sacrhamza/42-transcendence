@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -6,9 +6,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Router } from '@angular/router';
 import { imageFileValidator } from '../validators/image-file.validator';
 import { passwordMatchValidator } from '../validators/password-match.validator';
 import { passwordRulesValidator } from '../validators/password.validator';
+import {
+  ChangePasswordRequest,
+  UpdateProfileRequest,
+  UserService,
+} from '../services/user-service';
+import { NotificationService } from '../services/notification';
 
 @Component({
   imports: [ReactiveFormsModule, TranslatePipe],
@@ -17,6 +24,10 @@ import { passwordRulesValidator } from '../validators/password.validator';
   templateUrl: './profile.html',
 })
 export class Profile implements OnDestroy {
+  readonly notification = inject(NotificationService);
+  readonly userService = inject(UserService);
+  readonly router = inject(Router);
+
   readonly photoForm = new FormGroup({
     photo: new FormControl<File | null>(null, {
       validators: [Validators.required, imageFileValidator],
@@ -68,7 +79,7 @@ export class Profile implements OnDestroy {
     }),
   });
 
-  photoPreviewUrl = 'assets/testprofile.jpg';
+  readonly photoPreviewUrl = signal<string | null>(null);
   private photoPreviewObjectUrl: string | null = null;
 
   onPhotoSelected(event: Event): void {
@@ -83,11 +94,11 @@ export class Profile implements OnDestroy {
       this.photoPreviewObjectUrl = null;
     }
 
-    this.photoPreviewUrl = 'assets/testprofile.jpg';
+    this.photoPreviewUrl.set(null);
 
     if (file && file.type.startsWith('image/')) {
       this.photoPreviewObjectUrl = URL.createObjectURL(file);
-      this.photoPreviewUrl = this.photoPreviewObjectUrl;
+      this.photoPreviewUrl.set(this.photoPreviewObjectUrl);
     }
   }
 
@@ -96,4 +107,59 @@ export class Profile implements OnDestroy {
       URL.revokeObjectURL(this.photoPreviewObjectUrl);
     }
   }
+
+  onSubmitPhoto(): void {
+    if (this.photoForm.valid) {
+      const file = this.photoForm.controls.photo.value;
+      if (file) {
+        this.userService.uploadAvatar(file).subscribe({
+          next: (response) => {
+            this.notification.showSuccess('Profile picture updated successfully.');
+            this.photoPreviewUrl.set(response.profileImage);
+          },
+          error: (error) => {
+            this.notification.showSuccess(error.error.message,6000);
+          },
+        });
+      }
+    }
+  }
+
+  onSubmitProfile(): void {
+    if (this.profileForm.valid)
+    {
+      const data : UpdateProfileRequest = 
+      {
+        username: this.profileForm.getRawValue().username,
+        bio: this.profileForm.getRawValue().bio,
+
+      }
+      this.userService.updateProfile(data);
+    }
+  }
+
+  onSubmitPassword(): void {
+    if (this.passwordForm.valid) {
+      const data : ChangePasswordRequest = 
+      {
+        currentPassword: this.passwordForm.getRawValue().currentPassword,
+        newPassword: this.passwordForm.getRawValue().password,
+      };
+      this.userService.changePassword(data);
+    }
+  }
+
+  onSubmitDeleteAccount(): void {
+    if (this.deleteAccountForm.valid) {
+      this.userService.deleteAccount().subscribe({
+        next: async (response) => {
+          await this.router.navigate(['/login']);
+          this.notification.showSuccess(response.message);
+        },
+        error: (error) => {
+          this.notification.showError(error.error.message, 6000);
+        },
+      });
+  }
+}
 }
