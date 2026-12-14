@@ -138,20 +138,6 @@ create_kibana_token() {
   fi
 }
 
-change_logstach_password() {
-  local logstash_password_file logstash_password
-
-  logstash_password_file='/run/secrets/logstash_password'
-  logstash_password=$(get_cred "${logstash_password_file}")
-
-  log "try to change logstash password"
-
-  send_request POST "${elastic_host}/_security/user/logstash_system/_password" "{\"password\": \"${logstash_password}\"}"
-
-  log "logstash password changed successfully"
-}
-
-
 main() {
   local cred_dir user_password_pair \
     elastic_host elastic_password elastic_password_file
@@ -168,7 +154,6 @@ main() {
   elastic_host="http://elastic:${ELASTIC_PORT}"
 
   create_kibana_token
-  change_logstach_password
 }
 
 
