@@ -20,6 +20,7 @@ import { UseGuards } from '@nestjs/common';
 import { WsAuthenticationGuard } from '../guards/ws-authentication.guard.js';
 import { ChatService } from './chat.service.js';
 import { OnEvent } from '@nestjs/event-emitter';
+import { PresenceService } from './presence.service.js';
 
 @WebSocketGateway({
   path: '/api/ws/',
@@ -41,6 +42,7 @@ export class ChatGateway
     private readonly jwtservice: JwtService,
     private readonly secretservice: SecretsService,
     private readonly chatservice: ChatService,
+    private readonly presenceService: PresenceService,
   ) {}
   @WebSocketServer()
   server: Server;
@@ -101,27 +103,48 @@ export class ChatGateway
       console.log('Timer cleared:', client.id);
     });
 
+    // check if this fisrt conection of user for nety her friends
+    const userId = client.data.user.user_id;
+    const wasOnline = this.presenceService.isUserOnline(this.server, userId);
     await client.join(`user:${client.data.user.user_id}`);
     await client.join(`session:${client.data.user.session_id}`);
-    // console.log('User ID:', client.data.user.user_id);
-    // console.log('Socket ID:', client.id);
-    // console.log('Rooms:', client.rooms);
 
-    // client.on('disconnecting', (reason) => {
-    //   console.log('DISCONNECTING:', {
-    //     socket_id: client.id,
-    //     reason: reason,
-    //     rooms: [...client.rooms],
-    //   });
-    // });
+    // send noty for all peers of this users !
+    if (!wasOnline) {
+      try {
+        await this.presenceService.notifyPeers(this.server, userId);
+      } catch (error) {
+        console.error('Presence snapshot failed:', error);
+      }
+    }
+
+    // Send current presence of all peers to the new socket
+    try {
+      const snapshot = await this.presenceService.getPresenceSnapshot(
+        this.server,
+        userId,
+      );
+
+      if (client.connected) {
+        client.emit('presence.snapshot', snapshot);
+      }
+    } catch (error) {
+      console.error('Presence snapshot failed:', error);
+    }
   }
 
-  handleDisconnect(client: Socket): void {
-    console.log('DISCONNECTED:', {
-      socket_id: client.id,
-      user_id: client.data.user?.user_id,
-      session_id: client.data.user?.session_id,
-    });
+  async handleDisconnect(client: Socket): Promise<void> {
+    const userId = client.data.user.user_id;
+
+    const isOnline = this.presenceService.isUserOnline(this.server, userId);
+
+    if (!isOnline) {
+      try {
+        await this.presenceService.notifyPeers(this.server, userId);
+      } catch (error) {
+        console.error('Presence notification failed:', error);
+      }
+    }
   }
 
   // listing to events that other service send to the chat getway !

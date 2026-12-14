@@ -33,9 +33,6 @@ main() {
   suf_user=$(cat /run/secrets/suf_user)
   suf_password=$(cat /run/secrets/suf_password)
 
-  log "check env vars suf_user, suf_password"
-  : "${suf_user:?suf_user is required}"
-  : "${suf_password:?suf_password is required}"
 
   # export PGUSER because docker-entrypoint.sh file does not export it,
   # PGPASSWORD is exported so i don't need to reexport it (from docker-entrypoint.sh)
@@ -48,16 +45,6 @@ main() {
   # for example: backend does not need to delete a database or table REVOKE
   # for now i think it needs: SELECT, DELETE, UPDATE, CONNECT
   # NOTE: single quotes for values, and double quotes for columns,user names, databases and so on;
-  #
-  # log "create suf user and grant privileges on database ${POSTGRES_DB}"
-  # psql -v ON_ERROR_STOP=1 --no-password --no-psqlrc -c \
-  #   "CREATE USER \"${suf_user}\" WITH PASSWORD '${suf_password}';
-  #   GRANT ALL PRIVILEGES ON DATABASE \"${POSTGRES_DB}\" TO \"${suf_user}\";
-  #   GRANT ALL PRIVILEGES ON SCHEMA public TO \"${suf_user}\";
-  #   GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public to \"${suf_user}\";
-  #   GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO \"${suf_user}\";
-  #   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO suf;
-  #   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO suf;"
 
   log "create suf user and grant privileges on database ${POSTGRES_DB}"
   # first create user '$suf_user'
@@ -73,7 +60,6 @@ main() {
     -- future tables
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO suf;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON SEQUENCES TO suf;"
-
 }
 
 main "$@"

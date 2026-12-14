@@ -11,4 +11,4 @@ fi
 # TODO: check  password
 redis_password=$(cat "${redis_password_file}")
 
-exec redis-server --port "${REDIS_PORT}" --requirepass "${redis_password}"
+exec redis-server /home/redis/redis.conf --port "${REDIS_PORT}" --requirepass "${redis_password}"

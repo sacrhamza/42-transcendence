@@ -34,6 +34,26 @@ The sender gets the ack; the receiver gets receiveMessage. Offline receivers can
 
 Keep IDs as strings, deduplicate by persisted message ID, render content as text and refresh history after reconnecting. There is no missed-event replay or delivery/read receipt.
 
+## presence.snapshot
+
+**Server → Client.** Sent automatically to each newly connected socket with the current online/offline status of its user's non-deleted peers. The payload is an array; users without peers receive `[]`.
+
+```json
+[{"userId":"102","online":true},{"userId":"103","online":false}]
+```
+
+Replace the local presence map on each snapshot. See the [presence integration guide](WEBSOCKET_FOR_PEERS_EVENTS.md) for lifecycle rules and a frontend example.
+
+## presence.updated
+
+**Server → Client.** Sent to all connected sockets of a user's peers when the first socket connects or the last socket disconnects. Additional tabs/devices do not cause an offline transition while another socket remains connected.
+
+```json
+{"userId":"102","online":true}
+```
+
+`userId` is a string; `online` is a boolean. Update that user's entry in the local presence map. No acknowledgement is required for either presence event, and no client event exists to set or query status.
+
 ## auth_expired
 
 **Server → Client.** The connected socket's access token expired. No acknowledgement required.
@@ -135,4 +155,4 @@ socket.connect();
 
 Refresh 401 requires login; other failures need an explicit retry/error state. Share the refresh promise with HTTP callers to avoid competing rotations. Register listeners once. Before logout, set signedOut=true, wait for any refresh, disconnect and call HTTP logout. Do not automatically reconnect on every server disconnect. The access-token-after-logout limitation is documented once in [REST logout](API_ENDPOINTS.md#post-apiauthlogout).
 
-`session.revoked` and `user.deleted` are internal to the backend, not client Socket.IO events. No room-join, typing, presence, group-chat or socket-refresh event exists.
+`session.revoked` and `user.deleted` are internal to the backend, not client Socket.IO events. Presence is pushed through `presence.snapshot` and `presence.updated`. No room-join, typing, group-chat or socket-refresh event exists.

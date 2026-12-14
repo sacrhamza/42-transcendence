@@ -1,6 +1,6 @@
 # Project structure
 
-[REST endpoints](API_ENDPOINTS.md) · [Socket.IO events](WEBSOCKET_EVENTS.md)
+[REST endpoints](API_ENDPOINTS.md) · [Chat Socket.IO events](WEBSOCKET_FOR_CHAT_EVENTS.md) · [Peer presence events](WEBSOCKET_FOR_PEERS_EVENTS.md)
 
 Complete NestJS project tree, excluding node_modules, dist, generated Prisma files and temporary artifacts. Descriptions refer to the current files; placeholders are not implemented features.
 
@@ -25,7 +25,8 @@ backend/nestjs-backend/
 │   └── schema.prisma                     # Tables, relations and client generator
 ├── docs/                                 # Team integration reference
 │   ├── API_ENDPOINTS.md                  # REST inputs, outputs and errors
-│   ├── WEBSOCKET_EVENTS.md               # Socket.IO contracts and connection example
+│   ├── WEBSOCKET_FOR_CHAT_EVENTS.md      # Socket.IO contracts and connection example
+│   ├── WEBSOCKET_FOR_PEERS_EVENTS.md     # Peer presence lifecycle and frontend example
 │   └── PROJECT_STRUCTURE.md              # This file
 ├── src/                                  # Application source
 │   ├── main.ts                           # Bootstrap, cookies, CORS, public uploads and Swagger

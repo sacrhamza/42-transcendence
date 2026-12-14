@@ -6,6 +6,8 @@ web-config/
 data/
 secrets.txt
 
+logs-examples/
+
 # Keep the business-logic manual API test plans in version control.
 !/backend/business-logic/tests/
 /backend/business-logic/tests/*
@@ -190,7 +192,7 @@ pyrightconfig.json
 
 ### react ###
 .DS_*
-logs
+logs/
 **/*.backup.*
 **/*.back.*
 

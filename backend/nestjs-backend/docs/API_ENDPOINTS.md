@@ -1,8 +1,43 @@
 # REST endpoints
 
-[Socket.IO events](WEBSOCKET_EVENTS.md) · [Project files](PROJECT_STRUCTURE.md)
+[Chat Socket.IO events](WEBSOCKET_FOR_CHAT_EVENTS.md) · [Peer presence events](WEBSOCKET_FOR_PEERS_EVENTS.md) · [Project files](PROJECT_STRUCTURE.md)
 
 Use the configured backend origin. Nest listens on `NESTJS_PORT`, default 3000; public proxy ports may differ. JSON requests use `Content-Type: application/json`. Browser requests use `credentials: 'include'`; tokens are HttpOnly cookies, not response JSON or bearer headers. IDs are decimal strings. Unless listed, body, path and query parameters are **none**.
+
+Avatar upload uses **multipart/form-data**, not JSON: [POST /api/user/profile/me/avatar](#post-apiuserprofilemeavatar), with one image in the **`file`** field. Display the returned `profileImage` through [GET /uploads/:filename](#get-uploadsfilename), outside `/api`.
+
+For cross-origin browser calls, the backend allows the `FRONTEND_URL` origin (default `https://localhost:8000`) with credentials. The login cookies are Secure and SameSite=Strict; use HTTPS and an origin setup that permits those cookies.
+
+## Endpoint index
+
+The four controllers declare 20 REST routes. Static image serving and Swagger are registered separately in `main.ts` and are included below. There is no global `/api` prefix: each controller declares its own path.
+
+| Method | Path | Authentication | Purpose |
+| --- | --- | --- | --- |
+| POST | [/api/auth/register](#post-apiauthregister) | None | Request registration email |
+| POST | [/api/auth/verify-email](#post-apiauthverify-email) | Verification token in body | Create the verified account |
+| POST | [/api/auth/login](#post-apiauthlogin) | Email/password | Set login cookies |
+| GET | [/api/auth/me](#get-apiauthme) | Access cookie | Check access-token validity |
+| POST | [/api/auth/refresh](#post-apiauthrefresh) | Refresh cookie | Rotate tokens |
+| POST | [/api/auth/logout](#post-apiauthlogout) | Optional refresh cookie | Log out the current session |
+| GET | [/api/auth/42](#get-apiauth42) | None | Start 42 OAuth |
+| GET | [/api/auth/42/callback](#get-apiauth42callback) | Provider flow | Complete 42 OAuth |
+| POST | [/api/auth/forgot-password](#post-apiauthforgot-password) | None | Request password-reset email |
+| POST | [/api/auth/reset-password](#post-apiauthreset-password) | Reset token in body | Set a new password |
+| GET | [/api/chat/conversations](#get-apichatconversations) | Access cookie | List conversations |
+| GET | [/api/chat/conversations/:conversation_id/messages](#get-apichatconversationsconversation_idmessages) | Access cookie | Read message history |
+| GET | [/api/user/profile/me](#get-apiuserprofileme) | Access cookie | Read own profile |
+| GET | [/api/user/profile/search](#get-apiuserprofilesearch) | Access cookie | Search users by username |
+| GET | [/api/user/profile/:id](#get-apiuserprofileid) | Access cookie | Read a profile by ID |
+| POST | [/api/user/profile/me/avatar](#post-apiuserprofilemeavatar) | Access cookie | Upload/replace profile image |
+| PATCH | [/api/user/profile/me](#patch-apiuserprofileme) | Access cookie | Update username/bio |
+| PATCH | [/api/user/password](#patch-apiuserpassword) | Access cookie | Change password |
+| DELETE | [/api/user/profile/me](#delete-apiuserprofileme) | Access cookie | Delete own account |
+| GET | [/health](#get-health) | None | Check backend dependencies |
+| GET | [/uploads/:filename](#get-uploadsfilename) | None | Read an uploaded image |
+| GET | [/swagger](#swagger-documentation) | None | Open Swagger UI |
+| GET | [/swagger-json](#swagger-documentation) | None | Read OpenAPI JSON |
+| GET | [/swagger-yaml](#swagger-documentation) | None | Read OpenAPI YAML |
 
 ## Shared errors
 
@@ -34,7 +69,7 @@ Request account registration and a verification email. The account is not create
 - **Body:** `{"username":"chatreader","email":"reader@example.com","password":"<strong-password>"}`.
 - **202:** `{"message":"check your email"}`. No login cookies.
 
-Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace or full username substring. The DTO defines a character-length error saying 50 although its limit is 72; byte-length validation runs first and rejects oversized passwords.
+Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace or full username substring. The DTO's character-length error is `Password must be at most 72 characters`; byte-length validation runs first and rejects oversized passwords.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
@@ -233,7 +268,7 @@ Follow `nextCursor` until `hasMore:false` and `nextCursor:null`. Empty history r
 | 403 | Caller is not a participant | `Access denied` |
 | 404 | Conversation does not exist | `Conversation not found` |
 
-Shared **401/503/500** also apply. Send messages through [Socket.IO](WEBSOCKET_EVENTS.md), including to users who are not peers.
+Shared **401/503/500** also apply. Send messages through [Socket.IO](WEBSOCKET_FOR_CHAT_EVENTS.md), including to users who are not peers.
 
 ## User
 
@@ -246,7 +281,7 @@ Read the authenticated normal or 42 account's profile.
 - **Auth:** `access_token` cookie. No body/path/query parameters.
 - **200:** `{"id":"101","username":"chatreader","profileImage":"default_image","bio":""}`.
 
-`id` is a string; `username` may be null. `profileImage` and `bio` are strings; `default_image` is a marker, not necessarily an image URL.
+`id` is a string; `username` may be null. `profileImage` and `bio` are strings. For `default_image`, display a frontend fallback; for `/uploads/<filename>`, resolve the path against the backend origin; a 42 account may initially have an absolute provider image URL. Change the image through [avatar upload](#post-apiuserprofilemeavatar), separately from the JSON profile update.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
@@ -345,7 +380,33 @@ Files are saved under `UPLOAD_DIR`, default `./uploads` relative to the process 
 curl -i -b 'access_token=<access-token>' -F 'file=@avatar.png;type=image/png' https://backend.example.test/api/user/profile/me/avatar
 ```
 
-Browsers should send `FormData` with `credentials: 'include'` and let the browser set the multipart boundary.
+Browsers should send `FormData` with `credentials: 'include'` and let the browser set the multipart boundary. Do not set `Content-Type: application/json` or manually set `Content-Type: multipart/form-data` for this request. The field name must be `file`, not `avatar` or `profileImage`.
+
+Browser upload example (call with a file selected from `<input type="file" accept="image/jpeg,image/png,image/webp">`):
+
+```typescript
+async function uploadAvatar(file: File, backendOrigin: string): Promise<string> {
+  const form = new FormData();
+  form.append('file', file);
+
+  const response = await fetch(new URL('/api/user/profile/me/avatar', backendOrigin), {
+    method: 'POST',
+    credentials: 'include',
+    body: form,
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(`Avatar upload failed (${response.status}): ${JSON.stringify(result.message ?? result)}`);
+  }
+
+  // Use this URL as the profile <img> src and update cached profile state.
+  return new URL(result.profileImage, backendOrigin).href;
+}
+```
+
+With Angular `HttpClient`, send the same `FormData` using `http.post<{ profileImage: string }>(url, form, { withCredentials: true })` and subscribe to the returned Observable. Any interceptor that sets JSON headers must skip `FormData` bodies. If the page and backend share a public origin, pass `window.location.origin` as `backendOrigin`; otherwise use the backend's public origin.
+
+The upload response contains only `profileImage`, not the complete profile. Update the displayed image from that value, or reload [GET /api/user/profile/me](#get-apiuserprofileme). A **401** requires refreshing authentication or logging in before retrying. A **400** or **413** should show the returned validation error.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
@@ -373,7 +434,9 @@ Read an uploaded file publicly. Registered as static file middleware in `main.ts
 - **200:** file bytes with the static server's content type, not JSON.
 - **404:** file does not exist; normal Nest error response such as `{"statusCode":404,"error":"Not Found","message":"Cannot GET /uploads/missing.png"}`.
 
-Resolve relative `profileImage` paths against the backend origin. Uploaded files are public to anyone with their URL. Preserve `UPLOAD_DIR` with writable persistent storage in deployment and make it available to every backend instance serving those URLs. This is a deployment requirement; the upload code does not configure Docker volumes. Database persistence alone does not preserve image files.
+Resolve relative `profileImage` paths against the backend origin. For example, `/uploads/550e8400-e29b-41d4-a716-446655440000.png` becomes `https://backend.example.test/uploads/550e8400-e29b-41d4-a716-446655440000.png`, with no `/api` segment. When using a reverse proxy, route `/uploads/` to the backend as well as `/api/`; a successful upload does not itself verify that the public image URL is reachable.
+
+Uploaded files are public to anyone with their URL. Preserve `UPLOAD_DIR` with writable persistent storage in deployment and make it available to every backend instance serving those URLs. This is a deployment requirement; the upload code does not configure Docker volumes. Database persistence alone does not preserve image files.
 
 ### PATCH /api/user/profile/me
 
