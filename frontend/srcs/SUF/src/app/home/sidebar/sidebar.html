@@ -1,6 +1,6 @@
 @if (sideBarService.isMobileSidebarOpen())
 {
-<div class="fixed inset-0 grid justify-items-center z-40 bg-black/50" (click)="sideBarService.closeMobileSidebar()">
+<div class="fixed  absolute inset-0 grid justify-items-center z-40 bg-black/50" (click)="sideBarService.closeMobileSidebar()">
 	<aside
 	class="relative h-fit w-[95%] lg:w-[80%] mt-[calc(var(--navbar-height-sm)+var(--navbar-top-margin)+1rem)] lg:mt-[calc(var(--navbar-height-lg)+var(--navbar-top-margin)+1rem)] bg-[var(--bg-secondary)] text-[var(--text-primary)] shadow-xl rounded-2xl z-50 overflow-hidden"
 		(click)="$event.stopPropagation()">
@@ -58,7 +58,7 @@
 </div>
 }
 @else {
-<aside class="bg-[var(--bg-secondary)] text-[var(--text-primary)] h-full W-full pt-1 border border-[var(--border-color)] rounded-2xl">
+<aside class="hidden lg:flex bg-[var(--bg-secondary)] text-[var(--text-primary)] h-full W-full pt-1 border border-[var(--border-color)] rounded-2xl">
 	<ul class="flex flex-col items-start gap-4 w-full mt-10">
 		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
 			<a routerLink="/home" [attr.title]="'sidebar.home' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">

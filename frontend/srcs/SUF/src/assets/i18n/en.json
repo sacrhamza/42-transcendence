@@ -69,5 +69,61 @@
     "friends": "Friends",
     "messages": "Messages",
     "profile": "Profile"
+  },
+  "profile": {
+    "title": "Profile settings",
+    "description": "Manage your profile and account security.",
+    "photo": {
+      "title": "Profile photo",
+      "description": "Choose an image to use as your profile picture.",
+      "currentAlt": "Current profile photo",
+      "chooseImage": "Choose image",
+      "chooseAria": "Choose a profile photo",
+      "required": "Choose a profile image.",
+      "imageOnly": "The selected file must be an image.",
+      "update": "Update profile picture"
+    },
+    "details": {
+      "title": "Profile information",
+      "description": "Update your username or bio.",
+      "username": "Username",
+      "usernamePlaceholder": "Username",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell us about yourself",
+      "update": "Update profile information"
+    },
+    "password": {
+      "title": "Reset password",
+      "description": "Enter your current password and choose a new one.",
+      "current": "Current password",
+      "new": "New password",
+      "retype": "Retype new password",
+      "submit": "Reset password"
+    },
+    "delete": {
+      "title": "Delete account",
+      "description": "This action is permanent. Type DELETE to enable the button.",
+      "confirmLabel": "Type DELETE to confirm",
+      "submit": "Delete account"
+    },
+    "validation": {
+      "usernameRequired": "Username is required.",
+      "usernameMinLength": "Username must be at least {{min}} characters long.",
+      "usernameMaxLength": "Username must be no more than {{max}} characters long.",
+      "usernamePattern": "Use at least one letter and only letters, numbers, -, _, ., or @.",
+      "bioMinLength": "Bio must be at least {{min}} characters long.",
+      "bioMaxLength": "Bio must be no more than {{max}} characters long.",
+      "currentPasswordRequired": "Current password is required.",
+      "newPasswordRequired": "New password is required.",
+      "passwordMinLength": "Password must be at least {{min}} characters long.",
+      "passwordMaxLength": "Password must be no more than {{max}} characters long.",
+      "passwordUppercase": "Password must include an uppercase letter.",
+      "passwordLowercase": "Password must include a lowercase letter.",
+      "passwordNumber": "Password must include a number.",
+      "passwordSpecialChar": "Password must include one of these characters: . - _ @.",
+      "confirmPasswordRequired": "Please retype your new password.",
+      "passwordMismatch": "Passwords do not match.",
+      "deleteConfirmation": "Type DELETE exactly to confirm."
+    }
   }
 }

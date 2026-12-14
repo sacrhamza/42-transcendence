@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   imports: [],
@@ -6,4 +6,8 @@ import { Component } from '@angular/core';
   styleUrl: './friend-card.scss',
   templateUrl: './friend-card.html',
 })
-export class FriendCard {}
+export class FriendCard {
+  @Input() isFriend = true;
+  @Input() showMessageAction = false;
+  @Input() showLastMessage = false;
+}

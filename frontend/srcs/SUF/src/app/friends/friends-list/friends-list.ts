@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FriendCard } from './friend-card/friend-card';
 
 @Component({
@@ -7,4 +7,6 @@ import { FriendCard } from './friend-card/friend-card';
   styleUrl: './friends-list.scss',
   templateUrl: './friends-list.html',
 })
-export class FriendsList {}
+export class FriendsList {
+  @Input() view: 'friends' | 'messages' = 'friends';
+}

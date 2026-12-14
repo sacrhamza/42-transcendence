@@ -1,1 +1,252 @@
-<p>profile works!</p>
+<div
+  class="w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 text-[var(--text-primary)] lg:p-6">
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <header>
+      <h1 class="text-2xl font-bold">{{ 'profile.title' | translate }}</h1>
+      <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.description' | translate }}</p>
+    </header>
+
+    <form [formGroup]="photoForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
+      <div class="flex flex-col items-center gap-3 text-center">
+        <img
+          [src]="photoPreviewUrl"
+          [attr.alt]="'profile.photo.currentAlt' | translate"
+          class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
+        />
+        <div>
+          <h2 class="text-lg font-semibold">{{ 'profile.photo.title' | translate }}</h2>
+          <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.photo.description' | translate }}</p>
+        </div>
+      </div>
+
+      <label for="profile-photo" class="flex flex-col gap-2 text-sm font-medium">
+        {{ 'profile.photo.chooseImage' | translate }}
+        <input
+          id="profile-photo"
+          type="file"
+          accept="image/*"
+          [attr.aria-label]="'profile.photo.chooseAria' | translate"
+          (change)="onPhotoSelected($event)"
+          required
+          class="w-full rounded-lg border border-[var(--border-color)] g-[var(--input-bg)] p-2 text-[var(--text-primary)] file:me-3 file:rounded-md file:border-0 file:bg-[var(--bg-tertiary)] file:px-3 file:py-2 file:text-[var(--text-primary)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+        />
+      </label>
+      @if (photoForm.controls.photo.invalid && photoForm.controls.photo.touched) {
+        <p class="text-sm text-[var(--warning-color)]" role="alert">
+          @if (photoForm.controls.photo.hasError('required')) {
+            {{ 'profile.photo.required' | translate }}
+          } @else if (photoForm.controls.photo.hasError('imageOnly')) {
+            {{ 'profile.photo.imageOnly' | translate }}
+          }
+        </p>
+      }
+
+      <button
+        type="button"
+        [disabled]="photoForm.invalid"
+        class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {{ 'profile.photo.update' | translate }}
+      </button>
+    </form>
+
+    <form [formGroup]="profileForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
+      @let usernameControl = profileForm.controls.username;
+      @let bioControl = profileForm.controls.bio;
+
+      <div>
+        <h2 class="text-lg font-semibold">{{ 'profile.details.title' | translate }}</h2>
+        <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.details.description' | translate }}</p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label for="profile-username" class="flex flex-col gap-2 text-sm font-medium">
+          {{ 'profile.details.username' | translate }}
+          <input
+            id="profile-username"
+            type="text"
+            autocomplete="username"
+            [placeholder]="'profile.details.usernamePlaceholder' | translate"
+            formControlName="username"
+            required
+            class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)] "
+          />
+          @if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {
+            <span class="text-sm text-[var(--warning-color)]" role="alert">
+              @if (usernameControl.hasError('required')) {
+                {{ 'profile.validation.usernameRequired' | translate }}
+              } @else if (usernameControl.hasError('minlength')) {
+                {{ 'profile.validation.usernameMinLength' | translate: { min: 3 } }}
+              } @else if (usernameControl.hasError('maxlength')) {
+                {{ 'profile.validation.usernameMaxLength' | translate: { max: 30 } }}
+              } @else if (usernameControl.hasError('pattern')) {
+                {{ 'profile.validation.usernamePattern' | translate }}
+              }
+            </span>
+          }
+        </label>
+
+        <label for="profile-bio" class="flex flex-col gap-2 text-sm font-medium">
+          {{ 'profile.details.bio' | translate }}
+          <textarea
+            id="profile-bio"
+            [placeholder]="'profile.details.bioPlaceholder' | translate"
+            formControlName="bio"
+            minlength="5"
+            maxlength="100"
+            rows="1"
+            class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+          ></textarea>
+          @if (bioControl.invalid && (bioControl.dirty || bioControl.touched)) {
+            <span class="text-sm text-[var(--warning-color)]" role="alert">
+              @if (bioControl.hasError('minlength')) {
+                {{ 'profile.validation.bioMinLength' | translate: { min: 5 } }}
+              } @else if (bioControl.hasError('maxlength')) {
+                {{ 'profile.validation.bioMaxLength' | translate: { max: 100 } }}
+              }
+            </span>
+          }
+        </label>
+      </div>
+
+      <button
+        type="button"
+        [disabled]="profileForm.invalid"
+        class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {{ 'profile.details.update' | translate }}
+      </button>
+    </form>
+
+    <form [formGroup]="passwordForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
+      @let currentPasswordControl = passwordForm.controls.currentPassword;
+      @let newPasswordControl = passwordForm.controls.password;
+      @let confirmPasswordControl = passwordForm.controls.confirmPassword;
+
+      <div>
+        <h2 class="text-lg font-semibold">{{ 'profile.password.title' | translate }}</h2>
+        <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.password.description' | translate }}</p>
+      </div>
+
+      <label for="current-password" class="flex flex-col gap-2 text-sm font-medium">
+        {{ 'profile.password.current' | translate }}
+        <input
+          id="current-password"
+          type="password"
+          autocomplete="current-password"
+          formControlName="currentPassword"
+          required
+          class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+        />
+        @if (currentPasswordControl.invalid && (currentPasswordControl.dirty || currentPasswordControl.touched)) {
+          <span class="text-sm text-[var(--warning-color)]" role="alert">
+            @if (currentPasswordControl.hasError('required')) {
+              {{ 'profile.validation.currentPasswordRequired' | translate }}
+            } @else if (currentPasswordControl.hasError('minlength')) {
+              {{ 'profile.validation.passwordMinLength' | translate: { min: 8 } }}
+            } @else if (currentPasswordControl.hasError('maxlength')) {
+              {{ 'profile.validation.passwordMaxLength' | translate: { max: 30 } }}
+            }
+          </span>
+        }
+      </label>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label for="new-password" class="flex flex-col gap-2 text-sm font-medium">
+          {{ 'profile.password.new' | translate }}
+          <input
+            id="new-password"
+            type="password"
+            autocomplete="new-password"
+            formControlName="password"
+            required
+            class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+          />
+          @if (newPasswordControl.invalid && (newPasswordControl.dirty || newPasswordControl.touched)) {
+            <span class="text-sm text-[var(--warning-color)]" role="alert">
+              @if (newPasswordControl.hasError('required')) {
+                {{ 'profile.validation.newPasswordRequired' | translate }}
+              } @else if (newPasswordControl.hasError('minlength')) {
+                {{ 'profile.validation.passwordMinLength' | translate: { min: 8 } }}
+              } @else if (newPasswordControl.hasError('maxlength')) {
+                {{ 'profile.validation.passwordMaxLength' | translate: { max: 30 } }}
+              } @else if (newPasswordControl.hasError('uppercase')) {
+                {{ 'profile.validation.passwordUppercase' | translate }}
+              } @else if (newPasswordControl.hasError('lowercase')) {
+                {{ 'profile.validation.passwordLowercase' | translate }}
+              } @else if (newPasswordControl.hasError('number')) {
+                {{ 'profile.validation.passwordNumber' | translate }}
+              } @else if (newPasswordControl.hasError('specialChar')) {
+                {{ 'profile.validation.passwordSpecialChar' | translate }}
+              }
+            </span>
+          }
+        </label>
+
+        <label for="retype-password" class="flex flex-col gap-2 text-sm font-medium">
+          {{ 'profile.password.retype' | translate }}
+          <input
+            id="retype-password"
+            type="password"
+            autocomplete="new-password"
+            formControlName="confirmPassword"
+            required
+            class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+          />
+          @if ((confirmPasswordControl.invalid || passwordForm.hasError('passwordMismatch')) &&
+            (confirmPasswordControl.dirty || confirmPasswordControl.touched)) {
+            <span class="text-sm text-[var(--warning-color)]" role="alert">
+              @if (confirmPasswordControl.hasError('required')) {
+                {{ 'profile.validation.confirmPasswordRequired' | translate }}
+              } @else if (passwordForm.hasError('passwordMismatch')) {
+                {{ 'profile.validation.passwordMismatch' | translate }}
+              }
+            </span>
+          }
+        </label>
+      </div>
+
+      <button
+        type="button"
+        [disabled]="passwordForm.invalid"
+        class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {{ 'profile.password.submit' | translate }}
+      </button>
+    </form>
+
+    <form [formGroup]="deleteAccountForm" class="flex flex-col gap-4 rounded-xl border border-[var(--warning-color)] bg-[var(--card-bg)] p-4 lg:p-6">
+      @let confirmationControl = deleteAccountForm.controls.confirmation;
+
+      <div>
+        <h2 class="text-lg font-semibold text-[var(--warning-color)]">{{ 'profile.delete.title' | translate }}</h2>
+        <p class="text-sm text-[var(--text-secondary)]">{{ 'profile.delete.description' | translate }}</p>
+      </div>
+
+      <label for="delete-confirmation" class="flex flex-col gap-2 text-sm font-medium">
+        {{ 'profile.delete.confirmLabel' | translate }}
+        <input
+          id="delete-confirmation"
+          type="text"
+          autocomplete="off"
+          formControlName="confirmation"
+          required
+          class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--warning-color)] hover:border-[var(--warning-color)]"
+        />
+        @if (confirmationControl.invalid && (confirmationControl.dirty || confirmationControl.touched)) {
+          <span class="text-sm text-[var(--warning-color)]" role="alert">
+            {{ 'profile.validation.deleteConfirmation' | translate }}
+          </span>
+        }
+      </label>
+
+      <button
+        type="button"
+        [disabled]="deleteAccountForm.invalid"
+        class="w-fit rounded-lg bg-[var(--warning-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {{ 'profile.delete.submit' | translate }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -69,5 +69,61 @@
     "friends": "Amis",
     "messages": "Messages",
     "profile": "Profil"
+  },
+  "profile": {
+    "title": "Paramètres du profil",
+    "description": "Gérez votre profil et la sécurité de votre compte.",
+    "photo": {
+      "title": "Photo de profil",
+      "description": "Choisissez une image à utiliser comme photo de profil.",
+      "currentAlt": "Photo de profil actuelle",
+      "chooseImage": "Choisir une image",
+      "chooseAria": "Choisir une photo de profil",
+      "required": "Choisissez une image de profil.",
+      "imageOnly": "Le fichier sélectionné doit être une image.",
+      "update": "Mettre à jour la photo de profil"
+    },
+    "details": {
+      "title": "Informations du profil",
+      "description": "Mettez à jour votre nom d'utilisateur ou votre biographie.",
+      "username": "Nom d'utilisateur",
+      "usernamePlaceholder": "Nom d'utilisateur",
+      "bio": "Biographie",
+      "bioPlaceholder": "Parlez-nous de vous",
+      "update": "Mettre à jour les informations du profil"
+    },
+    "password": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Saisissez votre mot de passe actuel et choisissez-en un nouveau.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "retype": "Saisissez à nouveau le nouveau mot de passe",
+      "submit": "Réinitialiser le mot de passe"
+    },
+    "delete": {
+      "title": "Supprimer le compte",
+      "description": "Cette action est irréversible. Saisissez DELETE pour activer le bouton.",
+      "confirmLabel": "Saisissez DELETE pour confirmer",
+      "submit": "Supprimer le compte"
+    },
+    "validation": {
+      "usernameRequired": "Le nom d'utilisateur est obligatoire.",
+      "usernameMinLength": "Le nom d'utilisateur doit contenir au moins {{min}} caractères.",
+      "usernameMaxLength": "Le nom d'utilisateur ne doit pas dépasser {{max}} caractères.",
+      "usernamePattern": "Utilisez au moins une lettre et uniquement des lettres, chiffres et les caractères -, _, . ou @.",
+      "bioMinLength": "La biographie doit contenir au moins {{min}} caractères.",
+      "bioMaxLength": "La biographie ne doit pas dépasser {{max}} caractères.",
+      "currentPasswordRequired": "Le mot de passe actuel est obligatoire.",
+      "newPasswordRequired": "Le nouveau mot de passe est obligatoire.",
+      "passwordMinLength": "Le mot de passe doit contenir au moins {{min}} caractères.",
+      "passwordMaxLength": "Le mot de passe ne doit pas dépasser {{max}} caractères.",
+      "passwordUppercase": "Le mot de passe doit contenir une majuscule.",
+      "passwordLowercase": "Le mot de passe doit contenir une minuscule.",
+      "passwordNumber": "Le mot de passe doit contenir un chiffre.",
+      "passwordSpecialChar": "Le mot de passe doit contenir l'un de ces caractères : . - _ @.",
+      "confirmPasswordRequired": "Saisissez à nouveau votre nouveau mot de passe.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "deleteConfirmation": "Saisissez exactement DELETE pour confirmer."
+    }
   }
 }
