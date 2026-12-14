@@ -100,9 +100,6 @@ services:
       - jwt_refresh_secret
       - jwt_access_secret
 
-
-
-
   # in memory database
   # because it does not support env or secrets
   # i have used shell to get secret password and REDIS_PORT env
