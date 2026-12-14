@@ -62,5 +62,12 @@
     "submit": "Réinitialiser le mot de passe",
     "login": "Se connecter",
     "backToLogin": "Retour à la connexion"
+  },
+  "sidebar": {
+    "home": "Accueil",
+    "community": "Communauté",
+    "friends": "Amis",
+    "messages": "Messages",
+    "profile": "Profil"
   }
 }

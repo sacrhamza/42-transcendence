@@ -1,1 +1,23 @@
-<p>home works!</p>
+<div class="flex w-full flex-col h-full bg-[var(--bg-primary)] text-[var(--text-primary)]">
+  <div
+    class="w-[95%] lg:w-[80%] mx-auto border border-[var(--border-color)] mt-[var(--navbar-top-margin)] rounded-2xl overflow-hidden">
+    <app-nav></app-nav>
+  </div>
+
+  <div class="flex w-[95%] lg:w-[80%] mx-auto mt-[var(--content-top-margin)] h-full">
+
+    <div class="hidden lg:flex shrink-0 w-[25%]
+    h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))]
+    lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]
+    overflow-x-hidden overflow-y-auto">
+
+      <app-sidebar class="w-full"></app-sidebar>
+
+    </div>
+
+    <main class="flex-1 min-w-0">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+</div>

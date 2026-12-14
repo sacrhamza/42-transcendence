@@ -1,5 +1,5 @@
 <select
-  class="p-2 outline-0 bg-[var(--bg-primary)] text-[var(--text-primary)]'"
+  class="p-2 outline-0 bg-inherit text-inherit"
   [value]="languageService.currentLanguage"
   (change)="changeLanguage($any($event.target).value)"
 >

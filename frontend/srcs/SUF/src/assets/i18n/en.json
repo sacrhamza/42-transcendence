@@ -62,5 +62,12 @@
     "submit": "Reset password",
     "login": "Log in",
     "backToLogin": "Back to log in"
+  },
+  "sidebar": {
+    "home": "Home",
+    "community": "Community",
+    "friends": "Friends",
+    "messages": "Messages",
+    "profile": "Profile"
   }
 }

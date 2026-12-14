@@ -2,11 +2,42 @@
 @use './styles/index';
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
+:root {
+  --navbar-height-lg: 5rem;
+  --navbar-height-sm: 3.5rem;
+  --navbar-top-margin: 1.25rem;
+  --content-top-margin: 1.25rem;
+}
+
 /* Box sizing */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+* {
+  scrollbar-color: var(--bg-tertiary) var(--bg-secondary);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border: 2px solid var(--bg-secondary);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
 }
 
 /* HTML */
@@ -42,7 +73,6 @@ picture,
 video,
 canvas,
 svg {
-  display: block;
   max-width: 100%;
 }
 
