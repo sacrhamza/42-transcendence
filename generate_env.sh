@@ -90,15 +90,9 @@ setup_service_creds() {
 }
 
 setup_intra_creds() {
-  if [[ ! -r ./secrets.txt ]]
-  then
-    printf "secrets.txt does not exist" 1>&2
-    exit 1
-  fi
-
   if ! python3 -c "import infisical_sdk" 2>/dev/null; then
     printf "[NOTE] install infisical_sdk"
-    pip install infisicalsdk --break-system-packages 1>/dev/null
+    pip install infisicalsdk python-dotenv --break-system-packages 1>/dev/null
   fi
 
   ./devops/tools/get_creds.py
