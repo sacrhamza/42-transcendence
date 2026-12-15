@@ -14,6 +14,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: install deps
+        run: sudo apt install curl jq
+
       # check shell,js,sql,python
       - name: linting
         run: ./devops/ci-cd/install.sh && ./devops/ci-cd/lint.sh 
