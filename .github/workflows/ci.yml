@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout repository
@@ -19,19 +19,22 @@ jobs:
 
       # check shell,js,sql,python
       - name: linting
-        run: ./devops/ci-cd/install.sh && ./devops/ci-cd/lint.sh 
-
-      - name: check linting result 
-        shell: bash
-        if: always()
-        env:
-          DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
         run: |
-          if [[ "${{ job.status }}" == "success" ]]; then
-            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
-          else
-            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
-          fi
+          ./devops/ci-cd/install.sh
+          pip3 install sqlfluff
+          ./devops/ci-cd/lint.sh 
+
+      # - name: check linting result 
+      #   shell: bash
+      #   if: always()
+      #   env:
+      #     DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
+        # run: |
+        #   if [[ "${{ job.status }}" == "success" ]]; then
+        #     DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
+        #   else
+        #     DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
+        #   fi
 
       - name: build
         shell: bash

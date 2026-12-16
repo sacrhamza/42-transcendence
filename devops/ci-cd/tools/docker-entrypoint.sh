@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+
+man() {
+  echo hello
+}
+
+in_list() {
+  local job_name="$1"
+  local i
+  for i in "${jobs[@]}"
+  do
+    if [ "$i" == "$job_name" ]
+    then
+      return 0
+    fi
+  done
+  return 1
+}
+
+lint() {
+  ./devops/ci-cd/lint.sh
+}
+
+run_jobs() {
+  for job in "${jobs[@]}"
+  do
+    "${funcs[$job]}"
+  done
+}
+
+main() {
+  local jobs args funcs job
+
+  declare -a jobs
+  declare -A funcs
+  funcs['lint']='lint'
+  funcs['lints']='lint'
+  args=("$@")
+
+  len=${#args[@]}
+
+  local i
+  for (( i=0; i < len; i++))
+  do
+    job="${args[i]}"
+    if in_list "$job"
+    then
+      echo "duplicate job $job"
+      exit 1
+    elif [ -z "${funcs[$job]}" ]
+    then
+      echo "unknown job $job"
+      exit 1
+    fi
+    jobs+=("$job")
+    run_jobs
+  done
+}
+
+main "$@"

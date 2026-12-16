@@ -1,0 +1,18 @@
+services:
+  ci:
+    build: ./devops/ci-cd/
+    env_file:
+      - ./secrets.txt
+    volumes:
+      - ./Makefile:$PWD/Makefile
+      - ./backend:$PWD/backend
+      - ./database:$PWD/database
+      - ./devops:$PWD/devops
+      - ./docker-compose.yml:$PWD/docker-compose.yml
+      - ./env.example:$PWD/env.example
+      - ./frontend:$PWD/frontend
+      - ./generate_env.sh:$PWD/generate_env.sh
+      - ./orch:$PWD/orch
+      - ./scripts:$PWD/scripts
+      - /var/run/docker.sock:/var/run/docker.sock
+

@@ -156,8 +156,12 @@ get-secrets() {
   fi
 }
 
+clean() {
+  ./devops/tools/clean.sh
+}
+
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean') ]]
 	then
     help
     exit 1
