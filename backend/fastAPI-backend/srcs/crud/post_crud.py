@@ -61,7 +61,7 @@ def create_discussion_post(
         )
 
     community_name = db.scalar(
-        select(Community.name).where(Community.id == community_id)
+        select(Community.community_name).where(Community.id == community_id)
     )
     if not community_name:
         raise HTTPException(
@@ -96,7 +96,7 @@ def get_community_posts(
     search: str | None = None,
 ) -> list[PostDict]:
     community_name = db.scalar(
-        select(Community.name).where(Community.id == community_id)
+        select(Community.community_name).where(Community.id == community_id)
     )
     if not community_name:
         raise HTTPException(
@@ -135,7 +135,7 @@ def get_community_posts(
 
 def get_post_by_id(db: Session, post_id: int) -> PostDict:
     row = db.execute(
-        select(DiscussionPost, Ugc, Community.name)
+        select(DiscussionPost, Ugc, Community.community_name)
         .join(Ugc, DiscussionPost.fk_ugc_id == Ugc.id)
         .join(Community, DiscussionPost.fk_community_id == Community.id)
         .where(DiscussionPost.id == post_id)
@@ -166,7 +166,7 @@ def update_discussion_post(
         )
 
     row = db.execute(
-        select(DiscussionPost, Ugc, Community.name)
+        select(DiscussionPost, Ugc, Community.community_name)
         .join(Ugc, DiscussionPost.fk_ugc_id == Ugc.id)
         .join(Community, DiscussionPost.fk_community_id == Community.id)
         .where(DiscussionPost.id == post_id)
