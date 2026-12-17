@@ -90,12 +90,15 @@ setup_service_creds() {
 }
 
 setup_intra_creds() {
-  if ! python3 -c "import infisical_sdk" 2>/dev/null; then
-    printf "[NOTE] install infisical_sdk"
-    pip install infisicalsdk python-dotenv --break-system-packages 1>/dev/null
+  # if ! python3 -c "import infisical_sdk" 2>/dev/null; then
+  if [ -r ./secrets.txt ]
+  then
+    docker run --rm --env-file ./secrets.txt --workdir /work -v "$PWD":/work python sh \
+      -c 'pip install infisicalsdk python-dotenv && /work/devops/tools/get_creds.py'
+  else
+    docker run --rm -e TOKEN -e ENVIRONMENT_SLUG -e PROJECT_ID --workdir /work -v "$PWD":/work python sh \
+      -c 'pip install infisicalsdk python-dotenv && /work/devops/tools/get_creds.py'
   fi
-
-  ./devops/tools/get_creds.py
 }
 
 main() {

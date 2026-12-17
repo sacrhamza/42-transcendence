@@ -49,15 +49,15 @@ def main():
             wdir = './secrets/root'
         else:
             wdir = f'./secrets{folder}'
-        Path(wdir).mkdir(exist_ok=True)
+        Path(wdir).mkdir(mode=0o777, exist_ok=True)
         print(wdir)
 
         secret_file_name = f'{wdir}/{key.lower()}'
-        #
         value = secret.secretValue
 
-        with open(secret_file_name, 'w') as f:
-            f.write(value)
+        file_path = Path(secret_file_name)
+        file_path.write_text(value)
+        file_path.chmod(0o666)
 
         print(f'create {secret_file_name}')
 
