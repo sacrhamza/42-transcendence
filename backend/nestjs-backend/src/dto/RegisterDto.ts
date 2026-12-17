@@ -20,12 +20,12 @@ export class RegisterDto {
 
     return value;
   })
-  @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
+  @Matches(/^[a-zA-Z][a-zA-Z0-9_-]*$/, {
     message:
-      'Username must start with letters, followed by letters or numbers, optionally separated by a single underscore',
+      'Username must start with a letter and contain only letters, numbers, underscores, or hyphens',
   })
-  @MaxLength(50, {
-    message: 'Username must be at most 50 characters',
+  @MaxLength(75, {
+    message: 'Username must be at most 75 characters',
   })
   @MinLength(2, {
     message: 'Username must be at least 2 characters',

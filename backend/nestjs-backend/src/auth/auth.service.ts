@@ -19,6 +19,9 @@ import { randomUUID } from 'node:crypto';
 import { SessionService } from './SessionService/session.service.js';
 import { FortyTowUserDto } from '../dto/forytowuserdto.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileTypeFromBuffer } from 'file-type';
 
 @Injectable()
 export class AuthService {
@@ -258,6 +261,19 @@ export class AuthService {
       user_id = find_user.users.id;
     } else {
       // REGISTER: Create new 42 user
+      let avatarPath: string | null = null; // hna khas nhdro m3a devops ala defultimage
+
+      if (data.profileImage) {
+        try {
+          avatarPath = await this.download42Avatar(
+            data.profileImage,
+            data.accessToken,
+            data.username,
+          );
+        } catch (error) {
+          console.error('Failed to download 42 avatar');
+        }
+      }
       const newuser = await this.userservice.createUserFortyTow({
         intraId: data.intraId,
         username: data.username,
@@ -321,10 +337,7 @@ export class AuthService {
   // service for the generate and send resetPassword email ...
   async forgotPassword(email: string, baseUrl: string) {
     const check_user = await this.userservice.findByEmail(email);
-    if (!check_user || check_user.users.deleted)
-      throw new NotFoundException(
-        'No account found. Check your email address and try again.',
-      );
+    if (!check_user || check_user.users.deleted) return;
     // create a service that generate a token in the redis
     await this.emailverification.createPendingForgotPassword(
       check_user.mail,
@@ -348,5 +361,47 @@ export class AuthService {
       );
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await this.userservice.updateUserPassword(user.mail, passwordHash);
+  }
+
+  // this for downlode image of intra if provade it
+  private async download42Avatar(
+    imageUrl: string,
+    accessToken: string,
+    username: string,
+  ): Promise<string> {
+    const response = await fetch(imageUrl, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      signal: AbortSignal.timeout(5000),
+      redirect: 'error',
+    });
+
+    if (!response.ok) {
+      throw new Error(`42 CDN returned ${response.status}`);
+    }
+
+    const imageBuffer = Buffer.from(await response.arrayBuffer());
+    if (imageBuffer.length === 0 || imageBuffer.length > 2 * 1024 * 1024) {
+      throw new Error('Invalid image size');
+    }
+
+    const type_detect = await fileTypeFromBuffer(imageBuffer);
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!type_detect || !allowedTypes.includes(type_detect.mime)) {
+      throw new Error('Unsupported image format');
+    }
+    // Generate unique filename
+    const filename = `${username}.${type_detect.ext}`;
+
+    const uploadDir = process.env.UPLOAD_DIR ?? './uploads';
+    await mkdir(uploadDir, { recursive: true });
+
+    await writeFile(join(uploadDir, filename), imageBuffer, {
+      flag: 'wx',
+    });
+
+    return `/uploads/${filename}`;
   }
 }
