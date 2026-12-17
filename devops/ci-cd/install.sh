@@ -31,18 +31,21 @@ install_docker_compose() {
  chmod +x $DOCKER_CONFIG/cli-plugins/docker-compose
 }
 
+# NOTE: 
+# install buildx
+'docker-buildx'
+
 deps=(
   'shellcheck'
   'python3'
   'python3-pip'
   'curl'
-  'sqlfluff'
-  'docker-buildx'
   )
 
 run  apt update -y
 
 install "${deps[@]}"
+pip3 install sqlfluff
 
 CHECK_COMMAND='docker -v' install-if-not-found 'docker.io'
 if ! docker compose version 

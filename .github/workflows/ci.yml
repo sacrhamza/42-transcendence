@@ -21,7 +21,6 @@ jobs:
       - name: linting
         run: |
           ./devops/ci-cd/install.sh
-          pip3 install sqlfluff
           ./devops/ci-cd/lint.sh 
 
       # - name: check linting result 
