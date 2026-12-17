@@ -52,7 +52,7 @@ export class ForgetPass {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-          this.notification.showError(error.error.message, 6000);
+          this.notification.showError((error.error.message || 'An error occurred while requesting a password reset.'), 6000);
         },
       });
     }

@@ -1,0 +1,109 @@
+@if (sideBarService.isMobileSidebarOpen())
+{
+<div class="fixed  absolute inset-0 grid justify-items-center z-40 bg-black/50" (click)="sideBarService.closeMobileSidebar()">
+	<aside
+	class="relative h-fit w-[95%] lg:w-[80%] mt-[calc(var(--navbar-height-sm)+var(--navbar-top-margin)+1rem)] lg:mt-[calc(var(--navbar-height-lg)+var(--navbar-top-margin)+1rem)] bg-[var(--bg-secondary)] text-[var(--text-primary)] shadow-xl rounded-2xl z-50 overflow-hidden"
+		(click)="$event.stopPropagation()">
+		<button class="absolute top-4 right-5 text-2xl" (click)="sideBarService.closeMobileSidebar()">
+			<i class="fa-solid fa-xmark"></i>
+		</button>
+
+		<ul class="flex flex-col items-start gap-4 w-full mt-5">
+			<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+				<a routerLink="/home" [attr.title]="'sidebar.home' | translate" (click)="sideBarService.closeMobileSidebar()" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+					<i class="fa-solid fa-house p-2 text-xl"></i>
+					<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.home' | translate" [attr.aria-label]="'sidebar.home' | translate">
+						<span class="block truncate">{{ 'sidebar.home' | translate }}</span>
+					</span>
+				</a>
+			</li>
+
+			<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+				<a routerLink="/community" [attr.title]="'sidebar.community' | translate" (click)="sideBarService.closeMobileSidebar()" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+					<i class="fa-solid fa-users p-2 text-xl"></i>
+					<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.community' | translate" [attr.aria-label]="'sidebar.community' | translate">
+						<span class="block truncate">{{ 'sidebar.community' | translate }}</span>
+					</span>
+				</a>
+			</li>
+
+			<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+				<a routerLink="/friends" [attr.title]="'sidebar.friends' | translate" (click)="sideBarService.closeMobileSidebar()" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+					<i class="fa-solid fa-user-group p-2 text-xl"></i>
+					<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.friends' | translate" [attr.aria-label]="'sidebar.friends' | translate">
+						<span class="block truncate">{{ 'sidebar.friends' | translate }}</span>
+					</span>
+				</a>
+			</li>
+
+			<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%]  px-[10%] py-3">
+				<a routerLink="/messages" [attr.title]="'sidebar.messages' | translate" (click)="sideBarService.closeMobileSidebar()" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+					<i class="fa-solid fa-message p-2 text-xl"></i>
+					<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.messages' | translate" [attr.aria-label]="'sidebar.messages' | translate">
+						<span class="block truncate">{{ 'sidebar.messages' | translate }}</span>
+					</span>
+				</a>
+			</li>
+
+			<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+				<a routerLink="/profile" [attr.title]="'sidebar.profile' | translate" (click)="sideBarService.closeMobileSidebar()" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+					<i class="fa-solid fa-circle-user p-2 text-2xl"></i>
+					<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.profile' | translate" [attr.aria-label]="'sidebar.profile' | translate">
+						<span class="block truncate">{{ 'sidebar.profile' | translate }}</span>
+					</span>
+				</a>
+			</li>
+		</ul>
+	</aside>
+</div>
+}
+@else {
+<aside class="hidden lg:flex bg-[var(--bg-secondary)] text-[var(--text-primary)] h-full W-full pt-1 border border-[var(--border-color)] rounded-2xl">
+	<ul class="flex flex-col items-start gap-4 w-full mt-10">
+		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+			<a routerLink="/home" [attr.title]="'sidebar.home' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+				<i class="fa-solid fa-house p-2 text-xl"></i>
+				<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.home' | translate" [attr.aria-label]="'sidebar.home' | translate">
+					<span class="block truncate">{{ 'sidebar.home' | translate }}</span>
+				</span>
+			</a>
+		</li>
+
+		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+			<a routerLink="/community" [attr.title]="'sidebar.community' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+				<i class="fa-solid fa-users p-2 text-xl"></i>
+				<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.community' | translate" [attr.aria-label]="'sidebar.community' | translate">
+					<span class="block truncate">{{ 'sidebar.community' | translate }}</span>
+				</span>
+			</a>
+		</li>
+
+		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+			<a routerLink="/friends" [attr.title]="'sidebar.friends' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+				<i class="fa-solid fa-user-group p-2 text-xl"></i>
+				<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.friends' | translate" [attr.aria-label]="'sidebar.friends' | translate">
+					<span class="block truncate">{{ 'sidebar.friends' | translate }}</span>
+				</span>
+			</a>
+		</li>
+
+		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%]  px-[10%] py-3">
+			<a routerLink="/messages" [attr.title]="'sidebar.messages' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+				<i class="fa-solid fa-message p-2 text-xl"></i>
+				<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.messages' | translate" [attr.aria-label]="'sidebar.messages' | translate">
+					<span class="block truncate">{{ 'sidebar.messages' | translate }}</span>
+				</span>
+			</a>
+		</li>
+
+		<li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="me-[10%] w-[90%] px-[10%] py-3">
+			<a routerLink="/profile" [attr.title]="'sidebar.profile' | translate" class="flex items-center gap-2 whitespace-nowrap cursor-pointer">
+				<i class="fa-solid fa-circle-user p-2 text-2xl"></i>
+				<span class="sidebar-label min-w-0 flex-1" [attr.data-tooltip]="'sidebar.profile' | translate" [attr.aria-label]="'sidebar.profile' | translate">
+					<span class="block truncate">{{ 'sidebar.profile' | translate }}</span>
+				</span>
+			</a>
+		</li>
+	</ul>
+</aside>
+}

@@ -1,7 +1,7 @@
 <button
   type="button"
   (click)="toggleTheme()"
-  class="px-3 py-2 border rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)]"
+  class="px-3 py-2 border rounded-full bg-inherit text-inherit hover:bg-[var(--bg-tertiary)]"
   [attr.aria-label]="currentTheme() === 'light'
     ? 'Switch to dark theme'
     : 'Switch to light theme'"

@@ -7,6 +7,10 @@ import { authGuard } from './core/guards/auth-guard';
 import { VerifyEmail } from './auth/verify-email/verify-email';
 import { Home } from './home/home';
 import { guestGuard } from './core/guards/guest-guard';
+import { Community } from './community/community';
+import { Friends } from './friends/friends';
+import { Messages } from './messages/messages';
+import { Profile } from './profile/profile';
 
 export const routes: Routes = [
   {
@@ -39,11 +43,31 @@ export const routes: Routes = [
     component: VerifyEmail,
     canActivate: [guestGuard],
   },
-  { 
+  {
     path: '',
-    canActivate: [authGuard], 
+    canActivate: [authGuard],
     children: [
-      { path: 'home', component: Home }
+      { path: 'home', component: Home },
+      {
+        path: 'community',
+        component: Home,
+        children: [{ path: '', component: Community }],
+      },
+      {
+        path: 'friends',
+        component: Home,
+        children: [{ path: '', component: Friends }],
+      },
+      {
+        path: 'messages',
+        component: Home,
+        children: [{ path: '', component: Messages }],
+      },
+      {
+        path: 'profile',
+        component: Home,
+        children: [{ path: '', component: Profile }],
+      },
     ]
   },
 ];

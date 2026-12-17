@@ -9,7 +9,7 @@ class Community(Base):
     __tablename__ = "community"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    community_name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     fk_owner_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.id"), nullable=False
     )
