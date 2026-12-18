@@ -76,7 +76,6 @@ export class UserService {
         ).pipe(
             map(({ profileImage, ...profile }) => ({
                 ...profile,
-                role: profile.role || '42',
                 photoUrl: profileImage === 'default_image'
                     ? `https://api.dicebear.com/9.x/avataaars/svg?seed=${profile.username ?? profile.id}`
                     : profileImage,

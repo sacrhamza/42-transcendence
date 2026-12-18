@@ -96,7 +96,7 @@ export class UserController {
     if (user.normal_users?.username) {
       check_role = 'normal_user';
     } else {
-      check_role = 'fortytow_user';
+      check_role = '42_user';
     }
 
     return {

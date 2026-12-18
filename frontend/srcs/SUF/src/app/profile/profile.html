@@ -69,15 +69,12 @@
             autocomplete="username"
             [placeholder]="userService.userData()?.username ?? ''"
             formControlName="username"
-            required
-            [disabled]="userService.userData()?.role === '42'"
+            [disabled]="userService.userData()?.role === '42-user'"
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)] "
           />
           @if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {
             <span class="text-sm text-[var(--warning-color)]" role="alert">
-              @if (usernameControl.hasError('required')) {
-                {{ 'profile.validation.usernameRequired' | translate }}
-              } @else if (usernameControl.hasError('minlength')) {
+              @if (usernameControl.hasError('minlength')) {
                 {{ 'profile.validation.usernameMinLength' | translate: { min: 3 } }}
               } @else if (usernameControl.hasError('maxlength')) {
                 {{ 'profile.validation.usernameMaxLength' | translate: { max: 30 } }}
@@ -120,7 +117,7 @@
         {{ 'profile.details.update' | translate }}
       </button>
     </form>
-    @if (userService.userData()?.role !== '42'){
+    @if (userService.userData()?.role !== '42_user'){
     <form [formGroup]="passwordForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
       @let currentPasswordControl = passwordForm.controls.currentPassword;
       @let newPasswordControl = passwordForm.controls.password;
