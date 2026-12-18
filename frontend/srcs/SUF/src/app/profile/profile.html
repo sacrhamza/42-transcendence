@@ -9,7 +9,7 @@
     <form [formGroup]="photoForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
       <div class="flex flex-col items-center gap-3 text-center">
         <img
-          [src]="photoPreviewUrl() ?? userService.userData()?.photoUrl ?? 'assets/testprofile.jpg'"
+          [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl"
           [attr.alt]="'profile.photo.currentAlt' | translate"
           class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
         />
@@ -94,7 +94,7 @@
             [placeholder]="userService.userData()?.bio ?? ''"
             formControlName="bio"
             minlength="5"
-            maxlength="100"
+            maxlength="150"
             rows="1"
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
           ></textarea>
@@ -113,13 +113,13 @@
       <button
         type="button"
         (click)="onSubmitProfile()"
-        [disabled]="profileForm.invalid"
+        [disabled]="!profileForm.touched"
         class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {{ 'profile.details.update' | translate }}
       </button>
     </form>
-
+    @if (userService.userData()?.role !== '42'){
     <form [formGroup]="passwordForm" class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6">
       @let currentPasswordControl = passwordForm.controls.currentPassword;
       @let newPasswordControl = passwordForm.controls.password;
@@ -217,6 +217,7 @@
         {{ 'profile.password.submit' | translate }}
       </button>
     </form>
+    }
 
     <form [formGroup]="deleteAccountForm" class="flex flex-col gap-4 rounded-xl border border-[var(--warning-color)] bg-[var(--card-bg)] p-4 lg:p-6">
       @let confirmationControl = deleteAccountForm.controls.confirmation;
