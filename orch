@@ -17,7 +17,7 @@ run_for_each() {
   done
 }
 
-up-d() {
+up_d() {
   # shellcheck disable=SC2034
   command=(compose up --build -d) services=("$@")
   len=${#services[@]}
@@ -63,6 +63,11 @@ logs() {
 re() {
   down "${@}"
   up "${@}"
+}
+
+re_d() {
+  down "${@}"
+  up_d "${@}"
 }
 
 
@@ -181,7 +186,7 @@ clean() {
 }
 
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up_d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'re_d'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean') ]]
 	then
     help
     exit 1

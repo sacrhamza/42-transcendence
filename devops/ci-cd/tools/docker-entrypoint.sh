@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -eux -o pipefail
+
 man() {
   echo hello
 }
@@ -21,10 +23,11 @@ lint() {
   lint.sh
 }
 
-build() {
+build_all() {
+  # ./orch fclean
   ./devops/tools/clean.sh
   ./setup.sh
-  ./orch up-d
+  ./orch re
   ./devops/tools/check_failed_services.sh
 }
 
@@ -41,7 +44,7 @@ main() {
   declare -a jobs
   declare -A funcs
   funcs['lint']='lint'
-  funcs['build-all']='build'
+  funcs['build-all']='build_all'
   args=("$@")
 
   len=${#args[@]}

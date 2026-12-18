@@ -288,6 +288,7 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
+      - --storage.tsdb.path=/home/prometheus/data/
     depends_on:
       secret_forge:
         condition: service_completed_successfully
@@ -301,6 +302,7 @@ services:
       - ./devops/prometheus/templates/:/etc/prometheus/templates
       - ./devops/prometheus/rules/:/etc/prometheus/rules/
       - ./web-config/prometheus/:/etc/prometheus/web-config/
+      - prometheus-tsdb:/home/prometheus/data/
     secrets:
       - prometheus_user
       - prometheus_password
@@ -526,3 +528,15 @@ volumes:
       type: none
       o: bind
       device: ${PWD}/data/imgs/avatars/
+  prometheus-tsdb:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/prometheus-tsdb
+  elastic-db:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/elastic-db

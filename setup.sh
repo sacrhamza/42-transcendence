@@ -93,24 +93,25 @@ create_necessary_dirs() {
   chmod 777 ./logs/postgres/
 
   # data dir
-  mkdir -p data/{frontend,imgs/avatars}
+  mkdir -p data/{frontend,imgs/avatars,prometheus-tsdb,elastic-db}
 }
 
-setup_intra_creds() {
+setup_foreign_creds() {
   # if ! python3 -c "import infisical_sdk" 2>/dev/null; then
   if [ -r ./secrets.txt ]
   then
     source ./secrets.txt
     export TOKEN ENVIRONMENT_SLUG PROJECT_ID
   fi
+  echo 'setup foreign creds'
   docker run --rm -e TOKEN -e ENVIRONMENT_SLUG -e PROJECT_ID --workdir /work -v "$PWD":/work python sh \
-    -c 'pip install infisicalsdk python-dotenv && /work/devops/tools/get_creds.py'
+    -c 'pip install infisicalsdk python-dotenv && /work/devops/tools/get_creds.py' 1>/dev/null
 }
 
 main() {
   if [[ "$1" == '--foreign' ]]
   then
-    setup_intra_creds
+    setup_foreign_creds 
   elif [[ "$1" == '--local' ]]
   then
     setup_service_creds
@@ -118,7 +119,7 @@ main() {
   else
     create_necessary_dirs
     setup_service_creds
-    setup_intra_creds
+    setup_foreign_creds 
   fi
 }
 

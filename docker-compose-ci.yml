@@ -1,9 +1,10 @@
 services:
   ci:
     build: ./devops/ci-cd/
+    working_dir: $PWD
     env_file:
       - ./secrets.txt
     volumes:
-      - ./:/work
+      - ./:${PWD}
       - /var/run/docker.sock:/var/run/docker.sock
 
