@@ -38,7 +38,7 @@ export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
   }
 
   async validate(
-    _accessToken: string,
+    accessToken: string,
     _refreshToken: string,
     profile: FortyTwoProfile,
   ) {
@@ -47,6 +47,7 @@ export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
       username: profile.username,
       email: profile.emails?.[0]?.value ?? null,
       profileImage: profile._json?.image?.link ?? null,
+      accessToken,
     };
   }
 }

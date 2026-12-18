@@ -3,4 +3,5 @@ export class FortyTowUserDto {
   username!: string;
   email: string | null;
   profileImage: string | null;
+  accessToken: string;
 }
