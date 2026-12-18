@@ -113,11 +113,11 @@ export class Profile implements OnDestroy {
       const file = this.photoForm.controls.photo.value;
       if (file) {
         this.userService.uploadAvatar(file).subscribe({
-          next: (response) => {
+          next: (response : any) => {
             this.notification.showSuccess('Profile picture updated successfully.');
             this.photoPreviewUrl.set(response.profileImage);
           },
-          error: (error) => {
+          error: (error : any) => {
             this.notification.showSuccess(error.error.message,6000);
           },
         });
@@ -126,37 +126,53 @@ export class Profile implements OnDestroy {
   }
 
   onSubmitProfile(): void {
-    if (this.profileForm.valid)
-    {
-      const data : UpdateProfileRequest = 
-      {
+    if (this.profileForm.valid) {
+      const data: UpdateProfileRequest = {
         username: this.profileForm.getRawValue().username,
         bio: this.profileForm.getRawValue().bio,
-
-      }
-      this.userService.updateProfile(data);
+      };
+      this.userService.updateProfile(data).subscribe({
+        next: () => {
+          this.notification.showSuccess('Profile updated successfully.');
+        },
+        error: (error : any) => {
+          this.notification.showError(
+            error.error?.message || 'Failed to update profile.',
+            6000,
+          );
+        },
+      });
     }
   }
 
   onSubmitPassword(): void {
     if (this.passwordForm.valid) {
-      const data : ChangePasswordRequest = 
-      {
+      const data: ChangePasswordRequest = {
         currentPassword: this.passwordForm.getRawValue().currentPassword,
         newPassword: this.passwordForm.getRawValue().password,
       };
-      this.userService.changePassword(data);
+      this.userService.changePassword(data).subscribe({
+        next: (response : any) => {
+          this.notification.showSuccess(response.message);
+        },
+        error: (error : any) => {
+          this.notification.showError(
+            error.error?.message || 'Failed to change password.',
+            6000,
+          );
+        },
+      });
     }
   }
 
   onSubmitDeleteAccount(): void {
     if (this.deleteAccountForm.valid) {
       this.userService.deleteAccount().subscribe({
-        next: async (response) => {
+        next: async (response : any) => {
           await this.router.navigate(['/login']);
           this.notification.showSuccess(response.message);
         },
-        error: (error) => {
+        error: (error : any) => {
           this.notification.showError(error.error.message, 6000);
         },
       });

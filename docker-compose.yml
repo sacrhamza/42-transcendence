@@ -51,6 +51,8 @@ services:
         condition: service_healthy
       mail_server:
         condition: service_healthy
+    volumes:
+      - ./_data_/profile_images/:${PROFILE_UPLOAD_DIR}
     environment:
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PORT: "${POSTGRES_PORT:?}"

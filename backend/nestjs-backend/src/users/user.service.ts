@@ -674,7 +674,7 @@ export class UsersService {
     }
 
     // Prepare filename and paths
-    const uploadDir = process.env.UPLOAD_DIR || './uploads';
+    const uploadDir = process.env.PROFILE_UPLOAD_DIR || './uploads';
 
     const extension = type_detect.ext;
     const filename = `${randomUUID()}.${extension}`;

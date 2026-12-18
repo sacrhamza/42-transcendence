@@ -43,6 +43,7 @@
 
       <button
         type="button"
+        (click)="onSubmitPhoto()"
         [disabled]="photoForm.invalid"
         class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -111,6 +112,7 @@
 
       <button
         type="button"
+        (click)="onSubmitProfile()"
         [disabled]="profileForm.invalid"
         class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -208,6 +210,7 @@
 
       <button
         type="button"
+        (click)="onSubmitPassword()"
         [disabled]="passwordForm.invalid"
         class="w-fit rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -242,6 +245,7 @@
 
       <button
         type="button"
+        (click)="onSubmitDeleteAccount()"
         [disabled]="deleteAccountForm.invalid"
         class="w-fit rounded-lg bg-[var(--warning-color)] px-4 py-2 font-semibold text-[var(--bg-primary)] disabled:cursor-not-allowed disabled:opacity-50"
       >

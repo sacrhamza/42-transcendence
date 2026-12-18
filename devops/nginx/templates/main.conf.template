@@ -18,17 +18,21 @@ server {
 
   location / {
     # proxy_pass http://frontend:4200;
-    #index index.html;
+    index index.html;
     root /var/lib/data/browser/;
     try_files $uri  $uri/ /index.html; 
   }
 
-  location ~ "^(/api/auth|/api/chat)" {
+  location /api/upload {
+    root /var/lib/__data__;
+  }
+
+  location ~ "^/api/(auth|chat|user)" {
     proxy_set_header Host $host;
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
 
-  location ~ "^(/api/friends|/api/communities|/api/posts|/api/votes|/api/comments|/api/docs)" {
+  location ~ "^/api/(friends|communities|posts|votes|comments)" {
    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
   }
 
