@@ -293,7 +293,7 @@ export class AuthService {
       {
         sub: user_id.toString(),
         jti: jti,
-        role: 'fortytow_user',
+        role: '42_user',
       },
       {
         secret: this.jwt_refresh_secret,
@@ -322,7 +322,7 @@ export class AuthService {
       {
         sub: user_id.toString(),
         session_id: session.id.toString(),
-        role: 'fortytow_user',
+        role: '42_user',
       },
       {
         secret: this.jwt_access_secret,
