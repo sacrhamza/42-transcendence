@@ -79,8 +79,7 @@ export class Profile implements OnDestroy {
     }),
   });
 
-  readonly photoPreviewUrl = signal<string | null>(null);
-  private photoPreviewObjectUrl: string | null = null;
+
 
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -89,22 +88,23 @@ export class Profile implements OnDestroy {
     this.photoForm.controls.photo.setValue(file);
     this.photoForm.controls.photo.markAsTouched();
 
-    if (this.photoPreviewObjectUrl) {
-      URL.revokeObjectURL(this.photoPreviewObjectUrl);
-      this.photoPreviewObjectUrl = null;
+    if (this.userService.photoPreviewObjectUrl()) {
+      URL.revokeObjectURL(this.userService.photoPreviewObjectUrl()!);
+      this.userService.photoPreviewObjectUrl.set(null);
     }
 
-    this.photoPreviewUrl.set(null);
+    this.userService.photoPreviewUrl.set(null);
+    this.userService.photoPreviewUrl.set(null);
 
     if (file && file.type.startsWith('image/')) {
-      this.photoPreviewObjectUrl = URL.createObjectURL(file);
-      this.photoPreviewUrl.set(this.photoPreviewObjectUrl);
+      this.userService.photoPreviewObjectUrl.set(URL.createObjectURL(file));
+      this.userService.photoPreviewUrl.set(this.userService.photoPreviewObjectUrl());
     }
   }
 
   ngOnDestroy(): void {
-    if (this.photoPreviewObjectUrl) {
-      URL.revokeObjectURL(this.photoPreviewObjectUrl);
+    if (this.userService.photoPreviewObjectUrl()) {
+      URL.revokeObjectURL(this.userService.photoPreviewObjectUrl()!);
     }
   }
 
@@ -113,12 +113,12 @@ export class Profile implements OnDestroy {
       const file = this.photoForm.controls.photo.value;
       if (file) {
         this.userService.uploadAvatar(file).subscribe({
-          next: (response : any) => {
+          next: (response: any) => {
             this.notification.showSuccess('Profile picture updated successfully.');
-            this.photoPreviewUrl.set(response.profileImage);
+            this.userService.photoPreviewUrl.set(response.profileImage);
           },
-          error: (error : any) => {
-            this.notification.showSuccess(error.error.message,6000);
+          error: (error: any) => {
+            this.notification.showSuccess(error.error.message, 6000);
           },
         });
       }
@@ -134,8 +134,15 @@ export class Profile implements OnDestroy {
       this.userService.updateProfile(data).subscribe({
         next: () => {
           this.notification.showSuccess('Profile updated successfully.');
+          this.userService.userData.update(user =>
+            user ? {
+              ...user,
+              username: data.username ?? user.username,
+              bio: data.bio ?? user.bio,
+            } : null
+          );
         },
-        error: (error : any) => {
+        error: (error: any) => {
           this.notification.showError(
             error.error?.message || 'Failed to update profile.',
             6000,
@@ -152,10 +159,10 @@ export class Profile implements OnDestroy {
         newPassword: this.passwordForm.getRawValue().password,
       };
       this.userService.changePassword(data).subscribe({
-        next: (response : any) => {
+        next: (response: any) => {
           this.notification.showSuccess(response.message);
         },
-        error: (error : any) => {
+        error: (error: any) => {
           this.notification.showError(
             error.error?.message || 'Failed to change password.',
             6000,
@@ -168,14 +175,14 @@ export class Profile implements OnDestroy {
   onSubmitDeleteAccount(): void {
     if (this.deleteAccountForm.valid) {
       this.userService.deleteAccount().subscribe({
-        next: async (response : any) => {
+        next: async (response: any) => {
           await this.router.navigate(['/login']);
           this.notification.showSuccess(response.message);
         },
-        error: (error : any) => {
+        error: (error: any) => {
           this.notification.showError(error.error.message, 6000);
         },
       });
+    }
   }
-}
 }
