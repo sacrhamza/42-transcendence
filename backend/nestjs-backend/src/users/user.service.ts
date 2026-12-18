@@ -672,11 +672,30 @@ export class UsersService {
       throw new BadRequestException('Invalid image format');
     }
 
-    // Prepare filename and paths
+    // Prepare upload path
     const uploadDir = process.env.AVATAR_UPLOAD_DIR || './avatars';
 
+    // Delete previous profile image
+    const oldAvatar = user.profile_image;
+    const avatarPrefix = '/api/avatar/';
+
+    if (oldAvatar.startsWith(avatarPrefix)) {
+      const oldFilename = oldAvatar.slice(avatarPrefix.length);
+      // check basename
+      if (oldFilename && basename(oldFilename) === oldFilename) {
+        const oldFilePath = join(uploadDir, oldFilename);
+        console.log(oldFilePath);
+        await unlink(oldFilePath).catch((error) => {
+          if (error.code !== 'ENOENT') {
+            this.logger.error('Old avatar cleanup failed', error);
+          }
+        });
+      }
+    }
+
+    // Prepare filename and paths
     const extension = type_detect.ext;
-    const filename = `${randomUUID()}.${extension}`;
+    const filename = `${user.normal_users?.username ?? user.ft_users?.username}.${extension}`;
     const newFilePath = join(uploadDir, filename);
     const profileImage = `/api/avatar/${filename}`;
 
@@ -722,23 +741,23 @@ export class UsersService {
       throw new InternalServerErrorException('An unexpected error occurred');
     }
 
-    // Delete previous profile image
-    const oldAvatar = user.profile_image;
-    const avatarPrefix = '/api/avatar/';
+    // // Delete previous profile image
+    // const oldAvatar = user.profile_image;
+    // const avatarPrefix = '/api/avatar/';
 
-    if (oldAvatar.startsWith(avatarPrefix)) {
-      const oldFilename = oldAvatar.slice(avatarPrefix.length);
-      // check basename
-      if (oldFilename && basename(oldFilename) === oldFilename) {
-        const oldFilePath = join(uploadDir, oldFilename);
-        console.log(oldFilePath);
-        await unlink(oldFilePath).catch((error) => {
-          if (error.code !== 'ENOENT') {
-            this.logger.error('Old avatar cleanup failed', error);
-          }
-        });
-      }
-    }
+    // if (oldAvatar.startsWith(avatarPrefix)) {
+    //   const oldFilename = oldAvatar.slice(avatarPrefix.length);
+    //   // check basename
+    //   if (oldFilename && basename(oldFilename) === oldFilename) {
+    //     const oldFilePath = join(uploadDir, oldFilename);
+    //     console.log(oldFilePath);
+    //     await unlink(oldFilePath).catch((error) => {
+    //       if (error.code !== 'ENOENT') {
+    //         this.logger.error('Old avatar cleanup failed', error);
+    //       }
+    //     });
+    //   }
+    // }
 
     return { profileImage };
   }
