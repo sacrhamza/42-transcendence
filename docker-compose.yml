@@ -13,9 +13,9 @@ services:
       - NESTJS_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
-      - ./data:/var/lib/data/
+      - frontend-data:/var/lib/data/frontend
+      - avatars-dir:/var/lib/imgs/avatars
       - ./logs/nginx/:/var/log/nginx/
-      - ./_data_/avatars/:/var/lib/imgs/avatars
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
@@ -39,7 +39,7 @@ services:
     build: ./frontend/
     entrypoint: npm -- run build --output-path /var/lib/data/
     volumes:
-      - ./data:/var/lib/data/
+      - frontend-data:/var/lib/data/
 
   nestjs_backend:
     container_name: nestjs-backend
@@ -53,7 +53,7 @@ services:
       mail_server:
         condition: service_healthy
     volumes:
-      - ./_data_/avatars/:${AVATAR_UPLOAD_DIR}
+      - avatars-dir:${AVATAR_UPLOAD_DIR}
     environment:
       AVATAR_UPLOAD_DIR: "${AVATAR_UPLOAD_DIR:?}"
       POSTGRES_DB: "${POSTGRES_DB:?}"
@@ -65,9 +65,9 @@ services:
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
-      INTRA_CALLBACK: "${INTRA_CALLBACK:?}"
       NESTJS_PORT: "${NESTJS_PORT}"
       FRONTEND_URL: "${FRONTEND_URL:?}"
+      INTRA_CALLBACK: "${FRONTEND_URL}/api/auth/42/callback"
     secrets:
       - suf_user
       - suf_password
@@ -511,4 +511,18 @@ volumes:
   db_data:
     driver: local
     driver_opts:
-      device: /tmp/dir
+      type: none
+      o: bind
+      device: ${PWD}/tmp/dir
+  frontend-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/frontend/
+  avatars-dir:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/imgs/avatars/

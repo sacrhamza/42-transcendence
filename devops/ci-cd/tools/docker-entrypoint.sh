@@ -18,7 +18,14 @@ in_list() {
 }
 
 lint() {
-  ./devops/ci-cd/lint.sh
+  lint.sh
+}
+
+build() {
+  ./devops/tools/clean.sh
+  ./setup.sh
+  ./orch up-d
+  ./devops/tools/check_failed_services.sh
 }
 
 run_jobs() {
@@ -34,7 +41,7 @@ main() {
   declare -a jobs
   declare -A funcs
   funcs['lint']='lint'
-  funcs['lints']='lint'
+  funcs['build-all']='build'
   args=("$@")
 
   len=${#args[@]}

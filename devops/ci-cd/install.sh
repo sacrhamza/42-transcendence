@@ -33,7 +33,7 @@ install_docker_compose() {
 
 # NOTE: 
 # install buildx
-'docker-buildx'
+# 'docker-buildx'
 
 deps=(
   'shellcheck'
@@ -45,7 +45,7 @@ deps=(
 run  apt update -y
 
 install "${deps[@]}"
-pip3 install sqlfluff
+pip3 install sqlfluff --break-system-packages
 
 CHECK_COMMAND='docker -v' install-if-not-found 'docker.io'
 if ! docker compose version 

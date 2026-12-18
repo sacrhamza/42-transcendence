@@ -85,8 +85,15 @@ setup_service_creds() {
   chmod 600 ./secrets/elastic/elastic_password
 
   mkdir -p ./secrets/kibana/tokens/
+}
+
+create_necessary_dirs() {
+  # logs dir
   mkdir -p ./logs/{nginx,redis,postgres}
   chmod 777 ./logs/postgres/
+
+  # data dir
+  mkdir -p data/{frontend,imgs/avatars}
 }
 
 setup_intra_creds() {
@@ -107,7 +114,9 @@ main() {
   elif [[ "$1" == '--local' ]]
   then
     setup_service_creds
+    create_necessary_dirs
   else
+    create_necessary_dirs
     setup_service_creds
     setup_intra_creds
   fi

@@ -17,19 +17,22 @@ server {
   }
 
   location / {
-    # proxy_pass http://frontend:4200;
     index index.html;
-    root /var/lib/data/browser/;
+    root /var/lib/data/frontend/browser/;
     try_files $uri  $uri/ /index.html; 
   }
 
   location /api/avatar/ {
-    autoindex on; 
     alias /var/lib/imgs/avatars/;
   }
 
   location ~ "^/api/(auth|chat|user)" {
     proxy_set_header Host $host;
+    proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
+  }
+
+  location /api/user/profile/me/avatar {
+    client_max_body_size 2M;
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
 
@@ -42,7 +45,6 @@ server {
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
   }
-
 
 # NOTE: here add grafana and prometheus and kibana 
 }
