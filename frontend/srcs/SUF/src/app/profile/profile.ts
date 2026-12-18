@@ -1,21 +1,13 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { imageFileValidator } from '../validators/image-file.validator';
 import { passwordMatchValidator } from '../validators/password-match.validator';
 import { passwordRulesValidator } from '../validators/password.validator';
-import {
-  ChangePasswordRequest,
-  UpdateProfileRequest,
-  UserService,
-} from '../services/user-service';
+import { ChangePasswordRequest, UpdateProfileRequest, UserService } from '../services/user-service';
 import { NotificationService } from '../services/notification';
+import { effect } from '@angular/core';
 
 @Component({
   imports: [ReactiveFormsModule, TranslatePipe],
@@ -49,27 +41,30 @@ export class Profile implements OnDestroy {
     }),
   });
 
-  readonly passwordForm = new FormGroup({
-    currentPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(30)],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(30),
-        passwordRulesValidator,
-      ],
-    }),
-    confirmPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  }, {
-    validators: [passwordMatchValidator],
-  });
+  readonly passwordForm = new FormGroup(
+    {
+      currentPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8), Validators.maxLength(30)],
+      }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(30),
+          passwordRulesValidator,
+        ],
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    {
+      validators: [passwordMatchValidator],
+    },
+  );
 
   readonly deleteAccountForm = new FormGroup({
     confirmation: new FormControl('', {
@@ -78,7 +73,13 @@ export class Profile implements OnDestroy {
     }),
   });
 
+  readonly syncUsernameDisabled = effect(() => {
+    const is42User = this.userService.userData()?.role === '42_user';
+    const control = this.profileForm.controls.username;
 
+    if (is42User && control.enabled) control.disable();
+    else if (!is42User && control.disabled) control.enable();
+  });
 
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -126,26 +127,33 @@ export class Profile implements OnDestroy {
 
   onSubmitProfile(): void {
     if (this.profileForm.valid) {
-      const data: UpdateProfileRequest = {
-        username: this.profileForm.getRawValue().username,
-        bio: this.profileForm.getRawValue().bio,
-      };
+      const data: { username?: string; bio?: string } = {};
+
+      const username = this.profileForm.controls.username.value?.trim();
+      const bio = this.profileForm.controls.bio.value?.trim();
+
+      if (username) {
+        data.username = username;
+      }
+      if (bio) {
+        data.bio = bio;
+      }
+
       this.userService.updateProfile(data).subscribe({
         next: () => {
           this.notification.showSuccess('Profile updated successfully.');
-          this.userService.userData.update(user =>
-            user ? {
-              ...user,
-              username: data.username ?? user.username,
-              bio: data.bio ?? user.bio,
-            } : null
+          this.userService.userData.update((user) =>
+            user
+              ? {
+                  ...user,
+                  username: data.username ?? user.username,
+                  bio: data.bio ?? user.bio,
+                }
+              : null,
           );
         },
         error: (error: any) => {
-          this.notification.showError(
-            error.error?.message || 'Failed to update profile.',
-            6000,
-          );
+          this.notification.showError(error.error?.message || 'Failed to update profile.', 6000);
         },
       });
     }
@@ -162,10 +170,7 @@ export class Profile implements OnDestroy {
           this.notification.showSuccess(response.message);
         },
         error: (error: any) => {
-          this.notification.showError(
-            error.error?.message || 'Failed to change password.',
-            6000,
-          );
+          this.notification.showError(error.error?.message || 'Failed to change password.', 6000);
         },
       });
     }
