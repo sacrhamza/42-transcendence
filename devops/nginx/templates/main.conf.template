@@ -23,8 +23,9 @@ server {
     try_files $uri  $uri/ /index.html; 
   }
 
-  location /api/upload {
-    root /var/lib/__data__;
+  location /api/avatar/ {
+    autoindex on; 
+    alias /var/lib/imgs/avatars/;
   }
 
   location ~ "^/api/(auth|chat|user)" {

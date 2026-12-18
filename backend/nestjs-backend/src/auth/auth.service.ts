@@ -274,10 +274,13 @@ export class AuthService {
           console.error('Failed to download 42 avatar');
         }
       }
+      else {
+        console.log("hey hey lakjsdflkajsd fn\n\n")
+      }
       const newuser = await this.userservice.createUserFortyTow({
         intraId: data.intraId,
         username: data.username,
-        profileImage: data.profileImage,
+        profileImage: avatarPath,
         email: data.email,
       });
 
@@ -395,13 +398,13 @@ export class AuthService {
     // Generate unique filename
     const filename = `${username}.${type_detect.ext}`;
 
-    const uploadDir = process.env.UPLOAD_DIR ?? './uploads';
-    await mkdir(uploadDir, { recursive: true });
+    const uploadDir = process.env.AVATAR_UPLOAD_DIR ?? './avatars';
+     await mkdir(uploadDir, { recursive: true });
 
     await writeFile(join(uploadDir, filename), imageBuffer, {
-      flag: 'wx',
+      flag: 'w',
     });
 
-    return `/uploads/${filename}`;
+    return `api/avatar/${filename}`;
   }
 }

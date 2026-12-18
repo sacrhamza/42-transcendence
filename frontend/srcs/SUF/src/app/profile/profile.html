@@ -70,6 +70,7 @@
             [placeholder]="userService.userData()?.username ?? ''"
             formControlName="username"
             required
+            [disabled]="userService.userData()?.role === '42'"
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)] hover:border-[var(--primary-color)] "
           />
           @if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {

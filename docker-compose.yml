@@ -15,6 +15,7 @@ services:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - ./data:/var/lib/data/
       - ./logs/nginx/:/var/log/nginx/
+      - ./_data_/avatars/:/var/lib/imgs/avatars
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
       - "${NGINX_PORT}:${NGINX_PORT}"
@@ -52,8 +53,9 @@ services:
       mail_server:
         condition: service_healthy
     volumes:
-      - ./_data_/profile_images/:${PROFILE_UPLOAD_DIR}
+      - ./_data_/avatars/:${AVATAR_UPLOAD_DIR}
     environment:
+      AVATAR_UPLOAD_DIR: "${AVATAR_UPLOAD_DIR:?}"
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PORT: "${POSTGRES_PORT:?}"
       REDIS_PORT: "${REDIS_PORT:?}"
@@ -290,6 +292,7 @@ services:
       secret_forge:
         condition: service_completed_successfully
     environment:
+      - NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:?}
       - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
       - NGINX_EXPORTER_PORT
       - POSTGRES_EXPORTER_PORT
@@ -307,6 +310,8 @@ services:
       - nginx_exporter_user
       - postgres_exporter_user
       - postgres_exporter_password
+      - node_exporter_user
+      - node_exporter_password
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
 
