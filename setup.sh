@@ -36,6 +36,7 @@ create_web_config_dirs() {
     prometheus
     nginx_exporter
     postgres_exporter
+    node_exporter
   )
   for service in "${services[@]}"
   do
@@ -70,6 +71,7 @@ setup_service_creds() {
   create_cred 'grafana' 'Janus'
   create_cred 'nginx_exporter' 'argus'
   create_cred 'postgres_exporter' 'pgnarok'
+  create_cred 'node_exporter' 'hamza'
   create_cred 'suf' 'suf'
   create_cred 'redis'
   create_cred 'logstash'
@@ -83,35 +85,43 @@ setup_service_creds() {
   chmod 600 ./secrets/elastic/elastic_password
 
   mkdir -p ./secrets/kibana/tokens/
-  mkdir -p ./logs/{nginx,redis,postgres}
-  chmod 777 ./logs/postgres/
 }
 
-setup_intra_creds() {
-  if [[ ! -r ./secrets.txt ]]
+create_necessary_dirs() {
+  # logs dir
+  mkdir -p ./logs/{nginx,redis,postgres}
+  chmod 777 ./logs/postgres/
+
+  # data dir
+  mkdir -p data/{frontend,imgs/avatars,prometheus-tsdb,elastic-db}
+
+}
+
+setup_foreign_creds() {
+  # if ! python3 -c "import infisical_sdk" 2>/dev/null; then
+  if [ -r ./secrets.txt ]
   then
-    printf "secrets.txt does not exist" 1>&2
-    exit 1
+    source ./secrets.txt
+    export TOKEN ENVIRONMENT_SLUG PROJECT_ID
   fi
-
-  if ! python3 -c "import infisical_sdk" 2>/dev/null; then
-    printf "[NOTE] install infisical_sdk"
-    pip install infisicalsdk --break-system-packages 1>/dev/null
-  fi
-
-  ./devops/tools/get_creds.py
+  echo 'setup foreign creds'
+  docker run --rm -e TOKEN -e ENVIRONMENT_SLUG -e PROJECT_ID --workdir /work -v "$PWD":/work python sh \
+    -c 'pip install infisicalsdk python-dotenv && /work/devops/tools/get_creds.py' 1>/dev/null
 }
 
 main() {
   if [[ "$1" == '--foreign' ]]
   then
-    setup_intra_creds
+    setup_foreign_creds 
   elif [[ "$1" == '--local' ]]
   then
     setup_service_creds
+    create_necessary_dirs
   else
     setup_service_creds
-    setup_intra_creds
+    setup_foreign_creds 
+    create_necessary_dirs
+    chown 1000:1000 -R data logs secrets ./web-config
   fi
 }
 

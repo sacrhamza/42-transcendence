@@ -13,7 +13,8 @@ services:
       - NESTJS_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
-      - ./data:/var/lib/data/
+      - frontend-data:/var/lib/data/frontend
+      - avatars-dir:/var/lib/imgs/avatars
       - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
@@ -38,7 +39,7 @@ services:
     build: ./frontend/
     entrypoint: npm -- run build --output-path /var/lib/data/
     volumes:
-      - ./data:/var/lib/data/
+      - frontend-data:/var/lib/data/
 
   nestjs_backend:
     container_name: nestjs-backend
@@ -51,7 +52,10 @@ services:
         condition: service_healthy
       mail_server:
         condition: service_healthy
+    volumes:
+      - avatars-dir:${AVATAR_UPLOAD_DIR}
     environment:
+      AVATAR_UPLOAD_DIR: "${AVATAR_UPLOAD_DIR:?}"
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PORT: "${POSTGRES_PORT:?}"
       REDIS_PORT: "${REDIS_PORT:?}"
@@ -61,9 +65,9 @@ services:
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
-      INTRA_CALLBACK: "${INTRA_CALLBACK:?}"
       NESTJS_PORT: "${NESTJS_PORT}"
       FRONTEND_URL: "${FRONTEND_URL:?}"
+      INTRA_CALLBACK: "${FRONTEND_URL}/api/auth/42/callback"
     secrets:
       - suf_user
       - suf_password
@@ -189,6 +193,8 @@ services:
       - nginx_exporter_password
       - postgres_exporter_user
       - postgres_exporter_password
+      - node_exporter_user
+      - node_exporter_password
 
 
   nginx_exporter:
@@ -259,13 +265,21 @@ services:
 
   # this is: Prometheus exporter for hardware and OS metrics exposed by *NIX kernels
   # not nodejs exporter!!
-  # node-exporter:
-  #   container_name: node-exporter
-  #   image: prom/node-exporter:v1.13.1-distroless
-  #   volumes:
-  #     - '/:/host:ro,rslave'
-  #   command:
-  #     - --path.rootfs=/host
+  node_exporter:
+    container_name: node-exporter
+    image: prom/node-exporter:v1.13.1-distroless
+    command:
+      - --web.config.file=/etc/node_exporter/web-config.yml
+      - --web.listen-address=:${NODE_EXPORTER_PORT:?}
+      - --path.rootfs=/host
+    depends_on:
+      secret_forge:
+        condition: service_completed_successfully
+    volumes:
+      - '/:/host:ro,rslae'
+      - ./web-config/node_exporter:/etc/node_exporter
+    ports:
+      - $NODE_EXPORTER_PORT:$NODE_EXPORTER_PORT
 
   prometheus:
     container_name: prometheus
@@ -274,10 +288,12 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
+      - --storage.tsdb.path=/home/prometheus/data/
     depends_on:
       secret_forge:
         condition: service_completed_successfully
     environment:
+      - NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:?}
       - PROMETHEUS_PORT=${PROMETHEUS_PORT:?PROMETHEUS_PORT is required}
       - NGINX_EXPORTER_PORT
       - POSTGRES_EXPORTER_PORT
@@ -286,6 +302,7 @@ services:
       - ./devops/prometheus/templates/:/etc/prometheus/templates
       - ./devops/prometheus/rules/:/etc/prometheus/rules/
       - ./web-config/prometheus/:/etc/prometheus/web-config/
+      - prometheus-tsdb:/home/prometheus/data/
     secrets:
       - prometheus_user
       - prometheus_password
@@ -295,6 +312,8 @@ services:
       - nginx_exporter_user
       - postgres_exporter_user
       - postgres_exporter_password
+      - node_exporter_user
+      - node_exporter_password
     ports:
       - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
 
@@ -484,10 +503,40 @@ secrets:
     file: ./secrets/42/intra_secret
   keystore_pass:
     file: ./secrets/logstash/keystore_pass
+  node_exporter_user:
+    file: ./secrets/node_exporter/node_exporter_user
+  node_exporter_password:
+    file: ./secrets/node_exporter/node_exporter_password
 
 
 volumes:
   db_data:
     driver: local
     driver_opts:
-      device: /tmp/dir
+      type: none
+      o: bind
+      device: ${PWD}/tmp/dir
+  frontend-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/frontend/
+  avatars-dir:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/imgs/avatars/
+  prometheus-tsdb:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/prometheus-tsdb
+  elastic-db:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/data/elastic-db

@@ -7,16 +7,18 @@ import {
 } from 'class-validator';
 
 export class SearchUserDto {
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(2, {
-    message: 'Username must be at least 2 characters',
+  @Matches(/^[a-zA-Z][a-zA-Z0-9_-]*$/, {
+    message:
+      'Username must start with a letter and contain only letters, numbers, underscores, or hyphens',
   })
   @MaxLength(75, {
     message: 'Username cannot exceed 75 characters',
   })
-  @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
-    message: 'Invalid username format',
+  @IsString({
+    message: 'Username must be a string',
+  })
+  @IsNotEmpty({
+    message: 'Username cannot be empty',
   })
   username: string;
 }

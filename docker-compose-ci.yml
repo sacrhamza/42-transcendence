@@ -1,0 +1,11 @@
+services:
+  ci:
+    build: ./devops/ci-cd/
+    working_dir: $PWD
+    env_file:
+      - path: ./secrets.txt
+        required: false
+    volumes:
+      - ./:${PWD}
+      - /var/run/docker.sock:/var/run/docker.sock
+

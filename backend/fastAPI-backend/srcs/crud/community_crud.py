@@ -39,7 +39,7 @@ def _format_community(
 ) -> CommunityDict:
     return {
         "id": community.id,
-        "name": community.name,
+        "name": community.community_name,
         "description": community.description,
         "image": community.image,
         "creation_date": community.creation_date,
@@ -60,7 +60,7 @@ def create_community(
             detail="Authenticated user does not exist or is deactivated.",
         )
 
-    existing = db.scalar(select(Community.id).where(Community.name == name))
+    existing = db.scalar(select(Community.id).where(Community.community_name == name))
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -68,7 +68,7 @@ def create_community(
         )
 
     new_community = Community(
-        name=name,
+        community_name=name,
         fk_owner_id=owner_id,
         description=description,
         image=image or "something",
@@ -88,7 +88,7 @@ def get_communities(
     stmt = select(Community)
 
     if search and search.strip():
-        stmt = stmt.where(Community.name.icontains(search.strip(), autoescape=True))
+        stmt = stmt.where(Community.community_name.icontains(search.strip(), autoescape=True))
 
     stmt = (
         stmt.order_by(Community.creation_date.desc(), Community.id.desc())
@@ -149,14 +149,14 @@ def update_community(
             detail="You can only edit communities you own.",
         )
 
-    if name is not None and name != community.name:
-        taken = db.scalar(select(Community.id).where(Community.name == name))
+    if name is not None and name != community.community_name:
+        taken = db.scalar(select(Community.id).where(Community.community_name == name))
         if taken:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="A community with this name already exists.",
             )
-        community.name = name
+        community.community_name = name
 
     if description is not None:
         community.description = description

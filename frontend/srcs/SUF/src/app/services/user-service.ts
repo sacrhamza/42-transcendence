@@ -8,6 +8,7 @@ export interface UserData {
     username: string | null;
     photoUrl: string;
     bio: string;
+    role: string
 }
 
 export interface UserProfileResponse {
@@ -15,6 +16,7 @@ export interface UserProfileResponse {
     username: string | null;
     profileImage: string;
     bio: string;
+    role: string;
 }
 
 export interface UserSearchResult {
@@ -46,6 +48,8 @@ export class UserService {
     private readonly http = inject(HttpClient);
     private readonly notification = inject(NotificationService);
     private readonly userUrl = '/api/user';
+    readonly photoPreviewUrl = signal<string | null>(null);
+    readonly photoPreviewObjectUrl = signal<string | null>(null);
     readonly isLoading = signal(false);
 
     readonly userData = signal<UserData | null>(null);

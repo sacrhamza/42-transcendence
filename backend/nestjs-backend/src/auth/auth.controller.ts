@@ -20,7 +20,7 @@ import { LoginDto } from '../dto/LogingDto.js';
 import type { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import type { FortyTwoRequest } from '../common/types/auth-fortytow.type.js';
-import { forgotPasswordDto } from '../dto/ForgotPasswordDto.js';
+import { ForgotPasswordDto } from '../dto/ForgotPasswordDto.js';
 import { ResetPasswordDto } from '../dto/ResetPasswordDto.js';
 import { VerifyEmailDto } from '../dto/VerifyEmailDto.js';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
@@ -183,7 +183,7 @@ export class AuthController {
   // forget password for generate a rest password link
 
   @Post('forgot-password')
-  async forgotpassword(@Body() dto: forgotPasswordDto, @Req() req: Request) {
+  async forgotpassword(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
     const origin = req.headers.origin ?? `${req.protocol}://${req.host}`;
     await this.authService.forgotPassword(dto.email, origin);
 

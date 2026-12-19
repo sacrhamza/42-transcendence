@@ -4,17 +4,32 @@ from infisical_sdk import InfisicalSDKClient
 import os
 from dotenv import dotenv_values
 from pathlib import Path
+import sys
 
 def main():
-    config = dotenv_values("secrets.txt")
-    
-    token = config.get('TOKEN')
-    project_id = config.get('PROJECT_ID')
-    environment_slug = config.get('ENVIRONMENT_SLUG')
+    environment_slug : str | None
+    token : str | None
+    project_id : str | None
+
+    try:
+        token = os.environ['TOKEN']
+        project_id = os.environ['PROJECT_ID']
+        environment_slug = os.environ['ENVIRONMENT_SLUG']
+        print("from env")
+    except KeyError as e:
+        config = dotenv_values("secrets.txt")
+        if not config:
+            print("error config is None")
+            sys.exit(20)
+        token = config.get('TOKEN')
+        project_id = config.get('PROJECT_ID')
+        environment_slug = config.get('ENVIRONMENT_SLUG')
+
     
     secret_path="/"
     if not token or not environment_slug or not project_id:
-        return 
+        print("creds are None")
+        sys.exit(20)
     
     client = InfisicalSDKClient(host="https://app.infisical.com", token=token)
     
@@ -33,16 +48,17 @@ def main():
         if folder == '/':
             wdir = './secrets/root'
         else:
-            wdir = f'./secrets{folder}'
+            wdir = f'./secrets/{folder}'
         Path(wdir).mkdir(exist_ok=True)
+        os.chmod(wdir, 0o777)
         print(wdir)
 
         secret_file_name = f'{wdir}/{key.lower()}'
-        #
         value = secret.secretValue
 
-        with open(secret_file_name, 'w') as f:
-            f.write(value)
+        file_path = Path(secret_file_name)
+        file_path.write_text(value)
+        file_path.chmod(0o666)
 
         print(f'create {secret_file_name}')
 

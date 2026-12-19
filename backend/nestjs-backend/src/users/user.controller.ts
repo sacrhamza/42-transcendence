@@ -28,6 +28,7 @@ import { Post, UseInterceptors, UploadedFile } from '@nestjs/common';
 
 import { FileInterceptor } from '@nestjs/platform-express';
 import { avatarUploadConfig } from '../common/config/avatar-upload.config.js';
+import { ProfileResponseWithRole } from '../common/types/profile-response_with_role.type.js';
 
 @Controller('api/user')
 @UsePipes(
@@ -43,9 +44,9 @@ export class UserController {
 
   @Get('profile/me')
   @UseGuards(AuthenticationGuard)
-  async getProfile(@Req() req: AuthRequest): Promise<ProfileResponse> {
+  async getProfile(@Req() req: AuthRequest): Promise<ProfileResponseWithRole> {
     const userId = req.user?.id;
-    if (!userId) {
+    if (!userId || !req.user?.role) {
       throw new UnauthorizedException('User not authenticated');
     }
 
@@ -59,6 +60,7 @@ export class UserController {
       username: user.normal_users?.username ?? user.ft_users?.username ?? null,
       profileImage: user.profile_image,
       bio: user.bio,
+      role: req.user?.role,
     };
   }
 
@@ -74,7 +76,7 @@ export class UserController {
 
   @Get('profile/:id')
   @UseGuards(AuthenticationGuard)
-  async getProfileById(@Param('id') id: string): Promise<ProfileResponse> {
+  async getProfileById(@Param('id') id: string): Promise<ProfileResponseWithRole> {
     if (!/^[1-9][0-9]{0,18}$/.test(id)) {
       throw new BadRequestException('Invalid user ID');
     }
@@ -88,11 +90,21 @@ export class UserController {
     if (!user || user.deleted) {
       throw new NotFoundException('User not found');
     }
+
+    // check if this user 42 or normal user
+    let check_role: string;
+    if (user.normal_users?.username) {
+      check_role = 'normal_user';
+    } else {
+      check_role = '42_user';
+    }
+
     return {
       id: user.id.toString(),
       username: user.normal_users?.username ?? user.ft_users?.username ?? null,
       profileImage: user.profile_image,
       bio: user.bio,
+      role: check_role,
     };
   }
 

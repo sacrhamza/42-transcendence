@@ -17,7 +17,7 @@ run_for_each() {
   done
 }
 
-up-d() {
+up_d() {
   # shellcheck disable=SC2034
   command=(compose up --build -d) services=("$@")
   len=${#services[@]}
@@ -65,6 +65,11 @@ re() {
   up "${@}"
 }
 
+re_d() {
+  down "${@}"
+  up_d "${@}"
+}
+
 
 
 die() {
@@ -73,36 +78,57 @@ die() {
 }
 
 clean() {
-  if [ $# -ne 0 ]
-  then
-    die ""
-  fi
-  compose down -v
+  compose down
 }
 
 fclean() {
-  compose down -v --rmi
+  compose down -v --rmi all
+  ./devops/tools/clean.sh
 }
 
 wipe_out() {
-  # remove all conainers
+  local green reset \
+    containers images volumes \
+    networks
+
+  green='\033[0;32m'
+  reset='\033[0m'
+  
+  # Remove all containers
   containers=($(docker ps -qa))
-  [[ "${#containers}" -ne 0 ]] &&\
-    docker stop "${containers[@]}" && \
-    docker rm "${containers[@]}"
-
-  # remove all images
+  if [[ -v containers ]] && [[ "${#containers[@]}" -ne 0 ]]; then
+      echo -e "${green}remove all containers${reset}"
+      docker stop "${containers[@]}" &&
+      docker rm "${containers[@]}" 1>/dev/null
+  fi
+  
+  # Remove all images
   images=($(docker images -qa))
-  [[ "${#images}" -ne 0 ]] && docker rmi "${images[@]}"
-
-  # to do: for now removing all networks
-  # result an error: system networks
-  # remove all networks
-  networks=($(docker network ls -q))
-  [[ "${#images}" -ne 0 ]] && docker network rm "${networks[@]}"
-
-  # remove all volumes
-
+  if [[ -v images ]] && [[ "${#images[@]}" -ne 0 ]]; then
+      echo -e "${green}remove all images${reset}"
+      docker rmi -f "${images[@]}" 1>/dev/null
+  fi
+  
+  # Remove all volumes
+  volumes=($(docker volume ls -q))
+  if [[ -v volumes ]] && [[ "${#volumes[@]}" -ne 0 ]]; then
+      echo -e "${green}remove all volumes${reset}"
+      docker volume rm "${volumes[@]}"
+  fi
+  
+  # Remove all networks
+  networks=($(docker network ls --format '{{.Name}} {{.ID}}' |
+      grep -Ev '(bridge|host|none)' |
+      awk '{print $2}'))
+  
+  if [[ -v networks ]] && [[ "${#networks[@]}" -ne 0 ]]; then
+      echo -e "${green}remove all networks${reset}"
+      docker network rm "${networks[@]}"
+  fi
+  
+  echo -e "${green}remove build cache${reset}"
+  docker builder prune
+  ./devops/tools/clean.sh
 }
 
 help() {
@@ -156,8 +182,12 @@ get-secrets() {
   fi
 }
 
+clean() {
+  ./devops/tools/clean.sh
+}
+
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up-d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up_d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'re_d'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean') ]]
 	then
     help
     exit 1

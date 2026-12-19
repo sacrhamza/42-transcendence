@@ -664,7 +664,6 @@ export class UsersService {
     ); // in the image we have some magic nubers (bits) that detect forma of file
 
     const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
     if (
       !type_detect ||
       !allowedTypes.has(type_detect.mime) ||
@@ -674,17 +673,17 @@ export class UsersService {
     }
 
     // Prepare filename and paths
-    const uploadDir = process.env.UPLOAD_DIR || './uploads';
+    const uploadDir = process.env.AVATAR_UPLOAD_DIR || './avatars';
 
     const extension = type_detect.ext;
     const filename = `${randomUUID()}.${extension}`;
     const newFilePath = join(uploadDir, filename);
-    const profileImage = `/uploads/${filename}`;
+    const profileImage = `/api/avatar/${filename}`;
 
     try {
       await mkdir(uploadDir, { recursive: true });
       await writeFile(newFilePath, file.buffer, {
-        flag: 'wx',
+        flag: 'w',
       });
     } catch (err) {
       this.logger.error('Avatar storage failed', err);
@@ -725,13 +724,14 @@ export class UsersService {
 
     // Delete previous profile image
     const oldAvatar = user.profile_image;
+    const avatarPrefix = '/api/avatar/';
 
-    if (oldAvatar.startsWith('/uploads/')) {
-      const oldFilename = oldAvatar.slice('/uploads/'.length);
+    if (oldAvatar.startsWith(avatarPrefix)) {
+      const oldFilename = oldAvatar.slice(avatarPrefix.length);
       // check basename
       if (oldFilename && basename(oldFilename) === oldFilename) {
         const oldFilePath = join(uploadDir, oldFilename);
-
+        console.log(oldFilePath);
         await unlink(oldFilePath).catch((error) => {
           if (error.code !== 'ENOENT') {
             this.logger.error('Old avatar cleanup failed', error);

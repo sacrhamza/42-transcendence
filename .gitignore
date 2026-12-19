@@ -4,6 +4,7 @@ tests/
 certs/
 web-config/
 data/
+_data_/
 secrets.txt
 
 logs-examples/

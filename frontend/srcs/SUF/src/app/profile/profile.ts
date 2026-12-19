@@ -1,21 +1,13 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { imageFileValidator } from '../validators/image-file.validator';
 import { passwordMatchValidator } from '../validators/password-match.validator';
 import { passwordRulesValidator } from '../validators/password.validator';
-import {
-  ChangePasswordRequest,
-  UpdateProfileRequest,
-  UserService,
-} from '../services/user-service';
+import { ChangePasswordRequest, UpdateProfileRequest, UserService } from '../services/user-service';
 import { NotificationService } from '../services/notification';
+import { effect } from '@angular/core';
 
 @Component({
   imports: [ReactiveFormsModule, TranslatePipe],
@@ -38,7 +30,6 @@ export class Profile implements OnDestroy {
     username: new FormControl('', {
       nonNullable: true,
       validators: [
-        Validators.required,
         Validators.minLength(3),
         Validators.maxLength(30),
         Validators.pattern(/^(?=.*[A-Za-z])[A-Za-z0-9._@-]+$/),
@@ -50,27 +41,30 @@ export class Profile implements OnDestroy {
     }),
   });
 
-  readonly passwordForm = new FormGroup({
-    currentPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8), Validators.maxLength(30)],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(30),
-        passwordRulesValidator,
-      ],
-    }),
-    confirmPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  }, {
-    validators: [passwordMatchValidator],
-  });
+  readonly passwordForm = new FormGroup(
+    {
+      currentPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8), Validators.maxLength(30)],
+      }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(30),
+          passwordRulesValidator,
+        ],
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    {
+      validators: [passwordMatchValidator],
+    },
+  );
 
   readonly deleteAccountForm = new FormGroup({
     confirmation: new FormControl('', {
@@ -79,8 +73,13 @@ export class Profile implements OnDestroy {
     }),
   });
 
-  readonly photoPreviewUrl = signal<string | null>(null);
-  private photoPreviewObjectUrl: string | null = null;
+  readonly syncUsernameDisabled = effect(() => {
+    const is42User = this.userService.userData()?.role === '42_user';
+    const control = this.profileForm.controls.username;
+
+    if (is42User && control.enabled) control.disable();
+    else if (!is42User && control.disabled) control.enable();
+  });
 
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -89,22 +88,23 @@ export class Profile implements OnDestroy {
     this.photoForm.controls.photo.setValue(file);
     this.photoForm.controls.photo.markAsTouched();
 
-    if (this.photoPreviewObjectUrl) {
-      URL.revokeObjectURL(this.photoPreviewObjectUrl);
-      this.photoPreviewObjectUrl = null;
+    if (this.userService.photoPreviewObjectUrl()) {
+      URL.revokeObjectURL(this.userService.photoPreviewObjectUrl()!);
+      this.userService.photoPreviewObjectUrl.set(null);
     }
 
-    this.photoPreviewUrl.set(null);
+    this.userService.photoPreviewUrl.set(null);
+    this.userService.photoPreviewUrl.set(null);
 
     if (file && file.type.startsWith('image/')) {
-      this.photoPreviewObjectUrl = URL.createObjectURL(file);
-      this.photoPreviewUrl.set(this.photoPreviewObjectUrl);
+      this.userService.photoPreviewObjectUrl.set(URL.createObjectURL(file));
+      this.userService.photoPreviewUrl.set(this.userService.photoPreviewObjectUrl());
     }
   }
 
   ngOnDestroy(): void {
-    if (this.photoPreviewObjectUrl) {
-      URL.revokeObjectURL(this.photoPreviewObjectUrl);
+    if (this.userService.photoPreviewObjectUrl()) {
+      URL.revokeObjectURL(this.userService.photoPreviewObjectUrl()!);
     }
   }
 
@@ -113,12 +113,12 @@ export class Profile implements OnDestroy {
       const file = this.photoForm.controls.photo.value;
       if (file) {
         this.userService.uploadAvatar(file).subscribe({
-          next: (response) => {
+          next: (response: any) => {
             this.notification.showSuccess('Profile picture updated successfully.');
-            this.photoPreviewUrl.set(response.profileImage);
+            this.userService.photoPreviewUrl.set(response.profileImage);
           },
-          error: (error) => {
-            this.notification.showSuccess(error.error.message,6000);
+          error: (error: any) => {
+            this.notification.showSuccess(error.error.message, 6000);
           },
         });
       }
@@ -126,40 +126,67 @@ export class Profile implements OnDestroy {
   }
 
   onSubmitProfile(): void {
-    if (this.profileForm.valid)
-    {
-      const data : UpdateProfileRequest = 
-      {
-        username: this.profileForm.getRawValue().username,
-        bio: this.profileForm.getRawValue().bio,
+    if (this.profileForm.valid) {
+      const data: { username?: string; bio?: string } = {};
 
+      const username = this.profileForm.controls.username.value?.trim();
+      const bio = this.profileForm.controls.bio.value?.trim();
+
+      if (username) {
+        data.username = username;
       }
-      this.userService.updateProfile(data);
+      if (bio) {
+        data.bio = bio;
+      }
+
+      this.userService.updateProfile(data).subscribe({
+        next: () => {
+          this.notification.showSuccess('Profile updated successfully.');
+          this.userService.userData.update((user) =>
+            user
+              ? {
+                  ...user,
+                  username: data.username ?? user.username,
+                  bio: data.bio ?? user.bio,
+                }
+              : null,
+          );
+        },
+        error: (error: any) => {
+          this.notification.showError(error.error?.message || 'Failed to update profile.', 6000);
+        },
+      });
     }
   }
 
   onSubmitPassword(): void {
     if (this.passwordForm.valid) {
-      const data : ChangePasswordRequest = 
-      {
+      const data: ChangePasswordRequest = {
         currentPassword: this.passwordForm.getRawValue().currentPassword,
         newPassword: this.passwordForm.getRawValue().password,
       };
-      this.userService.changePassword(data);
+      this.userService.changePassword(data).subscribe({
+        next: (response: any) => {
+          this.notification.showSuccess(response.message);
+        },
+        error: (error: any) => {
+          this.notification.showError(error.error?.message || 'Failed to change password.', 6000);
+        },
+      });
     }
   }
 
   onSubmitDeleteAccount(): void {
     if (this.deleteAccountForm.valid) {
       this.userService.deleteAccount().subscribe({
-        next: async (response) => {
+        next: async (response: any) => {
           await this.router.navigate(['/login']);
           this.notification.showSuccess(response.message);
         },
-        error: (error) => {
+        error: (error: any) => {
           this.notification.showError(error.error.message, 6000);
         },
       });
+    }
   }
-}
 }
