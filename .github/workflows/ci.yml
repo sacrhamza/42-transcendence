@@ -2,7 +2,7 @@ name: Continuous Integration
 
 on:
   push:
-    branches: ['main','devops']
+    branches: ['main']
   pull_request:
     branches: ['main']
 
@@ -20,20 +20,19 @@ jobs:
       # check shell,js,sql,python
       - name: linting
         run: |
-          ./devops/ci-cd/install.sh
-          ./devops/ci-cd/lint.sh 
+          docker compose -f ./docker-compose-ci.yml --workdir "$PWD" run ci 
 
-      # - name: check linting result 
-      #   shell: bash
-      #   if: always()
-      #   env:
-      #     DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
-        # run: |
-        #   if [[ "${{ job.status }}" == "success" ]]; then
-        #     DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
-        #   else
-        #     DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
-        #   fi
+      - name: check linting result 
+        shell: bash
+        if: always()
+        env:
+          DEVOPS_HOOK: ${{ secrets.DEVOPS_HOOK }}
+        run: |
+          if [[ "${{ job.status }}" == "success" ]]; then
+            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint OK'
+          else
+            DISCORD_HOOK="$DEVOPS_HOOK" ./devops/automation/tools/send.sh -t 'lint failed: KO'
+          fi
 
       - name: build
         shell: bash
@@ -43,4 +42,5 @@ jobs:
           PROJECT_ID: ${{ secrets.PROJECT_ID }}
 
         # generate creds for services
-        run: ./generate_env.sh && ./orch up-d && ./devops/tools/check_failed_services.sh
+        run: |
+          docker compose -f ./docker-compose-ci.yml --workdir "$PWD" run build-all
