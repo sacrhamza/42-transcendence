@@ -128,6 +128,7 @@ wipe_out() {
   
   echo -e "${green}remove build cache${reset}"
   docker builder prune
+  ./devops/tools/clean.sh
 }
 
 help() {

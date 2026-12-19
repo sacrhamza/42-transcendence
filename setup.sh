@@ -94,6 +94,7 @@ create_necessary_dirs() {
 
   # data dir
   mkdir -p data/{frontend,imgs/avatars,prometheus-tsdb,elastic-db}
+
 }
 
 setup_foreign_creds() {
@@ -117,9 +118,10 @@ main() {
     setup_service_creds
     create_necessary_dirs
   else
-    create_necessary_dirs
     setup_service_creds
     setup_foreign_creds 
+    create_necessary_dirs
+    chown 1000:1000 -R data logs secrets ./web-config
   fi
 }
 

@@ -2,7 +2,7 @@ name: Continuous Integration
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'devops']
   pull_request:
     branches: ['main']
 
@@ -20,7 +20,7 @@ jobs:
       # check shell,js,sql,python
       - name: linting
         run: |
-          docker compose -f ./docker-compose-ci.yml --workdir "$PWD" run ci 
+          docker compose -f ./docker-compose-ci.yml run ci lint
 
       - name: check linting result 
         shell: bash
@@ -43,4 +43,4 @@ jobs:
 
         # generate creds for services
         run: |
-          docker compose -f ./docker-compose-ci.yml --workdir "$PWD" run build-all
+          docker compose -f ./docker-compose-ci.yml run ci build-all
