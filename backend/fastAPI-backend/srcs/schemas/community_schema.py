@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -56,4 +56,10 @@ class CommunityResponse(BaseModel):
     image: str
     creation_date: date
     post_count: int
+    member_count: int
     owner: CommunityOwner
+
+
+class CommunityMemberResponse(BaseModel):
+    user: CommunityOwner
+    members_since: datetime

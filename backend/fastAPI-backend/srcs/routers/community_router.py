@@ -5,6 +5,9 @@ from crud.community_crud import (
     delete_community,
     get_communities,
     get_community_by_id,
+    get_community_members,
+    join_community,
+    leave_community,
     update_community,
 )
 from database import get_db
@@ -12,6 +15,7 @@ from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
 from schemas.community_schema import (
     CommunityCreate,
+    CommunityMemberResponse,
     CommunityResponse,
     CommunityUpdate,
 )
@@ -84,4 +88,41 @@ def delete_community_endpoint(
         db,
         community_id=community_id,
         current_user_id=current_user_id,
+    )
+
+
+@router.post("/{community_id}/join", status_code=status.HTTP_201_CREATED)
+def join_community_endpoint(
+    community_id: int,
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+):
+    join_community(db, community_id=community_id, user_id=current_user_id)
+    return {"message": "Joined community"}
+
+
+@router.delete("/{community_id}/leave", status_code=status.HTTP_204_NO_CONTENT)
+def leave_community_endpoint(
+    community_id: int,
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+):
+    leave_community(db, community_id=community_id, user_id=current_user_id)
+
+
+@router.get(
+    "/{community_id}/members",
+    response_model=list[CommunityMemberResponse],
+)
+def list_community_members_endpoint(
+    community_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return get_community_members(
+        db,
+        community_id=community_id,
+        skip=skip,
+        limit=limit,
     )
