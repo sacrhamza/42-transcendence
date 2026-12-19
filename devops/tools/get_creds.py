@@ -50,7 +50,7 @@ def main():
         else:
             wdir = f'./secrets/{folder}'
         Path(wdir).mkdir(exist_ok=True)
-        os.chmod(wdir, 0o777)
+        os.chown(wdir, 1000, 1000)
         print(wdir)
 
         secret_file_name = f'{wdir}/{key.lower()}'
@@ -58,7 +58,7 @@ def main():
 
         file_path = Path(secret_file_name)
         file_path.write_text(value)
-        file_path.chmod(0o666)
+        os.chown(file_path, 1000, 1000)
 
         print(f'create {secret_file_name}')
 
