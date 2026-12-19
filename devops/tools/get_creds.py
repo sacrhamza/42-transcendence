@@ -48,8 +48,9 @@ def main():
         if folder == '/':
             wdir = './secrets/root'
         else:
-            wdir = f'./secrets{folder}'
-        Path(wdir).mkdir(mode=0o777, exist_ok=True)
+            wdir = f'./secrets/{folder}'
+        Path(wdir).mkdir(exist_ok=True)
+        os.chmod(wdir, 0o777)
         print(wdir)
 
         secret_file_name = f'{wdir}/{key.lower()}'

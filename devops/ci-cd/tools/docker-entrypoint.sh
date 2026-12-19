@@ -27,8 +27,10 @@ build_all() {
   # ./orch fclean
   ./devops/tools/clean.sh
   ./setup.sh
-  ./orch re
+  ./orch re_d
+  sleep 5
   ./devops/tools/check_failed_services.sh
+  ./orch down
 }
 
 run_jobs() {
