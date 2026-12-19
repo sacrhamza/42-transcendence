@@ -10,7 +10,7 @@ u4 = client()
 char = rstr.xeger('[a-z]{5}')
 u1.username = rstr.xeger(char + '[a-z]{5}')
 
-print(u1.username)
+print(u1)
 
 u1.create_and_log_in()
 
