@@ -43,4 +43,4 @@ jobs:
 
         # generate creds for services
         run: |
-          docker compose -f ./docker-compose-ci.yml run ci build-all
+          docker compose -f ./docker-compose-ci.yml run -e TOKEN -e ENVIRONMENT_SLUG -e PROJECT_ID ci build-all
