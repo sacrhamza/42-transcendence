@@ -626,11 +626,41 @@ export class UsersService {
         take: 20,
       });
 
+      // Get peer records for the searched users
+      const userIds = users.map((user) => user.id);
+
+      const peers = await this.prisma.peers.findMany({
+        where: {
+          OR: [
+            {
+              fk_peer_id1: userId,
+              fk_peer_id2: { in: userIds },
+            },
+            {
+              fk_peer_id1: { in: userIds },
+              fk_peer_id2: userId,
+            },
+          ],
+        },
+        select: {
+          fk_peer_id1: true,
+          fk_peer_id2: true,
+        },
+      });
+
+      // Extract peer IDs
+      const peerIds = new Set(
+        peers.map((peer) =>
+          peer.fk_peer_id1 === userId ? peer.fk_peer_id2 : peer.fk_peer_id1,
+        ),
+      );
+
       return users.map((user) => ({
         id: user.id.toString(),
         username:
           user.normal_users?.username ?? user.ft_users?.username ?? null,
         profileImage: user.profile_image,
+        peer: peerIds.has(user.id),
       }));
     } catch (error: unknown) {
       this.logger.error('User search failed', error);
