@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
   templateUrl: './friend-card.html',
 })
 export class FriendCard {
-  @Input() isFriend = true;
+  @Input() isFriend = false;
   @Input() showMessageAction = false;
   @Input() showLastMessage = false;
 }

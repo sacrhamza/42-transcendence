@@ -9,7 +9,8 @@
 				</p>
 			</a>
 			<!-- Logout button -->
-			<button class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'Logout'">
+			<button 
+				(click)="logout()" class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'Logout'">
 				<i class="fa-solid fa-right-from-bracket"></i>
 			</button>
 			<!-- Desktop language switcher -->
