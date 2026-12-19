@@ -16,7 +16,7 @@
             </div>
             @if (search.value.trim() !== '') {
             <div
-                class="absolute left-0 top-full z-10 w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-lg">
+                class="absolute left-0 top-full z-10 w-[60%] bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-lg">
                 <app-friends-list view="friends" [searchQuery]="search.value" type="search"></app-friends-list>
             </div>
             }

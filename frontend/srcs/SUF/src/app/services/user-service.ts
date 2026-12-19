@@ -19,12 +19,6 @@ export interface UserProfileResponse {
     role: string;
 }
 
-export interface UserSearchResult {
-    id: string;
-    username: string | null;
-    profileImage: string;
-}
-
 export interface UpdateProfileRequest {
     username?: string;
     bio?: string;
@@ -88,10 +82,10 @@ export class UserService {
         this.userData.set(null);
     }
 
-    searchUsers(username: string): Observable<UserSearchResult[]> {
+    searchUsers(username: string): Observable<any[]> {
         const params = new HttpParams().set('username', username);
 
-        return this.http.get<UserSearchResult[]>(
+        return this.http.get<any[]>(
             `${this.userUrl}/profile/search`,
             { params, withCredentials: true }
         );

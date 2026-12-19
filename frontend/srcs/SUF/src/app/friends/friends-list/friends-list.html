@@ -1,12 +1,16 @@
 <div class="w-full h-full border-r border-[var(--border-color)]">
-  @for (friend of friends(); track friend.id) {
+  @for (friend of friends(); track getUserId(friend)) {
     <app-friend-card
-      [id]="friend.id"
+      [id]="getUserId(friend)"
       [username]="friend.username"
       [profileImage]="friend.profile_image"
-      [isFriend]="type !== 'search'"
+      [date]="getRequestDate(friend)"
+      [isFriend]="getIsPeer(friend)"
       [showMessageAction]="view === 'friends'"
       [showLastMessage]="view === 'messages'"
+      [sentRequest]="view === 'outcoming'"
+      [showAcceptDeclineActions]="view === 'incoming'"
+      (actionComplete)="refreshList()"
     ></app-friend-card>
   } @empty {
     @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {

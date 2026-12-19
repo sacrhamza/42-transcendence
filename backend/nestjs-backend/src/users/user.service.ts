@@ -124,9 +124,11 @@ export class UsersService {
 
   async createUser(data: CreateUserDataDto) {
     try {
+      const defultImage = `https://api.dicebear.com/9.x/avataaars/svg?seed=${data.username}`;
       const res = await this.prisma.users.create({
         data: {
           bio: '',
+          profile_image: defultImage,
           normal_users: {
             create: {
               mail: data.email,

@@ -1,6 +1,6 @@
 import { Component, inject, Input, OnChanges, OnDestroy, OnInit, signal, SimpleChanges } from '@angular/core';
 import { FriendCard } from './friend-card/friend-card';
-import { FriendsService, PeerResponse } from '../../services/friends-service';
+import { FriendRequestResponse, FriendsService, PeerResponse } from '../../services/friends-service';
 import { UserService } from '../../services/user-service';
 import { NotificationService } from '../../services/notification';
 import { Subscription } from 'rxjs';
@@ -15,7 +15,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   @Input() view: 'friends' | 'messages' | 'incoming' | 'outcoming' = 'friends';
   @Input() searchQuery: string = '';
   @Input() type: 'search' | 'normal' = 'normal';
-  readonly friends = signal<PeerResponse[]>([]);
+  readonly friends = signal<(PeerResponse | FriendRequestResponse)[]>([]);
   readonly userService = inject(UserService);
   readonly notificationService = inject(NotificationService);
   readonly friendsService = inject(FriendsService);
@@ -47,17 +47,29 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
     this.listSubscription?.unsubscribe();
   }
 
+  refreshList(): void {
+    this.loadList();
+  }
+
+  getUserId(friend: PeerResponse | FriendRequestResponse): number {
+    return 'id' in friend ? friend.id : friend.user_id;
+  }
+
+  getIsPeer(friend: PeerResponse | FriendRequestResponse): boolean {
+    return 'is_peer' in friend ? friend.is_peer ?? false : false;
+  }
+
+  getRequestDate(friend: PeerResponse | FriendRequestResponse): string {
+    return 'sent_at' in friend ? friend.sent_at : '';
+  }
+
   private loadList(): void {
     this.listSubscription?.unsubscribe();
 
     if (this.view === 'incoming') {
       this.listSubscription = this.friendsService.getIncomingRequests().subscribe({
         next: (result) => {
-          this.friends.set(result.map(request => ({
-            id: request.user_id,
-            username: request.username,
-            profile_image: request.profile_image,
-          })));
+          this.friends.set(result);
         },
         error: (error) => {
           this.notificationService.showError(error.error?.message || 'Failed to fetch incoming friend requests');
@@ -69,11 +81,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
     if (this.view === 'outcoming') {
       this.listSubscription = this.friendsService.getOutgoingRequests().subscribe({
         next: (result) => {
-          this.friends.set(result.map(request => ({
-            id: request.user_id,
-            username: request.username,
-            profile_image: request.profile_image,
-          })));
+          this.friends.set(result);
         },
         error: (error) => {
           this.notificationService.showError(error.error?.message || 'Failed to fetch outgoing friend requests');
@@ -106,8 +114,9 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
       next: (result) => {
         this.friends.set(result.map(user => ({
           id: parseInt(user.id, 10),
-          username: user.username || '',
-          profile_image: user.profileImage || '',
+          username: user.username,
+          profile_image: user.profileImage,
+          is_peer: user.peer,
         })));
         this.searchLoading.set(false);
       },
