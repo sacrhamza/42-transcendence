@@ -82,7 +82,6 @@ setup_service_creds() {
 
   mkdir -p ./secrets/redis_exporter/hash/
 
-  chmod 600 ./secrets/elastic/elastic_password
 
   mkdir -p ./secrets/kibana/tokens/
 }
@@ -118,10 +117,11 @@ main() {
     setup_service_creds
     create_necessary_dirs
   else
-    setup_service_creds
-    setup_foreign_creds 
     create_necessary_dirs
-    chown 1000:1000 -R data logs secrets ./web-config
+    setup_service_creds
+    chmod 777 -R data logs secrets web-config
+    chmod 600 ./secrets/elastic/elastic_password
+    setup_foreign_creds 
   fi
 }
 
