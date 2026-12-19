@@ -11,13 +11,33 @@ export interface PeerResponse {
     friends_since?: string;
 }
 
+export interface FriendRequestResponse{
+    user_id: number;
+    username: string;
+    profile_image: string;
+    sent_at: string;
+}
+
 @Service()
 export class FriendsService {
 
     private readonly http = inject(HttpClient);
     private readonly friendsUrl = '/api/friends';
+
     getFriends(): Observable<PeerResponse[]> {
         return this.http.get<PeerResponse[]>(this.friendsUrl, {
+            withCredentials: true,
+        });
+    }
+
+    getIncomingRequests(): Observable<FriendRequestResponse[]> {
+        return this.http.get<FriendRequestResponse[]>(`${this.friendsUrl}/requests/incoming`, {
+            withCredentials: true,
+        });
+    }
+
+    getOutgoingRequests(): Observable<FriendRequestResponse[]> {
+        return this.http.get<FriendRequestResponse[]>(`${this.friendsUrl}/requests/outgoing`, {
             withCredentials: true,
         });
     }

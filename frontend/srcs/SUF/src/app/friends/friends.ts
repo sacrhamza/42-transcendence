@@ -12,4 +12,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 export class Friends {
   readonly userService = inject(UserService);
   public readonly search = new FormControl('', { nonNullable: true });
+
+  
 }

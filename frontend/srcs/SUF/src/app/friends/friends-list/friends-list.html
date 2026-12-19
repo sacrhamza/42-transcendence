@@ -1,8 +1,20 @@
 <div class="w-full h-full border-r border-[var(--border-color)]">
-  <app-friend-card
-    [isFriend]="false"
-    [showMessageAction]="view === 'friends'"
-    [showLastMessage]="view === 'messages'"
-  ></app-friend-card>
+  @for (friend of friends(); track friend.id) {
+    <app-friend-card
+      [id]="friend.id"
+      [username]="friend.username"
+      [profileImage]="friend.profile_image"
+      [isFriend]="type !== 'search'"
+      [showMessageAction]="view === 'friends'"
+      [showLastMessage]="view === 'messages'"
+    ></app-friend-card>
+  } @empty {
+    @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
+      <p class="p-3 text-sm text-[var(--text-secondary)]">No users found.</p>
+    } @else if (view === 'incoming') {
+      <p class="p-3 text-sm text-[var(--text-secondary)]">No incoming friend requests.</p>
+    } @else if (view === 'outcoming') {
+      <p class="p-3 text-sm text-[var(--text-secondary)]">No outgoing friend requests.</p>
+    }
+  }
 </div>
-

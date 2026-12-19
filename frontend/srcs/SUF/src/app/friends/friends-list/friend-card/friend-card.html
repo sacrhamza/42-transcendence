@@ -2,13 +2,13 @@
 focus:bg-[var(--bg-secondary)]">
 
     <img
-      src="assets/testprofile.jpg"
+      [src]="profileImage"
       alt="Profile"
       class="w-10 h-10 rounded-full border-2 border-[var(--border-color)] shrink-0 group-focus:border-[var(--primary-color)]"
     />
 
     <div class="min-w-0 flex-1 flex flex-col items-end overflow-hidden">
-        <p class="text-sm w-full text-start font-semibold truncate">Friend Name</p>
+        <p class="text-sm w-full text-start font-semibold truncate">{{ username }}</p>
         @if (showLastMessage) {
             <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">Last message preview...</p>
         }
@@ -34,4 +34,3 @@ focus:bg-[var(--bg-secondary)]">
     </div>
 
 </button>
-
