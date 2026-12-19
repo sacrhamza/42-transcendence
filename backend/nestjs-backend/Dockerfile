@@ -8,8 +8,11 @@ WORKDIR /app
 RUN apt update -y
 RUN apt install openssl -y
 
-COPY . .
+COPY package.json .
 RUN npm install
+
+COPY . .
+
 RUN npm run build
 
 COPY --chmod=755 ./tools/docker-entrypoint.sh /usr/local/bin/

@@ -47,6 +47,14 @@ export class Auth {
     );
   }
 
+  logout(): Observable<Response> {
+    return this.http.post<Response>(
+      `${this.authUrl}/logout`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
   loginWith42(): void {
     window.location.href = `${this.authUrl}/42`;
   }

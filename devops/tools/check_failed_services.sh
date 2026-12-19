@@ -6,4 +6,5 @@ failed_service=$(docker ps -a --filter "status=exited" --format "{{.Names}} {{.I
 if [[ -n "$failed_service" ]]
 then
   echo "$failed_service"
+  exit 1
 fi

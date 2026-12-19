@@ -261,7 +261,7 @@ export class AuthService {
       user_id = find_user.users.id;
     } else {
       // REGISTER: Create new 42 user
-      let avatarPath: string | null = null; // hna khas nhdro m3a devops ala defultimage
+      let avatarPath: string = `https://api.dicebear.com/9.x/avataaars/svg?seed=${data.username}`; // hna khas nhdro m3a devops ala defultimage
 
       if (data.profileImage) {
         try {
@@ -274,9 +274,7 @@ export class AuthService {
           console.error('Failed to download 42 avatar');
         }
       }
-      else {
-        console.log("hey hey lakjsdflkajsd fn\n\n")
-      }
+
       const newuser = await this.userservice.createUserFortyTow({
         intraId: data.intraId,
         username: data.username,
@@ -399,7 +397,7 @@ export class AuthService {
     const filename = `${username}.${type_detect.ext}`;
 
     const uploadDir = process.env.AVATAR_UPLOAD_DIR ?? './avatars';
-     await mkdir(uploadDir, { recursive: true });
+    await mkdir(uploadDir, { recursive: true });
 
     await writeFile(join(uploadDir, filename), imageBuffer, {
       flag: 'w',
