@@ -11,6 +11,7 @@ import { Community } from './community/community';
 import { Friends } from './friends/friends';
 import { Messages } from './messages/messages';
 import { Profile } from './profile/profile';
+import { FriendsRequests } from './friends/friends-requests/friends-requests';
 
 export const routes: Routes = [
   {
@@ -67,6 +68,11 @@ export const routes: Routes = [
         path: 'profile',
         component: Home,
         children: [{ path: '', component: Profile }],
+      },
+       {
+        path: 'friends-requests',
+        component: Home,
+        children: [{ path: '', component: FriendsRequests }],
       },
     ]
   },

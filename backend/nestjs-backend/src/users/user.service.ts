@@ -124,9 +124,11 @@ export class UsersService {
 
   async createUser(data: CreateUserDataDto) {
     try {
+      const defultImage = `https://api.dicebear.com/9.x/avataaars/svg?seed=${data.username}`;
       const res = await this.prisma.users.create({
         data: {
           bio: '',
+          profile_image: defultImage,
           normal_users: {
             create: {
               mail: data.email,
@@ -626,11 +628,41 @@ export class UsersService {
         take: 20,
       });
 
+      // Get peer records for the searched users
+      const userIds = users.map((user) => user.id);
+
+      const peers = await this.prisma.peers.findMany({
+        where: {
+          OR: [
+            {
+              fk_peer_id1: userId,
+              fk_peer_id2: { in: userIds },
+            },
+            {
+              fk_peer_id1: { in: userIds },
+              fk_peer_id2: userId,
+            },
+          ],
+        },
+        select: {
+          fk_peer_id1: true,
+          fk_peer_id2: true,
+        },
+      });
+
+      // Extract peer IDs
+      const peerIds = new Set(
+        peers.map((peer) =>
+          peer.fk_peer_id1 === userId ? peer.fk_peer_id2 : peer.fk_peer_id1,
+        ),
+      );
+
       return users.map((user) => ({
         id: user.id.toString(),
         username:
           user.normal_users?.username ?? user.ft_users?.username ?? null,
         profileImage: user.profile_image,
+        peer: peerIds.has(user.id),
       }));
     } catch (error: unknown) {
       this.logger.error('User search failed', error);
@@ -672,11 +704,30 @@ export class UsersService {
       throw new BadRequestException('Invalid image format');
     }
 
-    // Prepare filename and paths
+    // Prepare upload path
     const uploadDir = process.env.AVATAR_UPLOAD_DIR || './avatars';
 
+    // Delete previous profile image
+    const oldAvatar = user.profile_image;
+    const avatarPrefix = '/api/avatar/';
+
+    if (oldAvatar.startsWith(avatarPrefix)) {
+      const oldFilename = oldAvatar.slice(avatarPrefix.length);
+      // check basename
+      if (oldFilename && basename(oldFilename) === oldFilename) {
+        const oldFilePath = join(uploadDir, oldFilename);
+        console.log(oldFilePath);
+        await unlink(oldFilePath).catch((error) => {
+          if (error.code !== 'ENOENT') {
+            this.logger.error('Old avatar cleanup failed', error);
+          }
+        });
+      }
+    }
+
+    // Prepare filename and paths
     const extension = type_detect.ext;
-    const filename = `${randomUUID()}.${extension}`;
+    const filename = `${user.normal_users?.username ?? user.ft_users?.username}.${extension}`;
     const newFilePath = join(uploadDir, filename);
     const profileImage = `/api/avatar/${filename}`;
 
@@ -722,23 +773,23 @@ export class UsersService {
       throw new InternalServerErrorException('An unexpected error occurred');
     }
 
-    // Delete previous profile image
-    const oldAvatar = user.profile_image;
-    const avatarPrefix = '/api/avatar/';
+    // // Delete previous profile image
+    // const oldAvatar = user.profile_image;
+    // const avatarPrefix = '/api/avatar/';
 
-    if (oldAvatar.startsWith(avatarPrefix)) {
-      const oldFilename = oldAvatar.slice(avatarPrefix.length);
-      // check basename
-      if (oldFilename && basename(oldFilename) === oldFilename) {
-        const oldFilePath = join(uploadDir, oldFilename);
-        console.log(oldFilePath);
-        await unlink(oldFilePath).catch((error) => {
-          if (error.code !== 'ENOENT') {
-            this.logger.error('Old avatar cleanup failed', error);
-          }
-        });
-      }
-    }
+    // if (oldAvatar.startsWith(avatarPrefix)) {
+    //   const oldFilename = oldAvatar.slice(avatarPrefix.length);
+    //   // check basename
+    //   if (oldFilename && basename(oldFilename) === oldFilename) {
+    //     const oldFilePath = join(uploadDir, oldFilename);
+    //     console.log(oldFilePath);
+    //     await unlink(oldFilePath).catch((error) => {
+    //       if (error.code !== 'ENOENT') {
+    //         this.logger.error('Old avatar cleanup failed', error);
+    //       }
+    //     });
+    //   }
+    // }
 
     return { profileImage };
   }

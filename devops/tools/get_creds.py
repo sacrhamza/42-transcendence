@@ -58,7 +58,7 @@ def main():
 
         file_path = Path(secret_file_name)
         file_path.write_text(value)
-        file_path.chmod(0o666)
+        os.chmod(file_path, 0o777)
 
         print(f'create {secret_file_name}')
 
