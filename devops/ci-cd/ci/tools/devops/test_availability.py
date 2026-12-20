@@ -74,41 +74,42 @@ Test(
     create_request_data(res['prometheus'], route='-/healthy'),
     Expect(Base (headers={'Content-Type': 'text/plain; charset=utf-8'},
             data = 'Prometheus Server is Healthy.\n')),
-    'prometheus'
+    name='prometheus up and healthy/accessable'
     ),
 Test(
     create_request_data(res['grafana'], route='api/health'),
     Expect(Base (headers={'Content-Type': 'application/json; charset=UTF-8'},
                 data = ['database', 'version', 'commit'])),
-    'grafana'
+    name='grafana up and healthy/accessable'
     ),
 
 Test(create_request_data(res['nginx_exporter'], route='metrics'),
     Expect(),
-     name=''),
+     name='nginx_exporter up and healthy/accessable'),
 Test(create_request_data(res['redis_exporter'], route='metrics'),
     Expect(),
-     name=''),
+     name='redis_exporter up and healthy/accessable'),
 Test(create_request_data(res['postgres_exporter'], route='metrics'),
-    Expect())
+    Expect(),
+     name='postgres_exporter up and healthy/accessable')
 ]
 
 # test promethus can access exorters
 # because i did add tests for health check for those exporters
-for exporter in ['prometheus', 'nginx_exporter', 'redis_exporter']:
+for exporter in ['prometheus', 'nginx_exporter', 'redis_exporter', 'postgres_exporter', 'node_exporter']:
     list_of_tests.append(
 Test(create_request_data(res['prometheus'], route='api/v1/query', params={'query': f'up{{job="{exporter}"}}'}),
     Expect()
-    ))
+    ,name=f'{exporter} is accessable from prometheus using creds [creds are valid]'))
 
 
 expected: Expect = Expect(Base())
 for test in list_of_tests:
     try:
         Orchestrator.run(test)
-        print_valid(f'{test.name} is up and healthy, creds are valid ✅')
+        print_valid(f'{test.name} ✅')
 
     except Exception as e:
-        print(f'service: {test.name} they say {e} ❌')
+        print(f'service: {test.name} they said {e} ❌')
         sys.exit(22)
 

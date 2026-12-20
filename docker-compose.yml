@@ -461,6 +461,7 @@ services:
       - elastic_password
       - logstash_password
       - keystore_pass
+
   tests:
     container_name: tests
     build: ./devops/ci-cd/ci/
@@ -485,7 +486,6 @@ services:
       - postgres_exporter_password
       - node_exporter_user
       - node_exporter_password
-
 
 
 secrets:

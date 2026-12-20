@@ -112,16 +112,17 @@ main() {
   if [[ "$1" == '--foreign' ]]
   then
     setup_foreign_creds 
-  elif [[ "$1" == '--local' ]]
-  then
-    setup_service_creds
-    create_necessary_dirs
   else
-    create_necessary_dirs
-    setup_service_creds
-    chmod 777 -R data logs secrets web-config
-    chmod 600 ./secrets/elastic/elastic_password
-    setup_foreign_creds 
+      setup_service_creds
+      create_necessary_dirs
+      chmod 777 -R data logs secrets web-config
+      chmod 600 ./secrets/elastic/elastic_password
+      chown 1000:1000 ./secrets/elastic/elastic_password
+    if [[ "$1" != '--local' ]]
+    then
+      setup_foreign_creds 
+    fi
+
   fi
 }
 
