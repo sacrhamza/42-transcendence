@@ -41,6 +41,7 @@ class RequestData(Base):
         cookies: RequestsCookieJar  | dict[str,str] = RequestsCookieJar(),
         basic_auth: HTTPBasicAuth | None = None,
         params : dict = {},
+        timeout: int = 10
     ):
         super().__init__(base.headers, base.data)
         self.method = method.lower()
@@ -49,13 +50,14 @@ class RequestData(Base):
         self.cookies = cookies
         self.basic_auth = basic_auth
         self.params = params
+        self.timeout = timeout
 
 
 class Test:
     def __init__(
         self,
         request_data: RequestData,
-        expect: Expect,
+        expect: Expect = Expect(),
         name: str = ''
     ):
         self.expect = expect
@@ -76,7 +78,8 @@ class Orchestrator:
                 headers=request_data.headers,
                 cookies=request_data.cookies,
                 auth=request_data.basic_auth,
-                params=request_data.params
+                params=request_data.params,
+                timeout=request_data.timeout
             )
         except requests.RequestException:
             return None

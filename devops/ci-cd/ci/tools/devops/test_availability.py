@@ -1,11 +1,10 @@
-from warnings import catch_warnings
-
 from orch import *
 from pathlib import Path
 import os
 import sys
 from typing import Any
 from requests.auth import HTTPBasicAuth
+from redis import Redis
 
 
 def load_service_infos(services: list[str]) -> dict[str, Any]:
@@ -27,7 +26,7 @@ def load_service_infos(services: list[str]) -> dict[str, Any]:
 def print_valid(string: str) -> None:
     GREEN = "\033[92m"
     RESET = "\033[0m"
-    print(f"{GREEN}➜ {string}{RESET}")
+    print(f"{GREEN}➜ {string}{RESET}  ✅")
 
 def test_service(basic_auth: dict[str, str], expect: Expect, url: str) -> None:
     user = basic_auth['user'];
@@ -84,13 +83,10 @@ Test(
     ),
 
 Test(create_request_data(res['nginx_exporter'], route='metrics'),
-    Expect(),
      name='nginx_exporter up and healthy/accessable'),
 Test(create_request_data(res['redis_exporter'], route='metrics'),
-    Expect(),
      name='redis_exporter up and healthy/accessable'),
 Test(create_request_data(res['postgres_exporter'], route='metrics'),
-    Expect(),
      name='postgres_exporter up and healthy/accessable')
 ]
 
@@ -99,17 +95,51 @@ Test(create_request_data(res['postgres_exporter'], route='metrics'),
 for exporter in ['prometheus', 'nginx_exporter', 'redis_exporter', 'postgres_exporter', 'node_exporter']:
     list_of_tests.append(
 Test(create_request_data(res['prometheus'], route='api/v1/query', params={'query': f'up{{job="{exporter}"}}'}),
-    Expect()
-    ,name=f'{exporter} is accessable from prometheus using creds [creds are valid]'))
+    name=f'{exporter} is accessable from prometheus using creds [creds are valid]'))
 
 
-expected: Expect = Expect(Base())
 for test in list_of_tests:
     try:
         Orchestrator.run(test)
-        print_valid(f'{test.name} ✅')
+        print_valid(f'{test.name}')
 
     except Exception as e:
-        print(f'service: {test.name} they said {e} ❌')
+        print(f'service: {test.name} they said {e} ❌', file=sys.stderr)
         sys.exit(22)
 
+
+try:
+    passwd = Path('/run/secrets/redis_password').read_text()
+    r = Redis(
+    host="redis",
+    port=int(os.environ['REDIS_PORT']),
+    password=passwd,
+    socket_connect_timeout=1
+    )
+    r.ping() 
+    print_valid('redis is alive and connected')
+except Exception as e:
+    sys.exit(22)
+
+
+def create_service_test(selectors):
+    return [Test(create_request_data(res['prometheus'], route='api/v1/query',
+    params={'query': f'{selectors[service]}_up{{job="{service}"}}'}), Expect(),
+     name=f'test availibility/connectivity of {service.removesuffix("_exporter")}  to {service}')
+    for service in ['nginx_exporter', 'redis_exporter', 'postgres_exporter']]
+
+how = create_service_test({
+    'nginx_exporter': 'nginx',
+    'postgres_exporter': 'pg',
+    'redis_exporter': 'redis',
+    })
+
+for test in how:
+    try:
+        # print(test.request_data.params)
+        res = Orchestrator.run(test).json()
+        assert 1 == int(res['data']['result'][0]['value'][1])
+        print_valid(f'{test.name}')
+    except Exception as e:
+        print(f'service: {test.name} they said {e} ❌', file=sys.stderr)
+        sys.exit(22)

@@ -473,6 +473,7 @@ services:
       - REDIS_EXPORTER_PORT
       - POSTGRES_EXPORTER_PORT
       - NODE_EXPORTER_PORT
+      - REDIS_PORT
     secrets:
       - prometheus_user
       - prometheus_password
@@ -486,6 +487,7 @@ services:
       - postgres_exporter_password
       - node_exporter_user
       - node_exporter_password
+      - redis_password
 
 
 secrets:
