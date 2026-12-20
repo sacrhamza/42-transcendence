@@ -22,6 +22,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileTypeFromBuffer } from 'file-type';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class AuthService {
@@ -35,6 +36,7 @@ export class AuthService {
     private readonly secretsserver: SecretsService,
     private readonly sesstionservice: SessionService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly i18n: I18nService,
   ) {
     this.jwt_access_secret = this.secretsserver.jwt_access_secret;
     this.jwt_refresh_secret = this.secretsserver.jwt_refresh_secret;
@@ -44,7 +46,9 @@ export class AuthService {
     // additional check for if the password username
     if (validations.validators.register.password(data))
       throw new BadRequestException(
-        `${validations.validators.register.message}`,
+        this.i18n.t('auth.PASSWORD_CONTAINS_USERNAME', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
       );
 
     let nameExist: number = 0;
@@ -64,22 +68,44 @@ export class AuthService {
         );
       } catch {}
     }
-    if (nameExist) throw new ConflictException('User already registered');
-    if (mailExist) throw new ConflictException('Email already registered');
+    if (nameExist)
+      throw new ConflictException(
+        this.i18n.t('auth.USER_ALREADY_REGISTERED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    if (mailExist)
+      throw new ConflictException(
+        this.i18n.t('auth.EMAIL_ALREADY_REGISTERED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     // check database
     // check if this username already taken !
     const existingUsername = await this.userservice.findByUsername(
       data.username,
     );
-    if (existingUsername) throw new ConflictException('Username already taken');
+    if (existingUsername)
+      throw new ConflictException(
+        this.i18n.t('auth.USERNAME_ALREADY_TAKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     const existingEmail = await this.userservice.findByEmail(data.email);
-    if (existingEmail) throw new ConflictException('Email already registered');
+    if (existingEmail)
+      throw new ConflictException(
+        this.i18n.t('auth.EMAIL_ALREADY_REGISTERED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     // creat pendingregistration ...
     await this.emailverification.createPendingRegistration(data, baseUrl);
     return {
-      message: 'check your email',
+      message: this.i18n.t('auth.CHECK_EMAIL', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -89,13 +115,28 @@ export class AuthService {
 
   async login(data: LoginDto) {
     const user = await this.userservice.findByEmailForAuth(data.email);
-    if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!user)
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_CREDENTIALS', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     // we should check also if the user is deleted or not !
-    if (user.users.deleted) throw new ForbiddenException('Account deactivated');
+    if (user.users.deleted)
+      throw new ForbiddenException(
+        this.i18n.t('auth.ACCOUNT_DEACTIVATED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     const is_valid_pass = await bcrypt.compare(data.password, user.passwd);
-    if (!is_valid_pass) throw new UnauthorizedException('Invalid credentials');
+    if (!is_valid_pass)
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_CREDENTIALS', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     // const unique_jti = randomUUID();
 
@@ -163,22 +204,40 @@ export class AuthService {
         secret: this.jwt_refresh_secret,
       });
     } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_REFRESH_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     const session = await this.sesstionservice.findSessionByJti(pylode.jti);
-    if (!session) throw new UnauthorizedException('Invalid refresh token');
+    if (!session)
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_REFRESH_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     // Verify session ownership and expiration
     if (
       session.fk_user_id.toString() !== pylode.sub ||
       session.expires_at <= new Date()
     ) {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_REFRESH_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     const verify = await bcrypt.compare(refreshToken, session.token_hash);
-    if (!verify) throw new UnauthorizedException('Invalid refresh token');
+    if (!verify)
+      throw new UnauthorizedException(
+        this.i18n.t('auth.INVALID_REFRESH_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     const newAccessToken = await this.jwtservice.signAsync(
       { sub: pylode.sub, session_id: session.id.toString(), role: pylode.role },
@@ -257,7 +316,11 @@ export class AuthService {
     if (find_user) {
       // LOGIN: User existe
       if (find_user.users.deleted)
-        throw new ForbiddenException('Account deactivated');
+        throw new ForbiddenException(
+          this.i18n.t('auth.ACCOUNT_DEACTIVATED', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
+        );
       user_id = find_user.users.id;
     } else {
       // REGISTER: Create new 42 user
@@ -348,17 +411,33 @@ export class AuthService {
   }
 
   async resetPassword(token: string, newPassword: string) {
-    if (!token) throw new BadRequestException('Reset token is required');
-    if (!newPassword) throw new BadRequestException('New password is required');
+    if (!token)
+      throw new BadRequestException(
+        this.i18n.t('auth.RESET_TOKEN_REQUIRED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    if (!newPassword)
+      throw new BadRequestException(
+        this.i18n.t('auth.NEW_PASSWORD_REQUIRED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     const email = await this.emailverification.verifyForgotPasswordToken(token);
     const user = await this.userservice.findByEmailForAuth(email);
     if (!user || user.users.deleted)
-      throw new NotFoundException('User not found');
+      throw new NotFoundException(
+        this.i18n.t('auth.USER_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     const is_same_password = await bcrypt.compare(newPassword, user.passwd);
     if (is_same_password)
       throw new BadRequestException(
-        'New password cannot be the same as the old password',
+        this.i18n.t('auth.SAME_PASSWORD', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
       );
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await this.userservice.updateUserPassword(user.mail, passwordHash);

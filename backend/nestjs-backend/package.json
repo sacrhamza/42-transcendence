@@ -35,6 +35,7 @@
     "cookie": "^2.0.2",
     "cookie-parser": "^1.4.7",
     "file-type": "^22.3.0",
+    "nestjs-i18n": "^10.8.5",
     "nodemailer": "^10.4.0",
     "passport": "^0.7.0",
     "passport-42": "^1.2.6",
