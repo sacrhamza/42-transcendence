@@ -33,7 +33,7 @@ def add_peer(user1: User, user2: User, baseurl: str = 'http://localhost:8080', c
                     'Content-Type': 'application/json'
                 }
         )
-    expected: Expect = Expect(expect_base, code=code, valid=True)
+    expected: Expect = Expect(expect_base, code=code)
     res = Orchestrator.run(Test(request_data=request, expect=expected))
     return (res)
     print(res)

@@ -11,6 +11,9 @@ services:
       - NGINX_PORT=${NGINX_PORT:?}
       - FASTAPI_PORT
       - NESTJS_PORT
+      - DOMAIN_NAME=${DOMAIN_NAME:?}
+      - GRAFANA_PORT
+      - PROMETHEUS_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - frontend-data:/var/lib/data/frontend
@@ -25,6 +28,10 @@ services:
       frontend:
         condition: service_completed_successfully
       nestjs_backend:
+        condition: service_started
+      grafana:
+        condition: service_started
+      prometheus:
         condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
@@ -289,6 +296,7 @@ services:
       - --web.config.file=/etc/prometheus/web-config/web-config.yml
       - --web.listen-address=:${PROMETHEUS_PORT}
       - --storage.tsdb.path=/home/prometheus/data/
+      - "--web.external-url=prometheus.${DOMAIN_NAME}:${NGINX_PORT}"
     depends_on:
       secret_forge:
         condition: service_completed_successfully
@@ -341,10 +349,11 @@ services:
       GF_PATH_LOGS: "${GF_PATH_LOGS:?}"
       GF_PATH_PROVISIONING: "${GF_PATH_PROVISIONING:?}"
       # SERVER
-      GF_SERVER_HTTP_PORT: "${GF_SERVER_HTTP_PORT:?}"
+      GF_SERVER_HTTP_PORT: "${GRAFANA_PORT:?}"
+      GF_SERVER_DOMAIN: "grafana.${DOMAIN_NAME}"
       PROMETHEUS_PORT: "${PROMETHEUS_PORT}"
     ports:
-      - "$GF_SERVER_HTTP_PORT:$GF_SERVER_HTTP_PORT"
+      - "$GRAFANA_PORT:$GRAFANA_PORT"
     volumes: 
       - ./devops/grafana/configs/grafana.ini:/etc/grafana/grafana.ini
       - ./devops/grafana/configs/provisioning/:/etc/grafana/provisioning/
@@ -453,6 +462,33 @@ services:
       - logstash_password
       - keystore_pass
 
+  tests:
+    container_name: tests
+    build: ./devops/ci-cd/ci/
+    profiles: [ci]
+    environment:
+      - PROMETHEUS_PORT
+      - GRAFANA_PORT
+      - NGINX_EXPORTER_PORT
+      - REDIS_EXPORTER_PORT
+      - POSTGRES_EXPORTER_PORT
+      - NODE_EXPORTER_PORT
+      - REDIS_PORT
+    secrets:
+      - prometheus_user
+      - prometheus_password
+      - grafana_user
+      - grafana_password
+      - nginx_exporter_user
+      - nginx_exporter_password
+      - redis_exporter_user
+      - redis_exporter_password
+      - postgres_exporter_user
+      - postgres_exporter_password
+      - node_exporter_user
+      - node_exporter_password
+      - redis_password
+
 
 secrets:
   prometheus_user:
@@ -540,3 +576,4 @@ volumes:
       type: none
       o: bind
       device: ${PWD}/data/elastic-db
+
