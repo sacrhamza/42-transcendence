@@ -3,7 +3,7 @@ from typing import TypedDict
 
 from fastapi import HTTPException, status
 from models.community_model import Community, CommunityMember
-from models.post_model import DiscussionPost, Ugc
+from models.post_model import Comment, DiscussionPost, Ugc, Vote
 from models.user_model import User
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -344,18 +344,29 @@ def delete_community(
             detail="You can only delete communities you own.",
         )
 
-    ugc_ids = list(
-        db.scalars(
-            select(DiscussionPost.fk_ugc_id).where(
-                DiscussionPost.fk_community_id == community_id
-            )
-        ).all()
-    )
-    if ugc_ids:
+    post_rows = db.execute(
+        select(DiscussionPost.id, DiscussionPost.fk_ugc_id).where(
+            DiscussionPost.fk_community_id == community_id
+        )
+    ).all()
+    post_ids = [post_id for post_id, _ in post_rows]
+    post_ugc_ids = [ugc_id for _, ugc_id in post_rows]
+
+    if post_ids:
+        comment_ugc_ids = list(
+            db.scalars(
+                select(Comment.fk_ugc_id).where(Comment.fk_post_id.in_(post_ids))
+            ).all()
+        )
+        all_ugc_ids = [*post_ugc_ids, *comment_ugc_ids]
+
+        db.execute(delete(Vote).where(Vote.fk_ugc_id.in_(all_ugc_ids)))
+        if comment_ugc_ids:
+            db.execute(delete(Comment).where(Comment.fk_post_id.in_(post_ids)))
         db.execute(
             delete(DiscussionPost).where(DiscussionPost.fk_community_id == community_id)
         )
-        db.execute(delete(Ugc).where(Ugc.id.in_(ugc_ids)))
+        db.execute(delete(Ugc).where(Ugc.id.in_(all_ugc_ids)))
 
     db.execute(
         delete(CommunityMember).where(CommunityMember.fk_community_id == community_id)

@@ -51,4 +51,7 @@ class DiscussionPostResponse(BaseModel):
     edited: bool
     post_time: datetime
     update_time: datetime
+    upvotes: int
+    downvotes: int
+    score: int
     author: PostAuthor
