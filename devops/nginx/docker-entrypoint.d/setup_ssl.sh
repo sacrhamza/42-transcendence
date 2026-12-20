@@ -2,18 +2,15 @@
 
 set -e
 
+
 # usage: log text text text, print anything passed to this function in stdout
 # and print also time
 # ex: log "create init file"
 log() {
-  if [ "${PRODUCTION}" = "true" ]
-  then
-    printf  "\033[35mPOSTGRES_LOG: \033[33m[%s] \033[32m$*\033[0m" "$(date '+%Y-%m-%d %H:%M:%S')"
-  else
-    printf  "POSTGRES_LOG: [%s] $*" "$(date '+%Y-%m-%d %H:%M:%S')"
-  fi
-  echo
+  name='nginx'
+  echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
+
 
 DOMAIN_NAME=${DOMAIN_NAME:=localhost}
 

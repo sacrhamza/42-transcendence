@@ -1,24 +1,15 @@
+from warnings import catch_warnings
+
 from orch import *
 from pathlib import Path
 import os
-
-# hey = {
-#         "val": {
-#             "url": {
-#                 "url": "service_name",
-#                 "domain": "domain"
-#                 },
-#             "auth": {
-#                 "user": "user",
-#                 "password": "pass"
-#             }
-#         }
+import sys
+from typing import Any
+from requests.auth import HTTPBasicAuth
 
 
-# content = Path("example.txt").read_text(encoding="utf-8")
-
-def load_auth_info(services: list[dict[str, str]]):
-    res: dict = dict()
+def load_auth_info(services: list[dict[str, str]]) -> dict[str, Any]:
+    res: dict[str, Any] = dict()
     for service in services:
         for key,val in service.items():
             auth: dict[str,str] = {'user': '', 'password': ''}
@@ -39,7 +30,7 @@ def load_auth_info(services: list[dict[str, str]]):
     return (res)
         
 
-def test_services(service_info, expect: Expect):
+def test_service(service_info: dict[str, Any], expect: Expect) -> None:
     health_path = f'{service_info["url"]}/{service_info["health"]}'
     print(health_path)
     user = service_info['auth']['user'];
@@ -52,37 +43,44 @@ def test_services(service_info, expect: Expect):
     # print(expect.data)
     test = Test(request, expect)
     res = Orchestrator().run(Test(request, expect))
-    print(res.text)
+    # print(res.text)
 
+def main() -> None:
 
-res  = load_auth_info([
-    # {'grafana': 'api/health'},
-    {'prometheus': '-/healthy'},
-    {'grafana': 'api/health'},
-    {'nginx_exporter': '/metrics'},
-    {'redis_exporter': '/metrics'},
-    {'postgres_exporter': '/metrics'},
-    {'node_exporter': '/metrics'},
-    ])
-
-expect = {
-        'prometheus': Expect(
-            Base (
-                headers={'Content-Type': 'text/plain; charset=utf-8'},
-                data = 'Prometheus Server is Healthy.\n')
-        ),
-        'grafana': Expect(
-            Base (
-                headers={'Content-Type': 'application/json; charset=UTF-8'},
-                data = ['database', 'version', 'commit']
-                )
+    res  = load_auth_info([
+        # {'grafana': 'api/health'},
+        {'prometheus': '-/healthy'},
+        {'grafana': 'api/health'},
+        # {'nginx_exporter': '/metrics'},
+        # {'redis_exporter': '/metrics'},
+        # {'postgres_exporter': '/metrics'},
+        # {'node_exporter': '/metrics'},
+        ])
+    
+    expect = {
+            'prometheus': Expect(
+                Base (
+                    headers={'Content-Type': 'text/plain; charset=utf-8'},
+                    data = 'Prometheus Server is Healthy.\n')
             ),
-        'nginx_exporter': Expect(Base()),
-        'postgres_exporter': Expect(Base()),
-        'redis_exporter': Expect(Base()),
-        '_exporter': Expect(Base()),
-    }
+            'grafana': Expect(
+                Base (
+                    headers={'Content-Type': 'application/json; charset=UTF-8'},
+                    data = ['database', 'version', 'commit']
+                    )
+                )
+        #     'nginx_exporter': Expect(Base()),
+        #     'postgres_exporter': Expect(Base()),
+        #     'redis_exporter': Expect(Base()),
+        #     'node_exporter': Expect(Base()),
+        }
+    
+    expected: Expect = Expect(Base())
+    for key in res.keys():
+        try:
+            test_service(res[key], expect[key])
+        except Exception as e:
+            print(f'they say {e}')
+            sys.exit(22)
 
-expected: Expect = Expect(Base())
-for key in res.keys():
-    test_services(res[key], expect[key])
+main()

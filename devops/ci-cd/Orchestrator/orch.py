@@ -174,9 +174,7 @@ class Orchestrator:
         return response
 
     @staticmethod
-    def run(test: list[Test] | Test) -> Response:
-        tests = test if isinstance(test, list) else [test]
-
-        for current_test in tests:
-            return (Orchestrator.analyze(current_test))
-
+    def run(test: list[Test] | Test) -> Response | list[Response]:
+        if isinstance(test, list):
+            return [Orchestrator.analyze(current_test) for current_test in test ]
+        return Orchestrator.analyze(test)
