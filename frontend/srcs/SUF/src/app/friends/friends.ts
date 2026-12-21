@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FriendsList } from './friends-list/friends-list';
 import {UserService} from '../services/user-service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -10,8 +10,10 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   templateUrl: './friends.html',
 })
 export class Friends {
+  open = signal(false);  
   readonly userService = inject(UserService);
   public readonly search = new FormControl('', { nonNullable: true });
 
   
 }
+

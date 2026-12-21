@@ -70,6 +70,12 @@
     "messages": "الرسائل",
     "profile": "الملف الشخصي"
   },
+  "languageSwitcher": {
+    "label": "اختر اللغة",
+    "english": "الإنجليزية",
+    "french": "الفرنسية",
+    "arabic": "العربية"
+  },
   "profile": {
     "title": "إعدادات الملف الشخصي",
     "description": "أدر ملفك الشخصي وأمان حسابك.",
@@ -105,6 +111,16 @@
       "description": "هذا الإجراء نهائي. اكتب DELETE لتفعيل الزر.",
       "confirmLabel": "اكتب DELETE للتأكيد",
       "submit": "حذف الحساب"
+    },
+    "notifications": {
+      "photoUpdated": "تم تحديث صورة الملف الشخصي بنجاح.",
+      "photoUpdateFailed": "فشل تحديث صورة الملف الشخصي.",
+      "profileUpdated": "تم تحديث الملف الشخصي بنجاح.",
+      "profileUpdateFailed": "فشل تحديث الملف الشخصي.",
+      "passwordUpdated": "تم تغيير كلمة المرور بنجاح.",
+      "passwordUpdateFailed": "فشل تغيير كلمة المرور.",
+      "accountDeleted": "تم حذف الحساب بنجاح.",
+      "accountDeleteFailed": "فشل حذف الحساب."
     },
     "validation": {
       "usernameRequired": "اسم المستخدم مطلوب.",

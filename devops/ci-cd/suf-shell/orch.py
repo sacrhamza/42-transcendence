@@ -98,7 +98,7 @@ class Orchestrator:
             print(f"Method: {test.request_data.method}")
             print(f"Status: {response.status_code}")
             print(f"request body: {test.request_data.data}")
-            print(f"request body: {response.json()}")
+            print(f"response body: {response.json()}")
 
     @staticmethod
     def check_body(test: Test, response: Response):

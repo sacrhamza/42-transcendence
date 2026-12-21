@@ -1,0 +1,80 @@
+<article
+  class="h-full overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+>
+  @if (showBanner() && community().banner_image) {
+    <div class="relative h-28 overflow-hidden bg-[var(--bg-secondary)]">
+      <img
+        class="h-full w-full object-cover"
+        [src]="community().banner_image"
+        [alt]="community().name + ' banner'"
+      >
+      <div class="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent"></div>
+    </div>
+  }
+
+  <div class="p-4" [class.pt-4]="!showBanner() || !community().banner_image">
+    <div class="flex items-start gap-3">
+      <img
+        class="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover"
+        [src]="community().image || 'assets/images/default-community.png'"
+        [alt]="community().name + ' logo'"
+      >
+      <div class="min-w-0 flex-1">
+        <h3 class="truncate font-bold text-[var(--text-primary)]">
+          {{ community().name }}
+        </h3>
+        <p class="mt-1 line-clamp-2 text-sm leading-5 text-[var(--text-secondary)]">
+          {{ community().description }}
+        </p>
+      </div>
+
+      @if (showEditButton() && isOwner()) {
+        <button
+          type="button"
+          aria-label="Edit community"
+          title="Edit community"
+          class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-secondary)] hover:text-[var(--primary-color)]"
+          (click)="onEdit()(community())"
+        >
+          <i class="fa-solid fa-pen-to-square"></i>
+        </button>
+      }
+    </div>
+
+    <div class="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
+      <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+        @if (showMemberCount()) {
+          <span>
+            <i class="fa-solid fa-users mr-1"></i>
+            {{ community().member_count | number }} members
+          </span>
+        }
+        @if (showPostCount()) {
+          <span>
+            <i class="fa-regular fa-message mr-1"></i>
+            {{ community().post_count | number }} posts
+          </span>
+        }
+      </div>
+
+      @if (isMember()) {
+        <button
+          type="button"
+          class="rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)]"
+          (click)="onOpen()(community())"
+        >
+          Open
+        </button>
+      } @else if (showJoinButton()) {
+        <button
+          type="button"
+          class="rounded-lg bg-[var(--primary-color)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          (click)="onJoin()(community())"
+        >
+          <i class="fa-solid fa-plus mr-1"></i>
+          Join
+        </button>
+      }
+    </div>
+  </div>
+</article>

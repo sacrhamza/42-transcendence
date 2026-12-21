@@ -70,6 +70,12 @@
     "messages": "Messages",
     "profile": "Profile"
   },
+  "languageSwitcher": {
+    "label": "Select language",
+    "english": "English",
+    "french": "French",
+    "arabic": "Arabic"
+  },
   "profile": {
     "title": "Profile settings",
     "description": "Manage your profile and account security.",
@@ -105,6 +111,16 @@
       "description": "This action is permanent. Type DELETE to enable the button.",
       "confirmLabel": "Type DELETE to confirm",
       "submit": "Delete account"
+    },
+    "notifications": {
+      "photoUpdated": "Profile picture updated successfully.",
+      "photoUpdateFailed": "Failed to update profile picture.",
+      "profileUpdated": "Profile updated successfully.",
+      "profileUpdateFailed": "Failed to update profile.",
+      "passwordUpdated": "Password changed successfully.",
+      "passwordUpdateFailed": "Failed to change password.",
+      "accountDeleted": "Account deleted successfully.",
+      "accountDeleteFailed": "Failed to delete account."
     },
     "validation": {
       "usernameRequired": "Username is required.",

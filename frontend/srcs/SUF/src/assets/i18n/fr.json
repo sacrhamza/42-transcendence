@@ -70,6 +70,12 @@
     "messages": "Messages",
     "profile": "Profil"
   },
+  "languageSwitcher": {
+    "label": "Choisir la langue",
+    "english": "Anglais",
+    "french": "Français",
+    "arabic": "Arabe"
+  },
   "profile": {
     "title": "Paramètres du profil",
     "description": "Gérez votre profil et la sécurité de votre compte.",
@@ -105,6 +111,16 @@
       "description": "Cette action est irréversible. Saisissez DELETE pour activer le bouton.",
       "confirmLabel": "Saisissez DELETE pour confirmer",
       "submit": "Supprimer le compte"
+    },
+    "notifications": {
+      "photoUpdated": "La photo de profil a été mise à jour.",
+      "photoUpdateFailed": "Échec de la mise à jour de la photo de profil.",
+      "profileUpdated": "Le profil a été mis à jour.",
+      "profileUpdateFailed": "Échec de la mise à jour du profil.",
+      "passwordUpdated": "Le mot de passe a été modifié.",
+      "passwordUpdateFailed": "Échec de la modification du mot de passe.",
+      "accountDeleted": "Le compte a été supprimé.",
+      "accountDeleteFailed": "Échec de la suppression du compte."
     },
     "validation": {
       "usernameRequired": "Le nom d'utilisateur est obligatoire.",

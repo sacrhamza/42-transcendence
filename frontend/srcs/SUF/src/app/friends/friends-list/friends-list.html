@@ -1,6 +1,7 @@
-<div class="w-full h-full border-r border-[var(--border-color)]">
+<div class="w-full h-full overflow-x-hidden overflow-y-auto">
   @for (friend of friends(); track getUserId(friend)) {
     <app-friend-card
+      class="m-1"
       [id]="getUserId(friend)"
       [username]="friend.username"
       [profileImage]="friend.profile_image"
@@ -8,17 +9,32 @@
       [isFriend]="getIsPeer(friend)"
       [showMessageAction]="view === 'friends'"
       [showLastMessage]="view === 'messages'"
-      [sentRequest]="view === 'outcoming'"
-      [showAcceptDeclineActions]="view === 'incoming'"
+      [sentRequest]="view === 'outcoming' || view === 'incoming'"
+      [showAcceptActions]="view === 'incoming'"
+      [showDeclineActions]="view === 'outcoming'"
       (actionComplete)="refreshList()"
     ></app-friend-card>
   } @empty {
     @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
-      <p class="p-3 text-sm text-[var(--text-secondary)]">No users found.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">No users found.</p>
     } @else if (view === 'incoming') {
-      <p class="p-3 text-sm text-[var(--text-secondary)]">No incoming friend requests.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">No incoming friend requests.</p>
     } @else if (view === 'outcoming') {
-      <p class="p-3 text-sm text-[var(--text-secondary)]">No outgoing friend requests.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">No outgoing friend requests.</p>
     }
   }
+   <!-- <app-friend-card
+      class="m-1"
+      [id]="1"
+      username="oussama"
+      profileImage="/assets/testprofile.jpg"
+      date="DD/MM/YY"
+      [isFriend]="true"
+      [showMessageAction]="view === 'friends'"
+      [showLastMessage]="view === 'messages'"
+      [sentRequest]="true"
+      [showAcceptActions]="false"
+      [showDeclineActions]="false"
+      (actionComplete)="refreshList()"
+    ></app-friend-card> -->
 </div>

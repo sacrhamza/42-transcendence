@@ -29,10 +29,10 @@ services:
         condition: service_completed_successfully
       nestjs_backend:
         condition: service_started
-      grafana:
-        condition: service_started
-      prometheus:
-        condition: service_started
+      # grafana:
+      #   condition: service_started
+      # prometheus:
+      #   condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s

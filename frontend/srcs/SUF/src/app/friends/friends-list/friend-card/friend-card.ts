@@ -20,7 +20,8 @@ export class FriendCard {
   @Input() showMessageAction = false;
   @Input() showLastMessage = false;
   @Input() sentRequest = false;
-  @Input() showAcceptDeclineActions = false;
+  @Input() showAcceptActions = false;
+  @Input() showDeclineActions = false;
   @Output() actionComplete = new EventEmitter<void>();
 
 

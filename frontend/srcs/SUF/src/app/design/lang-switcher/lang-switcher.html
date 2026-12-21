@@ -1,9 +1,16 @@
 <select
   class="p-2 outline-0 bg-inherit text-inherit"
   [value]="languageService.currentLanguage"
+  [attr.aria-label]="'languageSwitcher.label' | translate"
   (change)="changeLanguage($any($event.target).value)"
 >
-  <option class="hover:bg-[var(--primary-hover)]" value="en">🇬🇧 English</option>
-  <option class="hover:bg-[var(--primary-hover)]" value="fr">🇫🇷 Français</option>
-  <option class="hover:bg-[var(--primary-hover)]" value="ar">🇲🇦 العربية</option>
+  <option class="hover:bg-[var(--primary-hover)]" value="en">
+    🇬🇧 {{ 'languageSwitcher.english' | translate }}
+  </option>
+  <option class="hover:bg-[var(--primary-hover)]" value="fr">
+    🇫🇷 {{ 'languageSwitcher.french' | translate }}
+  </option>
+  <option class="hover:bg-[var(--primary-hover)]" value="ar">
+    🇲🇦 {{ 'languageSwitcher.arabic' | translate }}
+  </option>
 </select>

@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { imageFileValidator } from '../validators/image-file.validator';
 import { passwordMatchValidator } from '../validators/password-match.validator';
@@ -17,6 +18,7 @@ import { effect } from '@angular/core';
 })
 export class Profile implements OnDestroy {
   readonly notification = inject(NotificationService);
+  readonly translate = inject(TranslateService);
   readonly userService = inject(UserService);
   readonly router = inject(Router);
 
@@ -114,11 +116,14 @@ export class Profile implements OnDestroy {
       if (file) {
         this.userService.uploadAvatar(file).subscribe({
           next: (response: any) => {
-            this.notification.showSuccess('Profile picture updated successfully.');
+            this.notification.showSuccess(this.translate.instant('profile.notifications.photoUpdated'));
             this.userService.photoPreviewUrl.set(response.profileImage);
           },
           error: (error: any) => {
-            this.notification.showSuccess(error.error.message, 6000);
+            this.notification.showError(
+              error.error?.message || this.translate.instant('profile.notifications.photoUpdateFailed'),
+              6000,
+            );
           },
         });
       }
@@ -141,7 +146,7 @@ export class Profile implements OnDestroy {
 
       this.userService.updateProfile(data).subscribe({
         next: () => {
-          this.notification.showSuccess('Profile updated successfully.');
+          this.notification.showSuccess(this.translate.instant('profile.notifications.profileUpdated'));
           this.userService.userData.update((user) =>
             user
               ? {
@@ -153,7 +158,10 @@ export class Profile implements OnDestroy {
           );
         },
         error: (error: any) => {
-          this.notification.showError(error.error?.message || 'Failed to update profile.', 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('profile.notifications.profileUpdateFailed'),
+            6000,
+          );
         },
       });
     }
@@ -166,11 +174,14 @@ export class Profile implements OnDestroy {
         newPassword: this.passwordForm.getRawValue().password,
       };
       this.userService.changePassword(data).subscribe({
-        next: (response: any) => {
-          this.notification.showSuccess(response.message);
+        next: () => {
+          this.notification.showSuccess(this.translate.instant('profile.notifications.passwordUpdated'));
         },
         error: (error: any) => {
-          this.notification.showError(error.error?.message || 'Failed to change password.', 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('profile.notifications.passwordUpdateFailed'),
+            6000,
+          );
         },
       });
     }
@@ -179,12 +190,15 @@ export class Profile implements OnDestroy {
   onSubmitDeleteAccount(): void {
     if (this.deleteAccountForm.valid) {
       this.userService.deleteAccount().subscribe({
-        next: async (response: any) => {
+        next: async () => {
           await this.router.navigate(['/login']);
-          this.notification.showSuccess(response.message);
+          this.notification.showSuccess(this.translate.instant('profile.notifications.accountDeleted'));
         },
         error: (error: any) => {
-          this.notification.showError(error.error.message, 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('profile.notifications.accountDeleteFailed'),
+            6000,
+          );
         },
       });
     }

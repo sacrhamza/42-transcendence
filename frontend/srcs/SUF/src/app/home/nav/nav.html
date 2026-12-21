@@ -4,7 +4,7 @@
 			<a routerLink="/profile" class="flex items-center gap-2 min-w-0 cursor-pointer">
 				<img [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl" alt="Profile" class="w-10 h-10 rounded-full border border-[var(--border-color)] shrink-0" />
 
-				<p class="text-sm truncate w-16">
+				<p class="text-sm truncate w-16 lg:w-fit">
 					{{userService.userData()?.username ?? 'UserUsername'}}
 				</p>
 			</a>

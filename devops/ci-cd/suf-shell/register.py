@@ -20,7 +20,7 @@ def register(user: User | None = None,
 
     expect_base: Base = Base(
             data = {
-                    'message': 'check your email'
+                    'message': 'Check your email'
                 },
             headers = {
                     'Content-Type': 'application/json; charset=utf-8'

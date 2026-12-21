@@ -23,20 +23,20 @@
                 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                 </button>
             }
-            @if (isFriend) {
-                <button type="button" title="Remove friend" aria-label="Remove friend" class="focus:outline-none" (click)="removeFriend()">
-                    <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
-                </button>
-            } @else if (showAcceptDeclineActions) {
+            @if (showAcceptActions) {
                 <button type="button" title="Accept request" aria-label="Accept request" class="focus:outline-none" (click)="acceptRequest()">
                     <i class="fa-solid fa-check" aria-hidden="true"></i>
                 </button>
                 <button type="button" title="Decline request" aria-label="Decline request" class="focus:outline-none" (click)="declineRequest()">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
-            } @else if (sentRequest) {
-                <button type="button" title="Cancel request" aria-label="Cancel request" class="focus:outline-none" (click)="declineRequest()">
-                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            } @else if (showDeclineActions) {
+                <button type="button" title="Decline request" aria-label="Decline request" class="focus:outline-none" (click)="declineRequest()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            } @else if (isFriend) {
+                <button type="button" title="Remove friend" aria-label="Remove friend" class="focus:outline-none" (click)="removeFriend()">
+                    <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
                 </button>
             } @else {
                 <button type="button" title="Add friend" aria-label="Add friend" class="focus:outline-none" (click)="addFriend()">
