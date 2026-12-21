@@ -10,7 +10,7 @@ import {
   Req,
   UnauthorizedException,
   UseGuards,
-  ValidationPipe,
+  UseFilters,
   UsePipes,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -24,18 +24,43 @@ import { ForgotPasswordDto } from '../dto/ForgotPasswordDto.js';
 import { ResetPasswordDto } from '../dto/ResetPasswordDto.js';
 import { VerifyEmailDto } from '../dto/VerifyEmailDto.js';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
+import {
+  I18nService,
+  I18nContext,
+  I18nValidationPipe,
+  I18nValidationExceptionFilter,
+} from 'nestjs-i18n';
 
 @Controller('api/auth')
+@UseFilters(
+  new I18nValidationExceptionFilter({
+    errorFormatter: (errors) =>
+      errors.flatMap((error) => Object.values(error.constraints ?? {})),  // use flatMap() for get string[] not like map() that give us string[][]
+
+    responseBodyFormatter: (_host, exception, message) => ({   // message is what errorFormatter return ! 
+      status_code: exception.getStatus(),
+      code: 'VALIDATION_ERROR',
+      message: (message as string[]).join(', '), // and in this we use Type Assertion
+    }),
+  }),
+)
 @UsePipes(
-  new ValidationPipe({
+  new I18nValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
     stopAtFirstError: true,
+    validationError: {
+      target: false,
+      value: false,
+    },
   }),
 )
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly i18n: I18nService,
+  ) {}
 
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -78,7 +103,9 @@ export class AuthController {
       path: '/api/auth',
     });
     return {
-      message: 'Login successful',
+      message: this.i18n.t('auth.LOGIN_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -92,13 +119,22 @@ export class AuthController {
     const target: string | undefined = all_cookis?.['refresh_token'];
 
     if (target === undefined || typeof target !== 'string')
-      throw new UnauthorizedException('Missing refresh token');
+      throw new UnauthorizedException(
+        this.i18n.t('auth.MISSING_REFRESH_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     const { accessToken, refreshToken, refreshExpiresAt } =
       await this.authService.refresh(target);
 
     const remaining_time = refreshExpiresAt.getTime() - new Date().getTime();
-    if (remaining_time <= 0) throw new UnauthorizedException('Session expired');
+    if (remaining_time <= 0)
+      throw new UnauthorizedException(
+        this.i18n.t('auth.SESSION_EXPIRED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     res.cookie('access_token', accessToken, {
       httpOnly: true,
@@ -116,7 +152,9 @@ export class AuthController {
       path: '/api/auth',
     });
     return {
-      message: 'Tokens is refreshed successful',
+      message: this.i18n.t('auth.REFRESH_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -138,7 +176,9 @@ export class AuthController {
     res.clearCookie('access_token', { path: '/' });
     res.clearCookie('refresh_token', { path: '/api/auth' });
     return {
-      message: 'Logout successful',
+      message: this.i18n.t('auth.LOGOUT_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -171,7 +211,7 @@ export class AuthController {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/auth',
     });
-    
+
     const frontendUrl = process.env.FRONTEND_URL;
     if (!frontendUrl) {
       throw new Error('FRONTEND_URL is required');
@@ -188,8 +228,9 @@ export class AuthController {
     await this.authService.forgotPassword(dto.email, origin);
 
     return {
-      message:
-        'A reset link has been sent to your email if it exists in our system',
+      message: this.i18n.t('auth.RESET_LINK_SENT', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
   @Post('reset-password')
@@ -197,7 +238,9 @@ export class AuthController {
     await this.authService.resetPassword(dto.token, dto.newPassword);
 
     return {
-      message: 'Password has been reset successfully',
+      message: this.i18n.t('auth.PASSWORD_RESET_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -207,7 +250,9 @@ export class AuthController {
   async userloged() {
     // gurd check that
     return {
-      message: 'user authenticated !',
+      message: this.i18n.t('auth.USER_AUTHENTICATED', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 }

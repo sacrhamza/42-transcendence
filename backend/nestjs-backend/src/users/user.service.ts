@@ -26,6 +26,7 @@ import { fileTypeFromBuffer } from 'file-type';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { join, basename } from 'node:path';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +36,7 @@ export class UsersService {
     private readonly redisService: RedisService,
     private readonly mailservice: MailService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly i18n: I18nService,
   ) {}
 
   // find
@@ -50,10 +52,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -81,10 +89,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -115,10 +129,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -156,7 +176,9 @@ export class UsersService {
       }
 
       return {
-        message: 'User registered successfully',
+        message: this.i18n.t('auth.REGISTRATION_SUCCESS', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
         userId: res.id.toString(),
         email: data.email,
         username: data.username,
@@ -178,10 +200,16 @@ export class UsersService {
           data.username,
         );
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -212,10 +240,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -263,10 +297,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -287,10 +327,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -327,10 +373,16 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -339,28 +391,48 @@ export class UsersService {
     data: UpdateProfileDto,
   ): Promise<ProfileResponse> {
     if (data.username === null || data.bio === null) {
-      throw new BadRequestException('Profile fields cannot be null');
+      throw new BadRequestException(
+        this.i18n.t('user.PROFILE_FIELDS_CANNOT_BE_NULL', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (data.username === undefined && data.bio === undefined) {
-      throw new BadRequestException('No fields provided for update');
+      throw new BadRequestException(
+        this.i18n.t('user.NO_FIELDS_PROVIDED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     const user = await this.findById(userId);
 
     if (!user || user.deleted) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException(
+        this.i18n.t('auth.USER_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (user.ft_users && data.username) {
-      throw new ForbiddenException('42 users cannot change their username');
+      throw new ForbiddenException(
+        this.i18n.t('user.FORTY_TWO_USERNAME_CHANGE_FORBIDDEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (data.username && data.username !== user.normal_users?.username) {
       const existingUser = await this.findByUsername(data.username);
 
       if (existingUser) {
-        throw new ConflictException('Username already in use');
+        throw new ConflictException(
+          this.i18n.t('auth.USERNAME_ALREADY_TAKEN', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
+        );
       }
     }
 
@@ -403,21 +475,35 @@ export class UsersService {
 
       if (err instanceof PrismaClientKnownRequestError) {
         if (err.code === 'P2002') {
-          throw new ConflictException('Username already in use');
+          throw new ConflictException(
+            this.i18n.t('auth.USERNAME_ALREADY_TAKEN', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
+          );
         }
 
         if (err.code === 'P2025') {
-          throw new NotFoundException('User not found');
+          throw new NotFoundException(
+            this.i18n.t('auth.USER_NOT_FOUND', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
+          );
         }
 
         if (err.code === 'P1001') {
           throw new ServiceUnavailableException(
-            'Database temporarily unavailable',
+            this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
           );
         }
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // update redis cache ...
@@ -479,11 +565,17 @@ export class UsersService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -491,11 +583,19 @@ export class UsersService {
     const user = await this.findByIdForAuth(userId);
 
     if (!user || user.deleted) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException(
+        this.i18n.t('auth.USER_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (!user.normal_users) {
-      throw new ForbiddenException('42 users cannot change their password');
+      throw new ForbiddenException(
+        this.i18n.t('user.FORTY_TWO_PASSWORD_CHANGE_FORBIDDEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -504,12 +604,18 @@ export class UsersService {
     );
 
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Current password is incorrect');
+      throw new UnauthorizedException(
+        this.i18n.t('user.INCORRECT_CURRENT_PASSWORD', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (await bcrypt.compare(data.newPassword, user.normal_users.passwd)) {
       throw new BadRequestException(
-        'New password must be different from current password',
+        this.i18n.t('auth.SAME_PASSWORD', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
       );
     }
 
@@ -518,7 +624,9 @@ export class UsersService {
     await this.updateUserPassword(user.normal_users.mail, newPasswordHash);
 
     return {
-      message: 'Password updated successfully',
+      message: this.i18n.t('user.PASSWORD_UPDATE_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -527,7 +635,11 @@ export class UsersService {
     const user = await this.findById(userId);
 
     if (!user || user.deleted) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException(
+        this.i18n.t('auth.USER_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     try {
@@ -553,17 +665,27 @@ export class UsersService {
 
       if (error instanceof PrismaClientKnownRequestError) {
         if (error.code === 'P2025') {
-          throw new NotFoundException('User not found');
+          throw new NotFoundException(
+            this.i18n.t('auth.USER_NOT_FOUND', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
+          );
         }
 
         if (error.code === 'P1001') {
           throw new ServiceUnavailableException(
-            'Database temporarily unavailable',
+            this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
           );
         }
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     this.eventEmitter.emit('user.deleted', {
@@ -571,7 +693,9 @@ export class UsersService {
     });
 
     return {
-      message: 'Account deleted successfully',
+      message: this.i18n.t('user.ACCOUNT_DELETE_SUCCESS', {
+        lang: I18nContext.current()?.lang ?? 'en',
+      }),
     };
   }
 
@@ -672,11 +796,17 @@ export class UsersService {
         error.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -686,7 +816,11 @@ export class UsersService {
     const user = await this.findById(userId);
 
     if (!user || user.deleted) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException(
+        this.i18n.t('auth.USER_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // just detect type origin of file cus we can change the forma of doc.pf to image.png for example ...
@@ -701,7 +835,11 @@ export class UsersService {
       !allowedTypes.has(type_detect.mime) ||
       type_detect.mime !== file.mimetype
     ) {
-      throw new BadRequestException('Invalid image format');
+      throw new BadRequestException(
+        this.i18n.t('user.INVALID_IMAGE_FORMAT', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // Prepare upload path
@@ -738,7 +876,11 @@ export class UsersService {
       });
     } catch (err) {
       this.logger.error('Avatar storage failed', err);
-      throw new InternalServerErrorException('Failed to save profile image');
+      throw new InternalServerErrorException(
+        this.i18n.t('user.PROFILE_IMAGE_SAVE_FAILED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // update path in the database ...
@@ -760,17 +902,27 @@ export class UsersService {
       this.logger.error('Avatar database update failed', err);
       if (err instanceof PrismaClientKnownRequestError) {
         if (err.code === 'P2025') {
-          throw new NotFoundException('User not found');
+          throw new NotFoundException(
+            this.i18n.t('auth.USER_NOT_FOUND', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
+          );
         }
 
         if (err.code === 'P1001') {
           throw new ServiceUnavailableException(
-            'Database temporarily unavailable',
+            this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+              lang: I18nContext.current()?.lang ?? 'en',
+            }),
           );
         }
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // // Delete previous profile image

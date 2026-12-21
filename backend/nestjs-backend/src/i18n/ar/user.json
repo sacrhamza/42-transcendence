@@ -1,0 +1,14 @@
+{
+  "INVALID_USER_ID": "معرّف المستخدم غير صالح",
+  "IMAGE_REQUIRED": "الصورة مطلوبة",
+  "PROFILE_FIELDS_CANNOT_BE_NULL": "لا يمكن أن تكون حقول الملف الشخصي فارغة",
+  "NO_FIELDS_PROVIDED": "لم يتم تقديم أي حقول للتحديث",
+  "FORTY_TWO_USERNAME_CHANGE_FORBIDDEN": "لا يمكن لمستخدمي 42 تغيير اسم المستخدم",
+  "FORTY_TWO_PASSWORD_CHANGE_FORBIDDEN": "لا يمكن لمستخدمي 42 تغيير كلمة المرور",
+  "INCORRECT_CURRENT_PASSWORD": "كلمة المرور الحالية غير صحيحة",
+  "PASSWORD_UPDATE_SUCCESS": "تم تحديث كلمة المرور بنجاح",
+  "ACCOUNT_DELETE_SUCCESS": "تم حذف الحساب بنجاح",
+  "INVALID_IMAGE_FORMAT": "تنسيق الصورة غير صالح",
+  "PROFILE_IMAGE_SAVE_FAILED": "تعذّر حفظ صورة الملف الشخصي",
+  "AVATAR_UNSUPPORTED_FORMAT": "يجب أن تكون صورة الملف الشخصي بتنسيق JPEG أو PNG أو WebP"
+}

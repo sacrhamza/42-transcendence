@@ -1,0 +1,26 @@
+{
+  "REQUIRED": "$t(validation.FIELDS.{field}) is required",
+  "IS_STRING": "$t(validation.FIELDS.{field}) must be a string",
+  "INVALID_EMAIL": "Email must be a valid email address",
+  "MIN_LENGTH": "$t(validation.FIELDS.{field}) must be at least {constraints.0} characters",
+  "MAX_LENGTH": "$t(validation.FIELDS.{field}) must be at most {constraints.0} characters",
+  "ALLOWED_VALUES": "$t(validation.FIELDS.{field}) must be one of the following values: {constraints.0}",
+  "USERNAME_PATTERN": "Username must start with a letter and contain only letters, numbers, underscores, or hyphens",
+  "INVALID_USERNAME_FORMAT": "Invalid username format",
+  "STRONG_PASSWORD": "Password must be at least {constraints.0.minLength} characters and include an uppercase letter, a lowercase letter, a number, and a symbol",
+  "PASSWORD_NO_WHITESPACE": "Password must not contain whitespace",
+  "PASSWORD_BYTE_LENGTH": "Password must be between {constraints.0} and {constraints.1} bytes",
+  "UNKNOWN_PROPERTY": "property {property} should not exist",
+  "OBJECT_EXPECTED": "Validation failed (object is expected)",
+  "FIELDS": {
+    "USERNAME": "Username",
+    "EMAIL": "Email",
+    "PASSWORD": "Password",
+    "TOKEN": "Token",
+    "RESET_TOKEN": "Reset token",
+    "VERIFICATION_TOKEN": "Verification token",
+    "CURRENT_PASSWORD": "Current password",
+    "NEW_PASSWORD": "New password",
+    "BIO": "Bio"
+  }
+}

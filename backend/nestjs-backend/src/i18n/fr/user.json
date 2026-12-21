@@ -1,0 +1,14 @@
+{
+  "INVALID_USER_ID": "Identifiant utilisateur invalide",
+  "IMAGE_REQUIRED": "L'image est obligatoire",
+  "PROFILE_FIELDS_CANNOT_BE_NULL": "Les champs du profil ne peuvent pas être nuls",
+  "NO_FIELDS_PROVIDED": "Aucun champ fourni pour la mise à jour",
+  "FORTY_TWO_USERNAME_CHANGE_FORBIDDEN": "Les utilisateurs de 42 ne peuvent pas modifier leur nom d'utilisateur",
+  "FORTY_TWO_PASSWORD_CHANGE_FORBIDDEN": "Les utilisateurs de 42 ne peuvent pas modifier leur mot de passe",
+  "INCORRECT_CURRENT_PASSWORD": "Le mot de passe actuel est incorrect",
+  "PASSWORD_UPDATE_SUCCESS": "Mot de passe mis à jour avec succès",
+  "ACCOUNT_DELETE_SUCCESS": "Compte supprimé avec succès",
+  "INVALID_IMAGE_FORMAT": "Format d'image invalide",
+  "PROFILE_IMAGE_SAVE_FAILED": "Échec de l'enregistrement de l'image de profil",
+  "AVATAR_UNSUPPORTED_FORMAT": "L'image de profil doit être au format JPEG, PNG ou WebP"
+}

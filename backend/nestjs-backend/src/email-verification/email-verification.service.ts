@@ -12,6 +12,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDataDto } from '../dto/CreateUserDataDto.js';
 import { UsersService } from '../users/user.service.js';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class EmailVerificationService {
@@ -20,6 +21,7 @@ export class EmailVerificationService {
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
     private readonly userservice: UsersService,
+    private readonly i18n: I18nService,
   ) {}
 
   async createPendingRegistration(
@@ -51,7 +53,9 @@ export class EmailVerificationService {
     } catch (err) {
       this.logger.error('Failed to store pending registration', err);
       throw new ServiceUnavailableException(
-        'Registration service temporarily unavailable',
+        this.i18n.t('auth.REGISTRATION_SERVICE_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
       );
     }
 
@@ -66,14 +70,32 @@ export class EmailVerificationService {
 
   async verifyEmail(token: string) {
     if (!token) {
-      throw new BadRequestException('Verification token is required');
+      throw new BadRequestException(
+        this.i18n.t('auth.VERIFICATION_TOKEN_REQUIRED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const pendingData = await this.redisService.getDel(
-      `registration:${tokenHash}`,
-    );
+    let pendingData: string | null;
+    try {
+      pendingData = await this.redisService.getDel(`registration:${tokenHash}`);
+    } catch (error) {
+      this.logger.error('Failed to retrieve pending registration', error);
+
+      throw new ServiceUnavailableException(
+        this.i18n.t('auth.REGISTRATION_SERVICE_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    }
+
     if (!pendingData)
-      throw new BadRequestException('Verification token is invalid or expired');
+      throw new BadRequestException(
+        this.i18n.t('auth.INVALID_VERIFICATION_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
 
     const user: CreateUserDataDto = JSON.parse(pendingData);
     const result = await this.userservice.createUser(user);
@@ -101,7 +123,9 @@ export class EmailVerificationService {
     } catch (err) {
       this.logger.error('Failed to store forgot password token', err);
       throw new ServiceUnavailableException(
-        'Password reset service temporarily unavailable',
+        this.i18n.t('auth.PASSWORD_RESET_SERVICE_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
       );
     }
 
@@ -116,14 +140,32 @@ export class EmailVerificationService {
 
   async verifyForgotPasswordToken(token: string): Promise<string> {
     if (!token) {
-      throw new BadRequestException('Reset token is required');
+      throw new BadRequestException(
+        this.i18n.t('auth.RESET_TOKEN_REQUIRED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const email = await this.redisService.getDel(
-      `forgot-password:${tokenHash}`,
-    );
+    let email: string | null;
+    try {
+      email = await this.redisService.getDel(`forgot-password:${tokenHash}`);
+    } catch (error) {
+      this.logger.error('Failed to retrieve password reset token', error);
+
+      throw new ServiceUnavailableException(
+        this.i18n.t('auth.PASSWORD_RESET_SERVICE_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    }
+
     if (!email) {
-      throw new BadRequestException('Reset token is invalid or expired');
+      throw new BadRequestException(
+        this.i18n.t('auth.INVALID_RESET_TOKEN', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
     return email;
   }
