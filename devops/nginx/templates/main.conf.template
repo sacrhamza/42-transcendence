@@ -22,8 +22,8 @@ server {
     try_files $uri  $uri/ /index.html; 
   }
 
-  location /api/avatar/ {
-    alias /var/lib/imgs/avatars/;
+  location /api/imgs/ {
+    alias /var/lib/imgs/;
   }
 
   location ~ "^/api/(auth|chat|user)" {

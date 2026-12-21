@@ -117,8 +117,7 @@ services:
   redis:
     container_name: redis
     build: ./devops/redis/
-    # ports:
-    #   - ${REDIS_PORT}:${REDIS_PORT}
+    # command: --appendonly yes --appendfilename "my-data.aof"
     environment:
       - REDIS_PORT
     healthcheck:
@@ -129,21 +128,21 @@ services:
       timeout: 10s
     secrets:
       - redis_password
-    ports:
-      - "127.0.0.1:6379:6379"
     volumes:
       - ./logs/redis:/var/log/redis/
+      - redis-db:/data/
 
 
   postgresql:
     container_name: postgresql
     build: ./database/postgresql/
     environment:
-      POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
+      POSTGRES_PORT: ${POSTGRES_PORT:?}
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
       DEVELOPMENT: ''
+      PGDATA: "${PGDATA:?}"
     command:
       - -c
       - log_directory=/var/log/postgres/
@@ -160,13 +159,10 @@ services:
       - postgres_user
       - suf_user
       - suf_password
-    # ports:
-    #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
       - ./logs/postgres/:/var/log/postgres
-      # - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
-      # - db_data:$PGDATA
+      - postgres-db:${PGDATA}
     healthcheck:
       test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
       interval: 30s
@@ -390,13 +386,11 @@ services:
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
-      # ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
+      ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
       # ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
-      # - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
-      # - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
-      # - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
+      - elastic-data:${ELASTIC_DATA_DIR}
     secrets:
       - elastic_password
     ulimits:
@@ -474,6 +468,8 @@ services:
       - POSTGRES_EXPORTER_PORT
       - NODE_EXPORTER_PORT
       - REDIS_PORT
+      - ELASTIC_USER=elastic
+      - ELASTIC_PORT
     secrets:
       - prometheus_user
       - prometheus_password
@@ -488,6 +484,7 @@ services:
       - node_exporter_user
       - node_exporter_password
       - redis_password
+      - elastic_password
 
 
 secrets:
@@ -543,37 +540,47 @@ secrets:
     file: ./secrets/node_exporter/node_exporter_user
   node_exporter_password:
     file: ./secrets/node_exporter/node_exporter_password
+  elastic_user:
+    file: ./secrets/elastic/elastic_user
 
+x-driver-opts: &driver-opts
+  type: none
+  o: bind
 
 volumes:
-  db_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ${PWD}/tmp/dir
   frontend-data:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/frontend/
   avatars-dir:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/imgs/avatars/
   prometheus-tsdb:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/prometheus-tsdb
   elastic-db:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/elastic-db
+  postgres-db:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: ${PWD}/data/postgres-db
+  redis-db:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/redis-db"
+  elastic-data:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/elastic-data"
 
