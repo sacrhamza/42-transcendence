@@ -1,6 +1,12 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
-from routers import community_router, friend_router, post_router
+from routers import (
+    comment_router,
+    community_router,
+    friend_router,
+    post_router,
+    vote_router,
+)
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 
@@ -26,6 +32,8 @@ def stale_data_error_handler(request: Request, exc: StaleDataError):
 app.include_router(friend_router.router)
 app.include_router(post_router.router)
 app.include_router(community_router.router)
+app.include_router(comment_router.router)
+app.include_router(vote_router.router)
 
 
 @app.get("/health")
