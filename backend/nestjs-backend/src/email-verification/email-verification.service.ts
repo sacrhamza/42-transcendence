@@ -104,7 +104,7 @@ export class EmailVerificationService {
     await this.mailService.sendWelcomeEmail(result.email, result.username);
 
     return {
-      msg: result.message,
+      message: result.message,
       userId: result.userId,
     };
   }
