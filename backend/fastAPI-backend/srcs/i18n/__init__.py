@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 
 SUPPORTED_LANGUAGES = {"en", "fr", "ar"}
 _I18N_DIR = Path(__file__).resolve().parent
@@ -25,6 +26,9 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
 def get_request_lang(request: Request) -> str:
     lang = (request.cookies.get("lang") or "").strip().lower()
     return lang if lang in SUPPORTED_LANGUAGES else "en"
+
+
+RequestLang = Annotated[str, Depends(get_request_lang)]
 
 
 def translate_message(message: str, lang: str) -> str:

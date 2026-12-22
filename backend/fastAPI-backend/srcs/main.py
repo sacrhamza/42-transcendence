@@ -1,4 +1,7 @@
-from fastapi import FastAPI, Request, status
+from typing import Annotated
+
+from database import get_db
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -10,7 +13,9 @@ from routers import (
     post_router,
     vote_router,
 )
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
+from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -74,6 +79,15 @@ def stale_data_error_handler(request: Request, exc: StaleDataError):
     )
 
 
+@app.exception_handler(OperationalError)
+def operational_error_handler(request: Request, exc: OperationalError):
+    lang = get_request_lang(request)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": translate_message("Database temporarily unavailable.", lang)},
+    )
+
+
 app.include_router(friend_router.router)
 app.include_router(post_router.router)
 app.include_router(community_router.router)
@@ -82,8 +96,12 @@ app.include_router(vote_router.router)
 
 
 @app.get("/health")
-def health_check():
+def health_check(db: Annotated[Session, Depends(get_db)]):
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"status": "unhealthy"},
+        )
     return {"status": "ok"}
-
-
-# catch any exceptions connecting to the database
