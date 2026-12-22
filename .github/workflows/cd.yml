@@ -13,8 +13,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure SSH Key File
-        env: DOMAIN_NAME={{ secrets.DOMAIN_NAME }} 
-        env: SERVER_USER={{ secrets.SERVER_USER }} 
+        env:
+          DOMAIN_NAME={{ secrets.DOMAIN_NAME }} 
+          SERVER_USER={{ secrets.SERVER_USER }} 
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SECRET_KEY }}" > ~/.ssh/secret.pem

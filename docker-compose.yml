@@ -107,7 +107,7 @@ services:
     ports:
       - ${FASTAPI_PORT}:${FASTAPI_PORT}
     volumes:
-      - community-icons-dir:${COMMUNITY_ICONS_DIR}
+      - community-icons-dir:${COMMUNITY_IMAGES_DIR}
     secrets:
       - suf_user
       - suf_password
