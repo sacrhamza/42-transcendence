@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import TypedDict
 
-from crud.common import OwnerDict, fetch_owners, fetch_vote_counts
+from crud.common import OwnerDict, fetch_owners, fetch_user_votes, fetch_vote_counts
 from crud.community_crud import require_community_member
 from fastapi import HTTPException, status
-from models.community_model import Community
+from models.community_model import Community, CommunityMember
 from models.post_model import Comment, DiscussionPost, Ugc, Vote
 from models.user_model import User
 from sqlalchemy import delete, or_, select
@@ -24,6 +24,7 @@ class PostDict(TypedDict):
     upvotes: int
     downvotes: int
     score: int
+    user_vote: bool | None
     author: OwnerDict
 
 
@@ -34,6 +35,7 @@ def _format_post(
     author: OwnerDict,
     upvotes: int = 0,
     downvotes: int = 0,
+    user_vote: bool | None = None,
 ) -> PostDict:
     return {
         "id": post.id,
@@ -48,26 +50,35 @@ def _format_post(
         "upvotes": upvotes,
         "downvotes": downvotes,
         "score": upvotes - downvotes,
+        "user_vote": user_vote,
         "author": author,
     }
 
 
-def _format_single_post(
+def _format_posts_page(
     db: Session,
-    post: DiscussionPost,
-    ugc: Ugc,
-    community_name: str,
-) -> PostDict:
-    authors = fetch_owners(db, [ugc.fk_owner_id])
-    upvotes, downvotes = fetch_vote_counts(db, [ugc.id]).get(ugc.id, (0, 0))
-    return _format_post(
-        post,
-        ugc,
-        community_name,
-        authors[ugc.fk_owner_id],
-        upvotes=upvotes,
-        downvotes=downvotes,
-    )
+    rows: list[tuple[DiscussionPost, Ugc, str]],
+    *,
+    current_user_id: int,
+) -> list[PostDict]:
+    if not rows:
+        return []
+
+    ugc_ids = [ugc.id for _, ugc, _ in rows]
+    authors = fetch_owners(db, list({ugc.fk_owner_id for _, ugc, _ in rows}))
+    vote_counts = fetch_vote_counts(db, ugc_ids)
+    user_votes = fetch_user_votes(db, current_user_id, ugc_ids)
+    return [
+        _format_post(
+            post,
+            ugc,
+            community_name,
+            authors[ugc.fk_owner_id],
+            *vote_counts.get(ugc.id, (0, 0)),
+            user_vote=user_votes.get(ugc.id),
+        )
+        for post, ugc, community_name in rows
+    ]
 
 
 def create_discussion_post(
@@ -113,18 +124,14 @@ def get_community_posts(
     db: Session,
     *,
     community_id: int,
+    current_user_id: int,
     skip: int = 0,
     limit: int = 20,
     search: str | None = None,
 ) -> list[PostDict]:
-    community_name = db.scalar(
-        select(Community.community_name).where(Community.id == community_id)
+    community_name = require_community_member(
+        db, community_id=community_id, user_id=current_user_id
     )
-    if not community_name:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Community not found.",
-        )
 
     stmt = (
         select(DiscussionPost, Ugc)
@@ -146,23 +153,50 @@ def get_community_posts(
         .offset(skip)
         .limit(limit)
     )
-    rows = db.execute(stmt).all()
+    rows = [(post, ugc, community_name) for post, ugc in db.execute(stmt).all()]
+    return _format_posts_page(db, rows, current_user_id=current_user_id)
 
-    authors = fetch_owners(db, list({ugc.fk_owner_id for _, ugc in rows}))
-    vote_counts = fetch_vote_counts(db, [ugc.id for _, ugc in rows])
-    return [
-        _format_post(
-            post,
-            ugc,
-            community_name,
-            authors[ugc.fk_owner_id],
-            *vote_counts.get(ugc.id, (0, 0)),
+
+def get_latest_posts(
+    db: Session,
+    *,
+    current_user_id: int,
+    skip: int = 0,
+    limit: int = 20,
+    search: str | None = None,
+) -> list[PostDict]:
+    stmt = (
+        select(DiscussionPost, Ugc, Community.community_name)
+        .join(Ugc, DiscussionPost.fk_ugc_id == Ugc.id)
+        .join(Community, DiscussionPost.fk_community_id == Community.id)
+        .join(
+            CommunityMember,
+            CommunityMember.fk_community_id == DiscussionPost.fk_community_id,
         )
-        for post, ugc in rows
-    ]
+        .where(CommunityMember.fk_user_id == current_user_id)
+    )
+
+    if search and search.strip():
+        term = search.strip()
+        stmt = stmt.where(
+            or_(
+                DiscussionPost.title.icontains(term, autoescape=True),
+                Ugc.body.icontains(term, autoescape=True),
+            )
+        )
+
+    stmt = (
+        stmt.order_by(Ugc.post_time.desc(), DiscussionPost.id.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    rows = list(db.execute(stmt).all())
+    return _format_posts_page(db, rows, current_user_id=current_user_id)
 
 
-def get_post_by_id(db: Session, post_id: int) -> PostDict:
+def get_post_by_id(
+    db: Session, *, post_id: int, current_user_id: int
+) -> PostDict:
     row = db.execute(
         select(DiscussionPost, Ugc, Community.community_name)
         .join(Ugc, DiscussionPost.fk_ugc_id == Ugc.id)
@@ -176,7 +210,12 @@ def get_post_by_id(db: Session, post_id: int) -> PostDict:
         )
 
     post, ugc, community_name = row
-    return _format_single_post(db, post, ugc, community_name)
+    require_community_member(
+        db, community_id=post.fk_community_id, user_id=current_user_id
+    )
+    return _format_posts_page(
+        db, [(post, ugc, community_name)], current_user_id=current_user_id
+    )[0]
 
 
 def update_discussion_post(
@@ -223,7 +262,9 @@ def update_discussion_post(
     db.refresh(post)
     db.refresh(ugc)
 
-    return _format_single_post(db, post, ugc, community_name)
+    return _format_posts_page(
+        db, [(post, ugc, community_name)], current_user_id=current_user_id
+    )[0]
 
 
 def delete_discussion_post(

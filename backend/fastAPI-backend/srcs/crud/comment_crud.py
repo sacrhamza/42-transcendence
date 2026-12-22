@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TypedDict
 
-from crud.common import OwnerDict, fetch_owners, fetch_vote_counts
+from crud.common import OwnerDict, fetch_owners, fetch_user_votes, fetch_vote_counts
 from crud.community_crud import require_community_member
 from fastapi import HTTPException, status
 from models.post_model import Comment, DiscussionPost, Ugc, Vote
@@ -21,6 +21,7 @@ class CommentDict(TypedDict):
     upvotes: int
     downvotes: int
     score: int
+    user_vote: bool | None
     author: OwnerDict
 
 
@@ -30,6 +31,7 @@ def _format_comment(
     author: OwnerDict,
     upvotes: int = 0,
     downvotes: int = 0,
+    user_vote: bool | None = None,
 ) -> CommentDict:
     return {
         "id": comment.id,
@@ -42,6 +44,7 @@ def _format_comment(
         "upvotes": upvotes,
         "downvotes": downvotes,
         "score": upvotes - downvotes,
+        "user_vote": user_vote,
         "author": author,
     }
 
@@ -94,17 +97,20 @@ def get_post_comments(
     db: Session,
     *,
     post_id: int,
+    current_user_id: int,
     skip: int = 0,
     limit: int = 20,
 ) -> list[CommentDict]:
-    post_exists = db.scalar(
-        select(DiscussionPost.id).where(DiscussionPost.id == post_id)
+    community_id = db.scalar(
+        select(DiscussionPost.fk_community_id).where(DiscussionPost.id == post_id)
     )
-    if post_exists is None:
+    if community_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Post not found.",
         )
+
+    require_community_member(db, community_id=community_id, user_id=current_user_id)
 
     rows = db.execute(
         select(Comment, Ugc)
@@ -115,14 +121,17 @@ def get_post_comments(
         .limit(limit)
     ).all()
 
+    ugc_ids = [ugc.id for _, ugc in rows]
     authors = fetch_owners(db, list({ugc.fk_owner_id for _, ugc in rows}))
-    vote_counts = fetch_vote_counts(db, [ugc.id for _, ugc in rows])
+    vote_counts = fetch_vote_counts(db, ugc_ids)
+    user_votes = fetch_user_votes(db, current_user_id, ugc_ids)
     return [
         _format_comment(
             comment,
             ugc,
             authors[ugc.fk_owner_id],
             *vote_counts.get(ugc.id, (0, 0)),
+            user_vote=user_votes.get(ugc.id),
         )
         for comment, ugc in rows
     ]
@@ -162,12 +171,14 @@ def update_comment(
 
     authors = fetch_owners(db, [ugc.fk_owner_id])
     upvotes, downvotes = fetch_vote_counts(db, [ugc.id]).get(ugc.id, (0, 0))
+    user_vote = fetch_user_votes(db, current_user_id, [ugc.id]).get(ugc.id)
     return _format_comment(
         comment,
         ugc,
         authors[ugc.fk_owner_id],
         upvotes=upvotes,
         downvotes=downvotes,
+        user_vote=user_vote,
     )
 
 

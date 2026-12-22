@@ -1,8 +1,9 @@
 from typing import TypedDict
 
 from crud.common import fetch_vote_counts
+from crud.community_crud import require_community_member
 from fastapi import HTTPException, status
-from models.post_model import Ugc, Vote
+from models.post_model import Comment, DiscussionPost, Vote
 from models.user_model import User
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -41,12 +42,22 @@ def _require_active_user_and_ugc(
             detail="Authenticated user does not exist or is deactivated.",
         )
 
-    ugc_exists = db.scalar(select(Ugc.id).where(Ugc.id == ugc_id))
-    if ugc_exists is None:
+    community_id = db.scalar(
+        select(DiscussionPost.fk_community_id).where(DiscussionPost.fk_ugc_id == ugc_id)
+    )
+    if community_id is None:
+        community_id = db.scalar(
+            select(DiscussionPost.fk_community_id)
+            .join(Comment, Comment.fk_post_id == DiscussionPost.id)
+            .where(Comment.fk_ugc_id == ugc_id)
+        )
+    if community_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Target content not found.",
         )
+
+    require_community_member(db, community_id=community_id, user_id=user_id)
 
 
 def cast_vote(
