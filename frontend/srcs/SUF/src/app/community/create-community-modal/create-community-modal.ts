@@ -1,22 +1,25 @@
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Community } from '../../services/community-services';
+import { resolveCommunityImageUrl } from '../../core/utils/image-url';
 
 export type CommunityModalState = Community | 'create' | null;
 
 export interface CommunityDraft {
   name: string;
   description: string;
-  image: string;
+  image?: string;
 }
 
 @Component({
   selector: 'app-create-community-modal',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './create-community-modal.html',
   styleUrl: './create-community-modal.scss',
 })
 export class CreateCommunityModal {
+  private readonly translate = inject(TranslateService);
   readonly community = input<Community | null>(null);
   readonly onClosed = input.required<(state: CommunityModalState) => void>();
   readonly onCreated = input.required<(draft: CommunityDraft) => void>();
@@ -41,7 +44,7 @@ export class CreateCommunityModal {
         name: community?.name ?? '',
         description: community?.description ?? '',
       });
-      this.image.set(community?.image ?? '');
+      this.image.set(resolveCommunityImageUrl(community?.image) ?? '');
       this.error.set('');
     });
   }
@@ -51,7 +54,7 @@ export class CreateCommunityModal {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      this.error.set('Choose a valid image file.');
+      this.error.set(this.translate.instant('community.modal.invalidImage'));
       return;
     }
 
@@ -68,7 +71,7 @@ export class CreateCommunityModal {
   submit(): void {
     if (this.communityForm.invalid) {
       this.communityForm.markAllAsTouched();
-      this.error.set('Add a name and description to continue.');
+      this.error.set(this.translate.instant('community.modal.missingFields'));
       return;
     }
 
@@ -76,7 +79,7 @@ export class CreateCommunityModal {
     this.onCreated()({
       name: name.trim(),
       description: description.trim(),
-      image: this.image() || 'assets/images/default-community.png',
+      image: this.image() || undefined,
     });
   }
 }

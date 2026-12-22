@@ -9,18 +9,25 @@
   "
 >
   @if (pageLoading() && communityData().length === 0) {
-    <p class="p-3 text-lg text-[var(--text-secondary)]">Loading communities...</p>
+    <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.loading' | translate }}</p>
   } @else if (communityData().length === 0) {
     @if (type() === 'search' && searchQuery().trim() !== '') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">No communities found.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.noCommunities' | translate }}</p>
     } @else if (type() === 'search') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">Search for a community.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.searchPrompt' | translate }}</p>
+    } @else if (type() === 'recommended') {
+      <div
+        class="w-full rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-circle-check mb-2 block text-2xl"></i>
+        {{ 'community.allJoined' | translate }}
+      </div>
     } @else {
       <div
         class="col-span-full rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"
       >
         <i class="fa-regular fa-face-meh mb-2 block text-2xl"></i>
-        No communities found.
+        {{ 'community.noCommunities' | translate }}
       </div>
     }
   } @else {
@@ -37,6 +44,7 @@
         [isOwner]="isOwner(community)"
         [isMember]="isMember(community)"
         [onJoin]="onJoin()"
+        [onLeave]="onLeave()"
         [onOpen]="onOpen()"
         [onEdit]="onEdit()"
       ></app-community-card>
@@ -48,7 +56,7 @@
         [disabled]="pageLoading()"
         (click)="$event.stopPropagation(); onLoadMore()?.(true)"
       >
-        {{ pageLoading() ? 'Loading...' : 'Load More' }}
+        {{ (pageLoading() ? 'community.loadingShort' : 'community.loadMore') | translate }}
       </button>
     }
   }

@@ -1,9 +1,19 @@
 <div class="group flex items-center  gap-1 p-3 hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] w-[calc(100%-8px)] rounded-lg mx-1">
-    <img
-      [src]="profileImage"
-      [alt]="'friends.profileImage' | translate"
-      class="w-10 h-10 rounded-full border-2 border-[var(--border-color)] shrink-0 group-focus:border-[var(--primary-color)]"
-    />
+    @if (resolvedProfileImage; as avatarUrl) {
+      <img
+        [src]="avatarUrl"
+        [alt]="'friends.profileImage' | translate"
+        class="w-10 h-10 rounded-full border-2 border-[var(--border-color)] object-cover shrink-0 group-focus:border-[var(--primary-color)]"
+        (error)="failedImageUrl.set(avatarUrl)"
+      />
+    } @else {
+      <span
+        class="grid w-10 h-10 shrink-0 place-items-center rounded-full border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] font-semibold text-[var(--text-secondary)]"
+        aria-hidden="true"
+      >
+        {{ avatarInitial }}
+      </span>
+    }
 
     <div class="min-w-0 flex-1 flex flex-col items-end overflow-hidden">
         <p class="text-sm w-full text-start font-semibold truncate">{{ username }}</p>
@@ -39,8 +49,15 @@
                     <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
                 </button>
             } @else {
-                <button type="button" [title]="'friends.addFriend' | translate" [attr.aria-label]="'friends.addFriend' | translate" class="focus:outline-none" (click)="addFriend()">
-                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                <button
+                    type="button"
+                    [disabled]="requestSent()"
+                    [title]="'friends.addFriend' | translate"
+                    [attr.aria-label]="'friends.addFriend' | translate"
+                    class="focus:outline-none disabled:opacity-50"
+                    (click)="addFriend()"
+                >
+                    <i class="fa-solid" [class.fa-user-plus]="!requestSent()" [class.fa-check]="requestSent()" aria-hidden="true"></i>
                 </button>
             }
         </span>

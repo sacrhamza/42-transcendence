@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../../../../services/notification';
 import { PostService } from '../../../../services/post-service';
 import type { PostComment } from '../../../../services/post-service';
@@ -10,13 +11,14 @@ import { interval } from 'rxjs';
 const COMMENT_PAGE_SIZE = 20;
 
 @Component({
-  imports: [PostCommentCard, ReactiveFormsModule],
+  imports: [PostCommentCard, ReactiveFormsModule, TranslatePipe],
   selector: 'app-post-comment-list',
   templateUrl: './post-comment-list.html',
 })
 export class PostCommentList implements OnInit {
   private readonly postService = inject(PostService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private nextSkip = 0;
 
@@ -67,12 +69,14 @@ export class PostCommentList implements OnInit {
           this.commentForm.reset();
           this.isCreatingComment.set(false);
           this.commentsCountChange.emit(this.comments().length);
-          this.notificationService.showSuccess('Comment added');
+          this.notificationService.showSuccess(this.translate.instant('posts.comments.added'));
         },
         error: (error) => {
           this.isCreatingComment.set(false);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to add comment',
+            error.error?.detail ||
+              error.error?.message ||
+              this.translate.instant('posts.comments.addFailed'),
           );
         },
       });
@@ -104,7 +108,9 @@ export class PostCommentList implements OnInit {
           this.loadingMore.set(false);
           this.commentsError.set(true);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to fetch comments',
+            error.error?.detail ||
+              error.error?.message ||
+              this.translate.instant('posts.comments.fetchFailed'),
           );
         },
       });

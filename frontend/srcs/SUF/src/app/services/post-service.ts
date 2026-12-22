@@ -16,6 +16,7 @@ export interface DiscussionPost {
   upvotes: number;
   downvotes: number;
   score: number;
+  user_vote?: boolean | null;
   author: UserSummary;
 }
 
@@ -30,6 +31,7 @@ export interface PostComment {
   upvotes: number;
   downvotes: number;
   score: number;
+  user_vote?: boolean | null;
   author: UserSummary;
 }
 
@@ -53,6 +55,13 @@ export class PostService {
   private readonly postsUrl = '/api/posts';
   private readonly commentsUrl = '/api/comments';
   private readonly ugcUrl = '/api/ugc';
+
+  getLatestPosts(search = '', skip = 0, limit = 20): Observable<DiscussionPost[]> {
+    return this.http.get<DiscussionPost[]>(`${this.postsUrl}/latest`, {
+      params: { skip, limit, ...(search && { search }) },
+      withCredentials: true,
+    });
+  }
 
   getPosts(communityId: number, search = '', skip = 0, limit = 20): Observable<DiscussionPost[]> {
     return this.http.get<DiscussionPost[]>(`${this.communitiesUrl}/${communityId}/posts`, {

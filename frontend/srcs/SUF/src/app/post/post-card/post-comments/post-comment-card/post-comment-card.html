@@ -2,11 +2,12 @@
   class="rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-3 text-[var(--text-primary)]"
 >
   <header class="mb-2 flex items-center gap-2.5">
-    @if (comment().author.profile_image) {
+    @if (authorAvatarUrl(); as avatarUrl) {
       <img
         class="size-10 rounded-full object-cover"
-        [src]="comment().author.profile_image"
+        [src]="avatarUrl"
         [alt]="comment().author.username"
+        (error)="failedAvatarUrl.set(avatarUrl)"
       />
     } @else {
       <span
@@ -32,14 +33,14 @@
 
   <div
     class="mt-3 inline-flex h-8 items-center gap-2 rounded-full bg-[var(--bg-secondary)] px-2.5 text-[var(--text-secondary)]"
-    [attr.aria-label]="'Comment vote score: ' + score()"
+    [attr.aria-label]="'posts.comments.voteScore' | translate: { score: score() }"
   >
     <button
       type="button"
-      aria-label="Upvote comment"
-      [attr.aria-pressed]="activeVote()?.user_vote === true"
+      [attr.aria-label]="'posts.comments.upvote' | translate"
+      [attr.aria-pressed]="currentUserVote() === true"
       [disabled]="isVoting()"
-      [style.color]="activeVote()?.user_vote === true ? 'var(--primary-color)' : null"
+      [style.color]="currentUserVote() === true ? 'var(--primary-color)' : null"
       class="grid size-7 place-items-center rounded-full transition hover:text-[var(--primary-color)] disabled:opacity-50"
       (click)="upvote()"
     >
@@ -59,10 +60,10 @@
     <span class="min-w-5 text-center text-sm font-medium">{{ score() }}</span>
     <button
       type="button"
-      aria-label="Downvote comment"
-      [attr.aria-pressed]="activeVote()?.user_vote === false"
+      [attr.aria-label]="'posts.comments.downvote' | translate"
+      [attr.aria-pressed]="currentUserVote() === false"
       [disabled]="isVoting()"
-      [style.color]="activeVote()?.user_vote === false ? 'var(--primary-color)' : null"
+      [style.color]="currentUserVote() === false ? 'var(--primary-color)' : null"
       class="grid size-7 place-items-center rounded-full transition hover:text-[var(--primary-color)] disabled:opacity-50"
       (click)="downvote()"
     >

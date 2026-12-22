@@ -22,6 +22,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   readonly friendsService = inject(FriendsService);
   private readonly translate = inject(TranslateService);
   readonly searchLoading = signal(false);
+  readonly listLoading = signal(false);
   private initialized = false;
   private searchSubscription?: Subscription;
   private listSubscription?: Subscription;
@@ -50,6 +51,10 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   }
 
   refreshList(): void {
+    if (this.type === 'search') {
+      this.searchUsers();
+      return;
+    }
     this.loadList();
   }
 
@@ -71,13 +76,16 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
 
   private loadList(): void {
     this.listSubscription?.unsubscribe();
+    this.listLoading.set(true);
 
     if (this.view === 'incoming') {
       this.listSubscription = this.friendsService.getIncomingRequests().subscribe({
         next: (result) => {
           this.friends.set(result);
+          this.listLoading.set(false);
         },
         error: (error) => {
+          this.listLoading.set(false);
           this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchIncomingFailed'));
         },
       });
@@ -88,8 +96,10 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
       this.listSubscription = this.friendsService.getOutgoingRequests().subscribe({
         next: (result) => {
           this.friends.set(result);
+          this.listLoading.set(false);
         },
         error: (error) => {
+          this.listLoading.set(false);
           this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchOutgoingFailed'));
         },
       });
@@ -99,8 +109,10 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
     this.listSubscription = this.friendsService.getFriends().subscribe({
       next: (result) => {
         this.friends.set(result);
+        this.listLoading.set(false);
       },
       error: (error) => {
+        this.listLoading.set(false);
         this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchFriendsFailed'));
       },
     });

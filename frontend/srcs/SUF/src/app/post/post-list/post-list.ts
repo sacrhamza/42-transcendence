@@ -1,9 +1,10 @@
 import { Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import type { DiscussionPost } from '../../services/post-service';
 import { PostCard } from '../post-card/post-card';
 
 @Component({
-  imports: [PostCard],
+  imports: [PostCard, TranslatePipe],
   selector: 'app-post-list',
   styleUrl: './post-list.scss',
   templateUrl: './post-list.html',

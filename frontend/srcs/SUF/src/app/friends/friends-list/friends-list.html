@@ -16,11 +16,25 @@
     ></app-friend-card>
   } @empty {
     @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noUsersFound' | translate }}</p>
-    } @else if (view === 'incoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noIncomingRequests' | translate }}</p>
-    } @else if (view === 'outcoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noOutgoingRequests' | translate }}</p>
+      <div
+        class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+        {{ 'friends.noUsersFound' | translate }}
+      </div>
+    } @else if (type !== 'search' && !listLoading()) {
+      <div
+        class="rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+        @if (view === 'incoming') {
+          {{ 'friends.noIncomingRequests' | translate }}
+        } @else if (view === 'outcoming') {
+          {{ 'friends.noOutgoingRequests' | translate }}
+        } @else {
+          {{ 'friends.noFriends' | translate }}
+        }
+      </div>
     }
   }
    <!-- <app-friend-card

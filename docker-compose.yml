@@ -577,7 +577,7 @@ volumes:
     driver: local
     driver_opts:
       <<: *driver-opts
-      device: ${PWD}/data/imgs/community/icons
+      device: ${PWD}/data/imgs/communities/icons
 
   prometheus-tsdb:
     driver: local

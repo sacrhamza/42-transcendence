@@ -1,6 +1,7 @@
-import { Component, EventEmitter, inject, input, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { FriendsService } from '../../../services/friends-service';
 import { NotificationService } from '../../../services/notification';
+import { resolveAvatarUrl } from '../../../core/utils/image-url';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -26,11 +27,25 @@ export class FriendCard {
   @Input() showDeclineActions = false;
   @Output() actionComplete = new EventEmitter<void>();
 
+  readonly failedImageUrl = signal<string | null>(null);
+  readonly requestSent = signal(false);
+
+  get resolvedProfileImage(): string | null {
+    const url = resolveAvatarUrl(this.profileImage);
+    return url && url !== this.failedImageUrl() ? url : null;
+  }
+
+  get avatarInitial(): string {
+    return (this.username?.trim() || '?').slice(0, 1).toUpperCase();
+  }
 
   addFriend(): void {
+    if (this.requestSent()) return;
     this.friendsService.sendFriendRequest(this.id).subscribe({
       next: (response) => {
+        this.requestSent.set(true);
         this.notificationService.showSuccess(response.message);
+        this.actionComplete.emit();
       },
       error: (error) => {
         this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.sendFailed'));
