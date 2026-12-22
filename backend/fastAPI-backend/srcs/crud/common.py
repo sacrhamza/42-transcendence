@@ -12,8 +12,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 COMMUNITY_IMAGES_DIR_ENV = "COMMUNITY_IMAGES_DIR"
-DEFAULT_COMMUNITY_IMAGES_DIR = "/var/lib/imgs/communities"
-COMMUNITY_IMAGES_URL_PREFIX = "/api/imgs/communities/"
+COMMUNITY_IMAGES_URL_PREFIX = "/imgs/communities/icons"
 MAX_COMMUNITY_IMAGE_BYTES = 2 * 1024 * 1024
 
 
@@ -96,7 +95,7 @@ def fetch_user_memberships(
 
 
 def _get_community_images_dir() -> Path:
-    return Path(os.getenv(COMMUNITY_IMAGES_DIR_ENV, DEFAULT_COMMUNITY_IMAGES_DIR)).resolve()
+    return Path(os.getenv(COMMUNITY_IMAGES_DIR_ENV)).resolve()
 
 
 def _detect_image_extension(raw: bytes) -> str | None:
