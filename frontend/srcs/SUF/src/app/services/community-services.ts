@@ -13,7 +13,6 @@ export interface Community {
     name: string;
     description: string;
     image: string; // Community logo
-    banner_image?: string | null; // Community banner
     creation_date: string;
     post_count: number;
     member_count: number;
@@ -84,6 +83,27 @@ export class CommunityServices {
 
   getCommunities(skip = 0, limit = 20): Observable<Community[]> {
     return this.http.get<Community[]>(this.communitiesUrl, {
+      params: { skip, limit },
+      withCredentials: true,
+    });
+  }
+
+  getCreatedCommunities(skip = 0, limit = 20): Observable<Community[]> {
+    return this.http.get<Community[]>(`${this.communitiesUrl}/created`, {
+      params: { skip, limit },
+      withCredentials: true,
+    });
+  }
+
+  getSubscribedCommunities(skip = 0, limit = 20): Observable<Community[]> {
+    return this.http.get<Community[]>(`${this.communitiesUrl}/subscribed`, {
+      params: { skip, limit },
+      withCredentials: true,
+    });
+  }
+
+  getPopularCommunities(skip = 0, limit = 20): Observable<Community[]> {
+    return this.http.get<Community[]>(`${this.communitiesUrl}/popular`, {
       params: { skip, limit },
       withCredentials: true,
     });

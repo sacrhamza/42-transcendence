@@ -75,26 +75,6 @@
             >
           </span>
         </label>
-        <label class="block text-sm font-medium text-[var(--text-primary)]">
-          Banner photo
-          <span
-            class="upload-tile banner-tile mt-2"
-            [class.has-image]="!!bannerImage()"
-            [style.background-image]="bannerImage() ? 'url(' + bannerImage() + ')' : null"
-          >
-            <span class="upload-prompt">
-              <i class="fa-solid fa-plus"></i>
-              <span>{{ bannerImage() ? 'Change banner photo' : 'Add banner photo' }}</span>
-            </span>
-            <input
-              class="upload-input"
-              type="file"
-              accept="image/*"
-              aria-label="Choose banner photo"
-              (change)="pick($event, 'bannerImage')"
-            >
-          </span>
-        </label>
       </div>
 
       @if (error()) {

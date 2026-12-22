@@ -39,7 +39,7 @@
           Find your people
         </p>
         <h2 class="mt-1 text-xl font-bold text-[var(--text-primary)]">
-          Recommended Communities
+          Popular Communities
         </h2>
       </div>
       <div class="hidden gap-2 sm:flex">
@@ -53,8 +53,8 @@
         </button>
       </div>
     </div>
-    <app-community-list class="block" listId="community-slider" [communityData]="onRecommendCommunities()"
-      [pageLoading]="recommendationsLoading()" [joinedIds]="joinedIds()" layout="slider" [onJoin]="joinCommunity"
+    <app-community-list class="block" listId="community-slider" [communityData]="onPopularCommunities()"
+      [pageLoading]="popularCommunitiesLoading()" [joinedIds]="joinedIds()" layout="slider" [onJoin]="joinCommunity"
       [onOpen]="editCommunity" [onEdit]="editCommunity" />
   </section>
 
@@ -67,10 +67,10 @@
     </div>
     <div class="inline-flex w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1">
       <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition"
-        [class.bg-[var(--primary-color)]]="activeView() === 'discover'" [class.text-white]="activeView() === 'discover'"
-        [class.text-[var(--text-secondary)]]="activeView() !== 'discover'" routerLink="/community/discover">
-        <i class="fa-regular fa-compass mr-2"></i>
-        Discover
+        [class.bg-[var(--primary-color)]]="activeView() === 'subscribed'" [class.text-white]="activeView() === 'subscribed'"
+        [class.text-[var(--text-secondary)]]="activeView() !== 'subscribed'" routerLink="/community/subscribed">
+        <i class="fa-solid fa-users mr-2"></i>
+        Subscribed
       </button>
       <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition"
         [class.bg-[var(--primary-color)]]="activeView() === 'mine'" [class.text-white]="activeView() === 'mine'"

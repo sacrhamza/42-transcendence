@@ -8,7 +8,6 @@ export interface CommunityDraft {
   name: string;
   description: string;
   image: string;
-  bannerImage: string;
 }
 
 @Component({
@@ -25,7 +24,7 @@ export class CreateCommunityModal {
   readonly communityForm = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)],
+      validators: [Validators.required, Validators.pattern('^[A-Za-z0-9][A-Za-z0-9_]{2,20}$'), Validators.maxLength(60)],
     }),
     description: new FormControl('', {
       nonNullable: true,
@@ -33,7 +32,6 @@ export class CreateCommunityModal {
     }),
   });
   readonly image = signal('');
-  readonly bannerImage = signal('');
   readonly error = signal('');
 
   constructor() {
@@ -44,12 +42,11 @@ export class CreateCommunityModal {
         description: community?.description ?? '',
       });
       this.image.set(community?.image ?? '');
-      this.bannerImage.set(community?.banner_image ?? '');
       this.error.set('');
     });
   }
 
-  pick(event: Event, field: 'image' | 'bannerImage'): void {
+  pick(event: Event, field: 'image'): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
 
@@ -80,7 +77,6 @@ export class CreateCommunityModal {
       name: name.trim(),
       description: description.trim(),
       image: this.image() || 'assets/images/default-community.png',
-      bannerImage: this.bannerImage(),
     });
   }
 }
