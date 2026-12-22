@@ -92,7 +92,7 @@ create_necessary_dirs() {
   chmod 777 ./logs/postgres/
 
   # data dir
-  mkdir -p data/{frontend,imgs/avatars,postgres-db,prometheus-tsdb,redis-db,elastic-data}
+  mkdir -p data/{frontend,imgs/{avatars,community/{panels,icons}},postgres-db,prometheus-tsdb,redis-db,elastic-data}
 
 }
 

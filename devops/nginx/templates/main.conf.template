@@ -22,7 +22,7 @@ server {
     try_files $uri  $uri/ /index.html; 
   }
 
-  location /api/imgs/ {
+  location /imgs/ {
     alias /var/lib/imgs/;
   }
 
@@ -36,7 +36,7 @@ server {
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
 
-  location ~ "^/api/(friends|communities|posts|votes|comments)" {
+  location ~ "^/api/(friends|communities|posts|votes|comments|ugc)" {
    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
   }
 

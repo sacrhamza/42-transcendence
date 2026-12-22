@@ -89,7 +89,7 @@ def get_communities(
 
     if search and search.strip():
         stmt = stmt.where(Community.community_name.icontains(search.strip(), autoescape=True))
-
+0
     stmt = (
         stmt.order_by(Community.creation_date.desc(), Community.id.desc())
         .offset(skip)

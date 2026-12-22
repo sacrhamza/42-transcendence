@@ -2,13 +2,14 @@ import requests
 from typing import Any
 from requests.models import Response
 from requests.cookies import RequestsCookieJar
+from requests.auth import HTTPBasicAuth
 
 
 class Base:
     def __init__(
         self,
         headers: dict[str, str] | None = None,
-        data: dict[str, Any] | str = ""
+        data: dict[str, Any] | str | list[str] = ""
     ):
         self.headers = headers or {}
         self.data = data
@@ -17,7 +18,7 @@ class Base:
 class Expect(Base):
     def __init__(
         self,
-        base: Base,
+        base: Base = Base(),
         code: int = 200,
         valid: bool = True,
         data_valid: bool = True,
@@ -33,54 +34,53 @@ class Expect(Base):
 class RequestData(Base):
     def __init__(
         self,
-        base: Base,
         url: str,
-        method: str = "get",
+        base: Base = Base(),
+        method: str = "GET",
         valid: bool = True,
-        cookies: RequestsCookieJar  | dict[str,str] = RequestsCookieJar()
+        cookies: RequestsCookieJar  | dict[str,str] = RequestsCookieJar(),
+        basic_auth: HTTPBasicAuth | None = None,
+        params : dict = {},
+        timeout: int = 10
     ):
         super().__init__(base.headers, base.data)
         self.method = method.lower()
         self.valid = valid
         self.url = url
         self.cookies = cookies
+        self.basic_auth = basic_auth
+        self.params = params
+        self.timeout = timeout
 
 
 class Test:
     def __init__(
         self,
         request_data: RequestData,
-        expect: Expect
+        expect: Expect = Expect(),
+        name: str = ''
     ):
         self.expect = expect
         self.request_data = request_data
+        self.name = name
 
 
 class Orchestrator:
 
     @staticmethod
-    def test_get(test: Test) -> Response | None:
+    def send_request(test: Test) -> Response | None:
         request_data = test.request_data
 
         try:
-            return requests.get(
+            return requests.request(
+                json=request_data.data,
+                method=request_data.method.upper(),
                 url=request_data.url,
                 headers=request_data.headers,
-                cookies=request_data.cookies
-            )
-        except requests.RequestException:
-            return None
-
-    @staticmethod
-    def test_post(test: Test) -> Response | None:
-        request_data = test.request_data
-
-        try:
-            return requests.post(
-                url=request_data.url,
-                headers=request_data.headers,
-                json=request_data.data if request_data.data else None,
-                cookies=request_data.cookies
+                cookies=request_data.cookies,
+                auth=request_data.basic_auth,
+                params=request_data.params,
+                timeout=request_data.timeout
             )
         except requests.RequestException:
             return None
@@ -98,7 +98,8 @@ class Orchestrator:
             print(f"Method: {test.request_data.method}")
             print(f"Status: {response.status_code}")
             print(f"request body: {test.request_data.data}")
-            print(f"request body: {response.json()}")
+            print(f"expected body: {test.expect.data}")
+            print(f"response body: {response.text}")
 
     @staticmethod
     def check_body(test: Test, response: Response):
@@ -108,7 +109,12 @@ class Orchestrator:
             return
         elif isinstance(expected_body, str):
             if expected_body != res_body:
+                Orchestrator.report('got unexpected body', test, response)
                 raise RuntimeError("got unexpected body")
+        elif isinstance(expected_body, list) and all(isinstance(x, str) for x in expected_body):
+            if expected_body != list(response.json().keys()):
+                Orchestrator.report('got unexpected body', test, response)
+                raise RuntimeError('expected fields does not exist or other not expected exist')
         elif isinstance(expected_body, dict):
             try:
                 res_json = response.json()
@@ -116,13 +122,11 @@ class Orchestrator:
                 # print(res_json)
                 if res_json != expected_body:
                     # NOTE: report
-                    Orchestrator.report('', test, response)
+                    Orchestrator.report('got unexpected body', test, response)
                     raise RuntimeError("got unexpected body")
             except requests.exceptions.JSONDecodeError:
                 # NOTE: report here
-                print('hello')
-
-
+                raise RuntimeError("error")
 
 
     @staticmethod
@@ -147,21 +151,16 @@ class Orchestrator:
                     test,
                     response
                 )
-                raise RuntimeError(f"Header '{key}' expected '{value}")
+                raise RuntimeError(f"Header '{key}' expected '{value} got '{actual_value}'")
 
     @staticmethod
     def analyze(test: Test) -> Response:
-        funcs = {
-            "get": Orchestrator.test_get,
-            "post": Orchestrator.test_post
-        }
-
         method = test.request_data.method
 
-        if method not in funcs:
+        if test.request_data.method not in ("get", "post", "put", "patch", "delete", "head", "options"):
             raise ValueError(f"Unsupported HTTP method: {method}")
 
-        response = funcs[method](test)
+        response = Orchestrator.send_request(test)
 
         if response is None:
             Orchestrator.report("Request failed", test)
@@ -184,9 +183,5 @@ class Orchestrator:
         return response
 
     @staticmethod
-    def run(test: list[Test] | Test) -> Response:
-        tests = test if isinstance(test, list) else [test]
-
-        for current_test in tests:
-            return (Orchestrator.analyze(current_test))
-
+    def run(test: Test) -> Response:
+        return Orchestrator.analyze(test)

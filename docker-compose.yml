@@ -12,8 +12,9 @@ services:
       - FASTAPI_PORT
       - NESTJS_PORT
       - DOMAIN_NAME=${DOMAIN_NAME:?}
-      - GRAFANA_PORT
       - PROMETHEUS_PORT
+      - GRAFANA_PORT
+      - KIBANA_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - frontend-data:/var/lib/data/frontend
@@ -32,6 +33,8 @@ services:
       grafana:
         condition: service_started
       prometheus:
+        condition: service_started
+      kibana:
         condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
@@ -73,8 +76,8 @@ services:
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
       NESTJS_PORT: "${NESTJS_PORT}"
-      FRONTEND_URL: "${FRONTEND_URL:?}"
-      INTRA_CALLBACK: "${FRONTEND_URL}/api/auth/42/callback"
+      FRONTEND_URL: "${DOMAIN_NAME:?}"
+      INTRA_CALLBACK: "${DOMAIN_NAME}/api/auth/42/callback"
     secrets:
       - suf_user
       - suf_password
@@ -97,12 +100,14 @@ services:
       redis:
         condition: service_healthy
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
-      REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
-      FASTAPI_PORT: "${FASTAPI_PORT:?}"
+      - POSTGRES_DB
+      - POSTGRES_PORT
+      - FASTAPI_PORT
+      - COMMUNITY_ICONS_DIR
     ports:
       - ${FASTAPI_PORT}:${FASTAPI_PORT}
+    volumes:
+      - community-icons-dir:${COMMUNITY_ICONS_DIR}
     secrets:
       - suf_user
       - suf_password
@@ -110,10 +115,6 @@ services:
       - jwt_refresh_secret
       - jwt_access_secret
 
-  # in memory database
-  # because it does not support env or secrets
-  # i have used shell to get secret password and REDIS_PORT env
-  # save redis data in disk
   redis:
     container_name: redis
     build: ./devops/redis/
@@ -368,6 +369,8 @@ services:
     environment:
       - ELASTIC_PORT
       - DEVOLEPMENT=test
+      - DOMAIN_NAME
+      - PORT=${NGINX_PORT}
     volumes:
       - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
       - ./secrets/logstash:/run/secrets/logstash/
@@ -420,6 +423,8 @@ services:
       - SERVER_PORT=${KIBANA_PORT:?}
       - SERVER_NAME=${KIBANA_SERVER_NAME:?}
       - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+      - DOMAIN_NAME 
+      - PORT=${NGINX_PORT}
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
@@ -558,6 +563,12 @@ volumes:
     driver_opts:
       <<: *driver-opts
       device: ${PWD}/data/imgs/avatars/
+  community-icons-dir:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: ${PWD}/data/imgs/community/icons
+
   prometheus-tsdb:
     driver: local
     driver_opts:
@@ -583,4 +594,3 @@ volumes:
     driver_opts:
       <<: *driver-opts
       device: "${PWD}/data/elastic-data"
-

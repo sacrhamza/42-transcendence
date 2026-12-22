@@ -52,7 +52,6 @@ services = [
 'prometheus',
 'grafana',
 'nginx_exporter',
-'nginx_exporter',
 'redis_exporter',
 'postgres_exporter',
 'node_exporter',
@@ -63,10 +62,14 @@ res = load_service_infos(services)
 
 
 
-def create_request_data(service, use_service_url: bool = True, route: str | None = None, url: str | None = None, params: dict[str, str] = {}):
+def create_request_data(service: dict,
+        use_service_url: bool = True,
+        route: str | None = None,
+        url: str | None = None,
+        params: dict[str, str] = {}) -> RequestData:
     if 'base_url' not in service:
         raise RuntimeError('base url not found')
-    if not url:
+    if url is None:
         url = service['base_url']
     if use_service_url:
         if route:

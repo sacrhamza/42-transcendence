@@ -1,9 +1,11 @@
+from requests import Response
+
 from User import User
 from login import login
 from verify_user import verify_email
 from register import register
 from login import login
-# from  import create_and_verify_user
+from Community import Community,create_community
 
 
 class client(User):
@@ -31,6 +33,11 @@ class client(User):
     def create_and_log_in(self):
         self.register_and_verify()
         return (self.login())
+    def create_community(self, cm: Community | None = None) -> tuple[Community, Response]:
+        if cm is None:
+            cm = Community()
+            return (create_community(self,cm))
+        return (create_community(self, cm))
 
     @staticmethod
     def create_logged_in_user():
