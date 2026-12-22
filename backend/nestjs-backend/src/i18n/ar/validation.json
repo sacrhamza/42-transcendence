@@ -6,7 +6,7 @@
   "MAX_LENGTH": "يجب ألا يتجاوز طول الحقل «$t(validation.FIELDS.{field})» {constraints.0} حرفًا",
   "ALLOWED_VALUES": "يجب أن تكون قيمة الحقل «$t(validation.FIELDS.{field})» إحدى القيم التالية: {constraints.0}",
   "USERNAME_PATTERN": "يجب أن يبدأ اسم المستخدم بحرف لاتيني وأن يحتوي فقط على أحرف لاتينية وأرقام وشرطات سفلية أو شرطات عادية",
-  "INVALID_USERNAME_FORMAT": "تنسيق اسم المستخدم غير صالح",
+  "INVALID_USERNAME_FORMAT": "يجب أن يبدأ اسم المستخدم بحرف لاتيني واحد أو أكثر (A-Z أو a-z)، ثم شرطة سفلية أو شرطة عادية واحدة اختيارية، ثم واحد أو أكثر من الحروف اللاتينية أو الأرقام من 0 إلى 9",
   "STRONG_PASSWORD": "يجب ألا تقل كلمة المرور عن {constraints.0.minLength} أحرف وأن تحتوي على حرف كبير وحرف صغير ورقم ورمز",
   "PASSWORD_NO_WHITESPACE": "يجب ألا تحتوي كلمة المرور على مسافات أو محارف بيضاء",
   "PASSWORD_BYTE_LENGTH": "يجب أن يتراوح طول كلمة المرور بين {constraints.0} و{constraints.1} بايت",

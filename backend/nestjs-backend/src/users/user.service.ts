@@ -27,6 +27,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import { I18nService, I18nContext } from 'nestjs-i18n';
+import { passwordContainsUsername } from '../auth/custom-func/lib.js';
 
 @Injectable()
 export class UsersService {
@@ -614,6 +615,14 @@ export class UsersService {
     if (await bcrypt.compare(data.newPassword, user.normal_users.passwd)) {
       throw new BadRequestException(
         this.i18n.t('auth.SAME_PASSWORD', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    }
+
+    if (passwordContainsUsername(data.newPassword, user.normal_users.username)) {
+      throw new BadRequestException(
+        this.i18n.t('auth.PASSWORD_CONTAINS_USERNAME', {
           lang: I18nContext.current()?.lang ?? 'en',
         }),
       );
