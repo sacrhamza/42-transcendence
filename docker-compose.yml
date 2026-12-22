@@ -18,7 +18,9 @@ services:
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - frontend-data:/var/lib/data/frontend
-      - avatars-dir:/var/lib/imgs/avatars
+      # - avatars-dir:/var/lib/imgs/avatars
+      # - community-icons-dir:/var/lib/imgs/vk 
+      - ./data/imgs/:/var/lib/imgs
       - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
@@ -30,12 +32,12 @@ services:
         condition: service_completed_successfully
       nestjs_backend:
         condition: service_started
-      grafana:
-        condition: service_started
-      prometheus:
-        condition: service_started
-      kibana:
-        condition: service_started
+      # grafana:
+      #   condition: service_started
+      # prometheus:
+      #   condition: service_started
+      # kibana:
+      #   condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -435,6 +437,14 @@ services:
       resources:
         limits:
           memory: 1.5G
+
+  dashboard_builder:
+    container_name: dashboard_builder
+    build: ./devops/elk-stack/dashboard-builder/
+    environment:
+      - KIBANA_PORT
+    secrets:
+      - elastic_password
 
 
   logstash:
