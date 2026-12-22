@@ -1,0 +1,7 @@
+{
+  "INVALID_CONVERSATION_ID": "Invalid conversation ID",
+  "INVALID_LIMIT": "Invalid limit",
+  "INVALID_CURSOR": "Invalid cursor",
+  "CONVERSATION_NOT_FOUND": "Conversation not found",
+  "ACCESS_DENIED": "Access denied"
+}

@@ -1,0 +1,14 @@
+{
+  "INVALID_USER_ID": "Invalid user ID",
+  "IMAGE_REQUIRED": "Image is required",
+  "PROFILE_FIELDS_CANNOT_BE_NULL": "Profile fields cannot be null",
+  "NO_FIELDS_PROVIDED": "No fields provided for update",
+  "FORTY_TWO_USERNAME_CHANGE_FORBIDDEN": "42 users cannot change their username",
+  "FORTY_TWO_PASSWORD_CHANGE_FORBIDDEN": "42 users cannot change their password",
+  "INCORRECT_CURRENT_PASSWORD": "Current password is incorrect",
+  "PASSWORD_UPDATE_SUCCESS": "Password updated successfully",
+  "ACCOUNT_DELETE_SUCCESS": "Account deleted successfully",
+  "INVALID_IMAGE_FORMAT": "Invalid image format",
+  "PROFILE_IMAGE_SAVE_FAILED": "Failed to save profile image",
+  "AVATAR_UNSUPPORTED_FORMAT": "Avatar must be a JPEG, PNG, or WebP image"
+}

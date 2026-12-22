@@ -1,0 +1,37 @@
+<div aria-live="polite">
+  @if (loading()) {
+    <p class="text-sm text-[var(--text-secondary)]">Loading posts…</p>
+  } @else if (loadError() && posts().length === 0) {
+    <p class="text-sm text-[var(--text-secondary)]">Posts could not be loaded.</p>
+    <button
+      type="button"
+      class="mt-3 rounded-lg bg-[var(--bg-secondary)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:opacity-80"
+      (click)="loadMore.emit()"
+    >
+      Retry
+    </button>
+  } @else {
+    @for (post of posts(); track post.id) {
+      <app-post-card class="mt-5 block" [post]="post" />
+    } @empty {
+      <p class="text-sm text-[var(--text-secondary)]">No posts yet.</p>
+    }
+
+    @if (posts().length > 0 && loadError()) {
+      <p class="mt-3 text-center text-sm text-[var(--text-secondary)]">
+        More posts could not be loaded.
+      </p>
+    }
+
+    @if (posts().length > 0 && (hasMore() || loadError())) {
+      <button
+        type="button"
+        class="mx-auto mt-5 block rounded-lg bg-[var(--bg-secondary)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="loadingMore() || loadMoreDisabled()"
+        (click)="loadMore.emit()"
+      >
+        {{ loadingMore() ? 'Loading…' : loadError() ? 'Retry' : 'Load more posts' }}
+      </button>
+    }
+  }
+</div>

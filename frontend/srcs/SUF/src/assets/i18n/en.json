@@ -76,6 +76,33 @@
     "french": "French",
     "arabic": "Arabic"
   },
+  "friends": {
+    "searchPlaceholder": "Search friends...",
+    "incomingRequests": "Incoming friend requests",
+    "outgoingRequests": "Outgoing friend requests",
+    "noUsersFound": "No users found.",
+    "noIncomingRequests": "No incoming friend requests.",
+    "noOutgoingRequests": "No outgoing friend requests.",
+    "profileImage": "Profile",
+    "lastMessagePreview": "Last message preview...",
+    "message": "Message",
+    "acceptRequest": "Accept request",
+    "declineRequest": "Decline request",
+    "removeFriend": "Remove friend",
+    "addFriend": "Add friend",
+    "notifications": {
+      "fetchIncomingFailed": "Failed to fetch incoming friend requests",
+      "fetchOutgoingFailed": "Failed to fetch outgoing friend requests",
+      "fetchFriendsFailed": "Failed to fetch friends",
+      "searchFailed": "Failed to search users",
+      "sendFailed": "Failed to send friend request",
+      "friendRemoved": "Friend removed",
+      "removeFailed": "Failed to remove friend",
+      "acceptFailed": "Failed to accept friend request",
+      "declined": "Friend request declined",
+      "declineFailed": "Failed to decline friend request"
+    }
+  },
   "profile": {
     "title": "Profile settings",
     "description": "Manage your profile and account security.",

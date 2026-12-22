@@ -6,16 +6,17 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class ResetPasswordDto {
   @MaxLength(128, {
-    message: 'Token must be at most 128 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'TOKEN' }),
   })
   @IsString({
-    message: 'Token must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'TOKEN' }),
   })
   @IsNotEmpty({
-    message: 'Reset token is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'RESET_TOKEN' }),
   })
   token: string;
 
@@ -28,24 +29,23 @@ export class ResetPasswordDto {
       minSymbols: 1,
     },
     {
-      message:
-        'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol',
+      message: i18nValidationMessage('validation.STRONG_PASSWORD'),
     },
   )
   @Matches(/^\S+$/, {
-    message: 'Password must not contain whitespace',
+    message: i18nValidationMessage('validation.PASSWORD_NO_WHITESPACE'),
   })
   @IsByteLength(8, 72, {
-    message: 'Password must be between 8 and 72 bytes',
+    message: i18nValidationMessage('validation.PASSWORD_BYTE_LENGTH'),
   })
   @MaxLength(72, {
-    message: 'Password must be at most 72 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'PASSWORD' }),
   })
   @IsString({
-    message: 'Password must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'PASSWORD' }),
   })
   @IsNotEmpty({
-    message: 'Password is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'PASSWORD' }),
   })
   newPassword: string;
 }

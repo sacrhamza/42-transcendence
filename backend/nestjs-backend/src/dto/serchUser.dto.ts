@@ -5,20 +5,20 @@ import {
   MaxLength,
   Matches,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class SearchUserDto {
   @Matches(/^[a-zA-Z][a-zA-Z0-9_-]*$/, {
-    message:
-      'Username must start with a letter and contain only letters, numbers, underscores, or hyphens',
+    message: i18nValidationMessage('validation.USERNAME_PATTERN'),
   })
   @MaxLength(75, {
-    message: 'Username cannot exceed 75 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'USERNAME' }),
   })
   @IsString({
-    message: 'Username must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'USERNAME' }),
   })
   @IsNotEmpty({
-    message: 'Username cannot be empty',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'USERNAME' }),
   })
   username: string;
 }

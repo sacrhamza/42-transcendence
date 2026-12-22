@@ -60,6 +60,13 @@ export const routes: Routes = [
             },
             loadComponent: () => import('./community/community').then((module) => module.Community),
           },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./community/community-profile/community-profile-page').then(
+                (module) => module.CommunityProfilePage,
+              ),
+          },
         ],
       },
       {

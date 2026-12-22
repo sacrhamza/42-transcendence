@@ -21,13 +21,13 @@ export class VerifyEmail implements OnInit {
       token : this.route.snapshot.queryParamMap.get('token') || ''
     }
     this.auth.verifyEmail(data).subscribe({
-      next: async () => {
+      next: async (response) => {
         await this.router.navigate(['/login']);
-        this.notification.showSuccess('Email verified successfully.');
+        this.notification.showSuccess(response.message);
       },
-      error: async () => {
+      error: async (error) => {
         await this.router.navigate(['/register']);
-        this.notification.showError('Try Register again verification failed.');
+        this.notification.showError(error.error.message);
       }
     });
   }

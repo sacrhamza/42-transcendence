@@ -4,7 +4,7 @@
   <div class="relative">
     <div class="flex items-center gap-2">
       <label
-        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] items-center">
+        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none hover:border-[var(--primary-color)] focus-within:border-[var(--primary-color)] items-center">
         <i class="fa-solid fa-magnifying-glass text-[var(--text-secondary)]" aria-hidden="true"></i>
         <input class="min-w-0 flex-1 ml-2" placeholder="Search communities..." maxlength="50" [formControl]="search"
           (click)="$event.stopPropagation()" (focus)="searchOpen.set(true)"
@@ -23,7 +23,7 @@
         class="m-2 mr-4 max-h-[40vh] flex-1 min-w-0 overflow-y-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]  shadow-xl/30 flex items-center p-3 "
         [searchQuery]="search.value" type="search" layout="popup" [communityData]="onSearchCommunities()"
         [pageLoading]="searchLoading()" [hasMore]="hasMoreSearchResults()" [joinedIds]="joinedIds()"
-        [onJoin]="joinCommunity" [onOpen]="editCommunity" [onEdit]="editCommunity"
+        [onJoin]="joinCommunity" [onOpen]="openCommunity" [onEdit]="editCommunity"
         [onLoadMore]="searchCommunities"></app-community-list>
       <button type="button" aria-label="Create community" title="Create community"
         class="grid h-12 w-12 shrink-0 place-items-center"><i class="fa-solid fa-plus text-xl"></i>
@@ -83,7 +83,7 @@
     <div class="mt-4">
       <app-community-list [communityData]="onGetCommunities()" [pageLoading]="communitiesLoading()"
         [hasMore]="hasMoreCommunities()" [joinedIds]="joinedIds()" layout="grid" [onJoin]="joinCommunity"
-        [onOpen]="editCommunity" [onEdit]="editCommunity" [onLoadMore]="getCommunities" />
+        [onOpen]="openCommunity" [onEdit]="editCommunity" [onLoadMore]="getCommunities" />
     </div>
   </section>
 </main>

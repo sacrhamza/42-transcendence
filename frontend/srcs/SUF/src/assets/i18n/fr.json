@@ -76,6 +76,33 @@
     "french": "Français",
     "arabic": "Arabe"
   },
+  "friends": {
+    "searchPlaceholder": "Rechercher des amis...",
+    "incomingRequests": "Demandes d'amis reçues",
+    "outgoingRequests": "Demandes d'amis envoyées",
+    "noUsersFound": "Aucun utilisateur trouvé.",
+    "noIncomingRequests": "Aucune demande d'ami reçue.",
+    "noOutgoingRequests": "Aucune demande d'ami envoyée.",
+    "profileImage": "Profil",
+    "lastMessagePreview": "Aperçu du dernier message...",
+    "message": "Message",
+    "acceptRequest": "Accepter la demande",
+    "declineRequest": "Refuser la demande",
+    "removeFriend": "Retirer cet ami",
+    "addFriend": "Ajouter cet ami",
+    "notifications": {
+      "fetchIncomingFailed": "Échec du chargement des demandes d'amis reçues",
+      "fetchOutgoingFailed": "Échec du chargement des demandes d'amis envoyées",
+      "fetchFriendsFailed": "Échec du chargement des amis",
+      "searchFailed": "Échec de la recherche d'utilisateurs",
+      "sendFailed": "Échec de l'envoi de la demande d'ami",
+      "friendRemoved": "Ami retiré",
+      "removeFailed": "Échec du retrait de l'ami",
+      "acceptFailed": "Échec de l'acceptation de la demande d'ami",
+      "declined": "Demande d'ami refusée",
+      "declineFailed": "Échec du refus de la demande d'ami"
+    }
+  },
   "profile": {
     "title": "Paramètres du profil",
     "description": "Gérez votre profil et la sécurité de votre compte.",

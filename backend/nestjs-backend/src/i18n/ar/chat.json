@@ -1,0 +1,7 @@
+{
+  "INVALID_CONVERSATION_ID": "معرّف المحادثة غير صالح",
+  "INVALID_LIMIT": "الحد غير صالح",
+  "INVALID_CURSOR": "المؤشر غير صالح",
+  "CONVERSATION_NOT_FOUND": "المحادثة غير موجودة",
+  "ACCESS_DENIED": "تم رفض الوصول"
+}

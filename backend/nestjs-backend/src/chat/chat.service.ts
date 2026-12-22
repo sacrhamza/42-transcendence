@@ -10,12 +10,16 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { WsException } from '@nestjs/websockets';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import type { ConversationResponse } from '../common/types/conversation-response.type.js';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class ChatService {
   private readonly logger = new Logger(ChatService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly i18n: I18nService,
+  ) {}
 
   // Public methods
   async verifyReceiver(receiverId: bigint): Promise<void> {
@@ -205,11 +209,17 @@ export class ChatService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // creat valid respons for front-end ayba9i rbi dharnk awdi alfont t3dbtah ...
@@ -290,22 +300,36 @@ export class ChatService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (!conversation) {
-      throw new NotFoundException('Conversation not found');
+      throw new NotFoundException(
+        this.i18n.t('chat.CONVERSATION_NOT_FOUND', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     if (
       conversation.fk_user_id1 !== user_id &&
       conversation.fk_user_id2 !== user_id
     ) {
-      throw new ForbiddenException('Access denied');
+      throw new ForbiddenException(
+        this.i18n.t('chat.ACCESS_DENIED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // get history of this conversatio ...
@@ -348,11 +372,17 @@ export class ChatService {
         err.code === 'P1001'
       ) {
         throw new ServiceUnavailableException(
-          'Database temporarily unavailable',
+          this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+            lang: I18nContext.current()?.lang ?? 'en',
+          }),
         );
       }
 
-      throw new InternalServerErrorException('An unexpected error occurred');
+      throw new InternalServerErrorException(
+        this.i18n.t('common.UNEXPECTED_ERROR', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
 
     // check if we have rest messages ...
