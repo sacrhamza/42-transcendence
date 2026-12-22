@@ -238,29 +238,18 @@ def get_popular_communities(
     skip: int = 0,
     limit: int = 20,
 ) -> list[CommunityDict]:
-    member_count_sub = (
-        select(
-            CommunityMember.fk_community_id.label("cid"),
-            func.count(CommunityMember.fk_user_id).label("mc"),
-        )
-        .group_by(CommunityMember.fk_community_id)
-        .subquery()
-    )
-    post_count_sub = (
-        select(
-            DiscussionPost.fk_community_id.label("cid"),
-            func.count(DiscussionPost.id).label("pc"),
-        )
-        .group_by(DiscussionPost.fk_community_id)
-        .subquery()
+    joined_ids = select(CommunityMember.fk_community_id).where(
+        CommunityMember.fk_user_id == current_user_id
     )
     stmt = (
         select(Community)
-        .outerjoin(member_count_sub, member_count_sub.c.cid == Community.id)
-        .outerjoin(post_count_sub, post_count_sub.c.cid == Community.id)
+        .outerjoin(CommunityMember, CommunityMember.fk_community_id == Community.id)
+        .outerjoin(DiscussionPost, DiscussionPost.fk_community_id == Community.id)
+        .where(Community.id.not_in(joined_ids))
+        .group_by(Community.id)
         .order_by(
-            func.coalesce(member_count_sub.c.mc, 0).desc(),
-            func.coalesce(post_count_sub.c.pc, 0).desc(),
+            func.count(func.distinct(CommunityMember.fk_user_id)).desc(),
+            func.count(func.distinct(DiscussionPost.id)).desc(),
             Community.id.desc(),
         )
         .offset(skip)

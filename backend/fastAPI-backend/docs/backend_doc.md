@@ -40,7 +40,7 @@ All routes require auth. Creating a community auto-adds the owner as a member (`
 | `GET /api/communities` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (substring on `name`); newest first | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/created` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities owned by current user, newest first | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/subscribed` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities joined by current user, recently joined first | `200` `Community[]` · `401`, `422` |
-| `GET /api/communities/popular` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); sorted by `member_count DESC, post_count DESC` | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/popular` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); recommended communities user is not a member of, sorted by `member_count DESC, post_count DESC` | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/{community_id}` | Auth | Path: `community_id` | `200` `Community` · `401`, `404` |
 | `PATCH /api/communities/{community_id}` | Owner | Path: `community_id`; Body: `name?`, `description?`, `image?` (at least 1 field) | `200` `Community` · `400`, `401`, `403`, `404`, `409`, `422` |
 | `DELETE /api/communities/{community_id}` | Owner | Path: `community_id` (deletes posts, comments, votes, members, and saved image) | `204` · `401`, `403`, `404` |
@@ -57,7 +57,7 @@ Sorted newest first (`post_time DESC, id DESC`). Reading or creating posts requi
 | --- | --- | --- | --- |
 | `POST /api/communities/{community_id}/posts` | Member | Path: `community_id`; Body: `title` (3–300 chars, single-line), `body` (3–10000 chars), trimmed | `201` `DiscussionPost` · `401`, `403`, `404`, `422` |
 | `GET /api/communities/{community_id}/posts` | Member | Path: `community_id`; Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`) | `200` `DiscussionPost[]` · `401`, `403`, `404`, `422` |
-| `GET /api/posts/latest` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`); latest posts across joined communities | `200` `DiscussionPost[]` · `401`, `422` |
+| `GET /api/posts/latest` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`); latest posts by other users across joined communities | `200` `DiscussionPost[]` · `401`, `422` |
 | `GET /api/posts/{post_id}` | Member | Path: `post_id` | `200` `DiscussionPost` · `401`, `403`, `404` |
 | `PATCH /api/posts/{post_id}` | Author | Path: `post_id`; Body: `title?`, `body?` (at least 1 field; sets `edited: true`) | `200` `DiscussionPost` · `400`, `401`, `403`, `404`, `422` |
 | `DELETE /api/posts/{post_id}` | Author | Path: `post_id` (deletes post, comments, votes) | `204` · `401`, `403`, `404` |

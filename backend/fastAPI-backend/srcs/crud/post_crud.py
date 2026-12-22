@@ -173,7 +173,10 @@ def get_latest_posts(
             CommunityMember,
             CommunityMember.fk_community_id == DiscussionPost.fk_community_id,
         )
-        .where(CommunityMember.fk_user_id == current_user_id)
+        .where(
+            CommunityMember.fk_user_id == current_user_id,
+            Ugc.fk_owner_id != current_user_id,
+        )
     )
 
     if search and search.strip():
