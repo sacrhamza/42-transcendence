@@ -12,12 +12,15 @@ services:
       - FASTAPI_PORT
       - NESTJS_PORT
       - DOMAIN_NAME=${DOMAIN_NAME:?}
-      - GRAFANA_PORT
       - PROMETHEUS_PORT
+      - GRAFANA_PORT
+      - KIBANA_PORT
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - frontend-data:/var/lib/data/frontend
-      - avatars-dir:/var/lib/imgs/avatars
+      # - avatars-dir:/var/lib/imgs/avatars
+      # - community-icons-dir:/var/lib/imgs/vk 
+      - imgs:/var/lib/imgs
       - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
@@ -29,10 +32,12 @@ services:
         condition: service_completed_successfully
       nestjs_backend:
         condition: service_started
-      # grafana:
-      #   condition: service_started
-      # prometheus:
-      #   condition: service_started
+      grafana:
+        condition: service_started
+      prometheus:
+        condition: service_started
+      kibana:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -73,8 +78,8 @@ services:
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
       NESTJS_PORT: "${NESTJS_PORT}"
-      FRONTEND_URL: "${FRONTEND_URL:?}"
-      INTRA_CALLBACK: "${FRONTEND_URL}/api/auth/42/callback"
+      FRONTEND_URL: "${DOMAIN_NAME:?}"
+      INTRA_CALLBACK: "${DOMAIN_NAME}/api/auth/42/callback"
     secrets:
       - suf_user
       - suf_password
@@ -97,12 +102,14 @@ services:
       redis:
         condition: service_healthy
     environment:
-      POSTGRES_DB: "${POSTGRES_DB:?POSTGRES_DB is required}"
-      POSTGRES_PORT: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
-      REDIS_PORT: "${REDIS_PORT:?REDIS_PORT is required}"
-      FASTAPI_PORT: "${FASTAPI_PORT:?}"
+      - POSTGRES_DB
+      - POSTGRES_PORT
+      - FASTAPI_PORT
+      - COMMUNITY_IMAGES_DIR
     ports:
       - ${FASTAPI_PORT}:${FASTAPI_PORT}
+    volumes:
+      - community-icons-dir:${COMMUNITY_IMAGES_DIR}
     secrets:
       - suf_user
       - suf_password
@@ -110,15 +117,10 @@ services:
       - jwt_refresh_secret
       - jwt_access_secret
 
-  # in memory database
-  # because it does not support env or secrets
-  # i have used shell to get secret password and REDIS_PORT env
-  # save redis data in disk
   redis:
     container_name: redis
     build: ./devops/redis/
-    # ports:
-    #   - ${REDIS_PORT}:${REDIS_PORT}
+    # command: --appendonly yes --appendfilename "my-data.aof"
     environment:
       - REDIS_PORT
     healthcheck:
@@ -129,21 +131,21 @@ services:
       timeout: 10s
     secrets:
       - redis_password
-    ports:
-      - "127.0.0.1:6379:6379"
     volumes:
       - ./logs/redis:/var/log/redis/
+      - redis-db:/data/
 
 
   postgresql:
     container_name: postgresql
     build: ./database/postgresql/
     environment:
-      POSTGRES_PORT: ${POSTGRES_PORT:?POSTGRES_PORT is required}
+      POSTGRES_PORT: ${POSTGRES_PORT:?}
       POSTGRES_DB: "${POSTGRES_DB:?}"
       POSTGRES_PASSWORD_FILE: "${POSTGRES_PASSWORD_FILE:?}"
       POSTGRES_USER_FILE: "${POSTGRES_USER_FILE:?}"
       DEVELOPMENT: ''
+      PGDATA: "${PGDATA:?}"
     command:
       - -c
       - log_directory=/var/log/postgres/
@@ -153,6 +155,10 @@ services:
       - log_filename=postgresql-%Y-%m-%d
       - -c
       - logging_collector=on
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
     ports:
       - $POSTGRES_PORT:$POSTGRES_PORT
     secrets:
@@ -160,13 +166,10 @@ services:
       - postgres_user
       - suf_user
       - suf_password
-    # ports:
-    #   - "127.0.0.1:5432:5432"
     volumes:
       - ./database/postgresql/docker-entrypoint.d:/docker-entrypoint-initdb.d/:ro
       - ./logs/postgres/:/var/log/postgres
-      # - ./database/postgresql/postgresql.conf:/tmp/postgresql.conf
-      # - db_data:$PGDATA
+      - postgres-db:${PGDATA}
     healthcheck:
       test: ["CMD", "/usr/local/bin/psql_healthcheck.sh"]
       interval: 30s
@@ -372,6 +375,8 @@ services:
     environment:
       - ELASTIC_PORT
       - DEVOLEPMENT=test
+      - DOMAIN_NAME
+      - PORT=${NGINX_PORT}
     volumes:
       - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/
       - ./secrets/logstash:/run/secrets/logstash/
@@ -390,13 +395,11 @@ services:
     environment:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
-      # ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
+      ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
       # ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
-      # - "/tmp/elasticsearch/data/:${ELASTIC_DATA_DIR}"
-      # - "/tmp/elasticsearch/logs/:${ELASTIC_LOGS_DIR}"
-      # - ./certs/elasticsearch:/usr/share/elasticsearch/config/certs/
+      - elastic-data:${ELASTIC_DATA_DIR}
     secrets:
       - elastic_password
     ulimits:
@@ -426,41 +429,65 @@ services:
       - SERVER_PORT=${KIBANA_PORT:?}
       - SERVER_NAME=${KIBANA_SERVER_NAME:?}
       - ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]
+      - DOMAIN_NAME 
+      - PORT=${NGINX_PORT}
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
       elastic:
         condition: service_healthy
     ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://localhost:$${SERVER_PORT}/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
     deploy:
       resources:
         limits:
           memory: 1.5G
 
+  dashboard_builder:
+    container_name: dashboard-builder
+    user: root
+    build: ./devops/elk-stack/dashboard-builder/
+    environment:
+      - KIBANA_PORT
+    secrets:
+      - elastic_password
+    depends_on:
+      kibana:
+        condition: service_healthy
+      elastic:
+        condition: service_healthy
+      logstash:
+        condition: service_healthy
 
   logstash:
     container_name: logstash
     build: ./devops/elk-stack/logstash/
     environment:
-      # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
       - API_HTTP_PORT=${LOGSTASH_PORT:?}
       - ELASTIC_PORT
       - API_HTTP_HOST=0.0.0.0
-      
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
       elastic:
         condition: service_healthy
     volumes:
-      # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
-      # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
-      - /tmp/hey:/tmp/hey
       - ./logs/:/var/log/logs
     secrets:
       - elastic_password
       - logstash_password
       - keystore_pass
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost:${LOGSTASH_PORT}/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   tests:
     container_name: tests
@@ -474,6 +501,8 @@ services:
       - POSTGRES_EXPORTER_PORT
       - NODE_EXPORTER_PORT
       - REDIS_PORT
+      - ELASTIC_USER=elastic
+      - ELASTIC_PORT
     secrets:
       - prometheus_user
       - prometheus_password
@@ -488,6 +517,7 @@ services:
       - node_exporter_user
       - node_exporter_password
       - redis_password
+      - elastic_password
 
 
 secrets:
@@ -543,37 +573,57 @@ secrets:
     file: ./secrets/node_exporter/node_exporter_user
   node_exporter_password:
     file: ./secrets/node_exporter/node_exporter_password
+  elastic_user:
+    file: ./secrets/elastic/elastic_user
 
+x-driver-opts: &driver-opts
+  type: none
+  o: bind
 
 volumes:
-  db_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ${PWD}/tmp/dir
   frontend-data:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/frontend/
   avatars-dir:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/imgs/avatars/
+  community-icons-dir:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: ${PWD}/data/imgs/communities/icons
   prometheus-tsdb:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/prometheus-tsdb
   elastic-db:
     driver: local
     driver_opts:
-      type: none
-      o: bind
+      <<: *driver-opts
       device: ${PWD}/data/elastic-db
+  postgres-db:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: ${PWD}/data/postgres-db
+  redis-db:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/redis-db"
+  elastic-data:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/elastic-data"
+  imgs:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/imgs"
 

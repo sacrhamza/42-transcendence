@@ -6,7 +6,10 @@ import requests
 from utils.check_json import check_json
 from register import register
 
-def verify_email(user: User, search_url : str = 'http://localhost:8025/api/v1/search', base_url = 'http://localhost:9200') -> tuple[Response | None, User]:
+def verify_email(user: User, search_url : str = 'http://localhost:8025/api/v1/search',
+                 base_url = 'http://localhost:9200',
+                 log: bool = False
+                 ) -> tuple[Response | None, User]:
     params = {
         "query": f"to:{user.mail}"
     }
@@ -20,7 +23,6 @@ def verify_email(user: User, search_url : str = 'http://localhost:8025/api/v1/se
     response.raise_for_status()
 
     mail_text = response.json()['Text']
-    # print(mail_text)
 
     url_token : str = ""
     for word in mail_text.split():
@@ -48,7 +50,7 @@ def verify_email(user: User, search_url : str = 'http://localhost:8025/api/v1/se
     url = f'{base_url}/api/auth/verify-email'
     request_base = Base(data={'token': param})
 
-    request = RequestData(request_base, url=url, method="post")
+    request = RequestData(url, request_base, method="post")
     expected = Expect(Base(headers = {'Content-Type': 'application/json; charset=utf-8'}),
                       code=201, valid=True)
     res : Response | None = Orchestrator.run(Test(request, expected))
@@ -56,6 +58,7 @@ def verify_email(user: User, search_url : str = 'http://localhost:8025/api/v1/se
         raise RuntimeError("hey")
     skeleton = {'msg': str, 'userId': int}
     user.id = int(res.json()['userId'])
-    print(f'user "{user.username} verified successfuly"')
+    if log:
+        print(f'user "{user.username} verified successfuly"')
 
     return res, user

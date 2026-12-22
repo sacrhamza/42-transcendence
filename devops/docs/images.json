@@ -1,0 +1,90 @@
+{
+  "nginx": {
+    "image": "nginx:1.31.6-alpine-slim",
+    "version": "1.31.6-alpine-slim"
+  },
+  "frontend": {
+    "image": "frontend:transcendence",
+    "version": "transcendence",
+    "base_image": "node:26-bookworm-slim",
+    "base_version": "26-bookworm-slim"
+  },
+  "nestjs_backend": {
+    "image": "node:26-bookworm-slim",
+    "version": "26-bookworm-slim"
+  },
+  "fastapi_backend": {
+    "image": "python:3.14-slim-trixie",
+    "version": "3.14-slim-trixie"
+  },
+  "redis": {
+    "image": "redis:8.10.3-alpine",
+    "version": "8.10.3-alpine",
+    "build_images": [
+      "nginx/nginx-prometheus-exporter:1.5.3"
+    ]
+  },
+  "postgresql": {
+    "image": "postgres:18-alpine",
+    "version": "18-alpine"
+  },
+  "mail_server": {
+    "image": "axllent/mailpit:latest",
+    "version": "latest"
+  },
+  "secret_forge": {
+    "image": "python:3.16.0a2-alpine3.24",
+    "version": "3.16.0a2-alpine3.24"
+  },
+  "nginx_exporter": {
+    "image": "nginx/nginx-prometheus-exporter:1.5.3",
+    "version": "1.5.3"
+  },
+  "redis_exporter": {
+    "image": "oliver006/redis_exporter:v1.99.0-alpine",
+    "version": "v1.99.0-alpine"
+  },
+  "postgres_exporter": {
+    "image": "quay.io/prometheuscommunity/postgres-exporter:v0.21.1",
+    "version": "v0.21.1"
+  },
+  "node_exporter": {
+    "image": "prom/node-exporter:v1.13.1-distroless",
+    "version": "v1.13.1-distroless"
+  },
+  "prometheus": {
+    "image": "alpine:3.24.4",
+    "version": "3.24.4",
+    "build_images": [
+      "prom/prometheus:v3.13.4"
+    ]
+  },
+  "alertmanager": {
+    "image": "prom/alertmanager:v0.35.0-distroless",
+    "version": "v0.35.0-distroless"
+  },
+  "grafana": {
+    "image": "grafana/grafana:13.0.14-slim",
+    "version": "13.0.14-slim"
+  },
+  "tokens-generator": {
+    "image": "alpine:latest",
+    "version": "latest"
+  },
+  "elastic": {
+    "image": "docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.5.6-amd64",
+    "version": "9.5.6-amd64"
+  },
+  "kibana": {
+    "image": "docker.elastic.co/kibana/kibana-wolfi:9.5.6-amd64",
+    "version": "9.5.6-amd64"
+  },
+  "logstash": {
+    "image": "docker.elastic.co/logstash/logstash:9.5.7",
+    "version": "9.5.7"
+  },
+  "ci": {
+    "image": "docker:latest",
+    "version": "latest"
+  }
+}

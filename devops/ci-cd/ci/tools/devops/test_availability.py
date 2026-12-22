@@ -7,14 +7,24 @@ from requests.auth import HTTPBasicAuth
 from redis import Redis
 
 
+# func that return a value from env or a file
+# it reads /run/secrets/{service}_user/_password and return text inside it
+# or it returns service_USER/_PASSWORD value
+def get_cred(service_name: str, cred_type: str) -> str:
+        env = f'{service_name.upper()}_{cred_type.upper()}'
+        val = os.getenv(env)
+        if val is not None:
+            return (val)
+        file = f'/run/secrets/{service_name}_{cred_type}'
+        return (Path(file).read_text())
+
+
 def load_service_infos(services: list[str]) -> dict[str, Any]:
     res: dict[str, Any] = dict()
     for service in services:
-       auth: dict[str,str] = dict()
-       user_file = f'/run/secrets/{service}_user'
-       password_file = f'/run/secrets/{service}_password'
-       user = Path(user_file).read_text()
-       password = Path(password_file).read_text()
+       user = get_cred(service, 'user');
+       password = get_cred(service, 'password');
+
        port: str = os.environ[f'{service.upper()}_PORT']
        res[service] = {
                  'base_url': f'http://{service}:{port}',
@@ -42,20 +52,24 @@ services = [
 'prometheus',
 'grafana',
 'nginx_exporter',
-'nginx_exporter',
 'redis_exporter',
 'postgres_exporter',
-'node_exporter'
+'node_exporter',
+'elastic'
 ]
 
 res = load_service_infos(services)
 
 
 
-def create_request_data(service, use_service_url: bool = True, route: str | None = None, url: str | None = None, params: dict[str, str] = {}):
+def create_request_data(service: dict,
+        use_service_url: bool = True,
+        route: str | None = None,
+        url: str | None = None,
+        params: dict[str, str] = {}) -> RequestData:
     if 'base_url' not in service:
         raise RuntimeError('base url not found')
-    if not url:
+    if url is None:
         url = service['base_url']
     if use_service_url:
         if route:
@@ -87,7 +101,9 @@ Test(create_request_data(res['nginx_exporter'], route='metrics'),
 Test(create_request_data(res['redis_exporter'], route='metrics'),
      name='redis_exporter up and healthy/accessable'),
 Test(create_request_data(res['postgres_exporter'], route='metrics'),
-     name='postgres_exporter up and healthy/accessable')
+     name='postgres_exporter up and healthy/accessable'),
+Test(create_request_data(res['elastic'], route='_cluster/health'),
+     name='elastic up and healthy/accessable')
 ]
 
 # test promethus can access exorters

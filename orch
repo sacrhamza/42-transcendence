@@ -186,8 +186,19 @@ clean() {
   ./devops/tools/clean.sh
 }
 
+get_image() {
+  service="$1"
+  jq -r ".${service}.image" ./devops/docs/images.json
+}
+
+inspect_image() {
+  service="$1"
+  image=$(get_image "${service}")
+  docker inspect "${image}"
+}
+
 function main() {
-  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up_d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'re_d'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean') ]]
+  if [[ $# -eq 0 ]] || [[ "$1" != @('up'|'up_d'|'down'|'clean'|'logs'|'fclean'|'wipe_out'|'re'|'re_d'|'info'|'request'|'run'|'exec'|'secrets'|'get-secrets'|'clean'|'get_image'|'inspect_image') ]]
 	then
     help
     exit 1
