@@ -6,13 +6,14 @@ import {
   IsByteLength,
   Matches,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class ChangePasswordDto {
   @IsString({
-    message: 'Current password must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'CURRENT_PASSWORD' }),
   })
   @IsNotEmpty({
-    message: 'Current password is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'CURRENT_PASSWORD' }),
   })
   currentPassword: string;
 
@@ -25,24 +26,23 @@ export class ChangePasswordDto {
       minSymbols: 1,
     },
     {
-      message:
-        'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol',
+      message: i18nValidationMessage('validation.STRONG_PASSWORD'),
     },
   )
   @Matches(/^\S+$/, {
-    message: 'Password must not contain whitespace',
+    message: i18nValidationMessage('validation.PASSWORD_NO_WHITESPACE'),
   })
   @MaxLength(72, {
-    message: 'Password must be at most 72 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'PASSWORD' }),
   })
   @IsByteLength(8, 72, {
-    message: 'Password must be between 8 and 72 bytes',
+    message: i18nValidationMessage('validation.PASSWORD_BYTE_LENGTH'),
   })
   @IsString({
-    message: 'New password must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'NEW_PASSWORD' }),
   })
   @IsNotEmpty({
-    message: 'New password is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'NEW_PASSWORD' }),
   })
   newPassword: string;
 }

@@ -18,7 +18,7 @@ The four controllers declare 20 REST routes. Static image serving and Swagger ar
 | POST | [/api/auth/verify-email](#post-apiauthverify-email) | Verification token in body | Create the verified account |
 | POST | [/api/auth/login](#post-apiauthlogin) | Email/password | Set login cookies |
 | GET | [/api/auth/me](#get-apiauthme) | Access cookie | Check access-token validity |
-| POST | [/api/auth/refresh](#post-apiauthrefresh) | Refresh cookie | Rotate tokens |
+| POST | [/api/auth/refresh](#post-apiauthrefresh) | Refresh cookiFe | Rotate tokens |
 | POST | [/api/auth/logout](#post-apiauthlogout) | Optional refresh cookie | Log out the current session |
 | GET | [/api/auth/42](#get-apiauth42) | None | Start 42 OAuth |
 | GET | [/api/auth/42/callback](#get-apiauth42callback) | Provider flow | Complete 42 OAuth |
@@ -91,7 +91,7 @@ Verify the emailed token and create a normal account. Login is a separate reques
 
 - **Auth:** none.
 - **Body:** `{"token":"<verification-token-from-email>"}`; required nonempty string.
-- **201:** `{"msg":"User registered successfully","userId":"101"}`.
+- **201:** `{"message":"User registered successfully","userId":"101"}`.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |

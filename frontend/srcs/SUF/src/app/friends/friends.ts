@@ -2,9 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FriendsList } from './friends-list/friends-list';
 import {UserService} from '../services/user-service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  imports: [FriendsList, ReactiveFormsModule],
+  imports: [FriendsList, ReactiveFormsModule, TranslatePipe],
   selector: 'app-friends',
   styleUrl: './friends.scss',
   templateUrl: './friends.html',

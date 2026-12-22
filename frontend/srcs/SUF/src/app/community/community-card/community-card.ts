@@ -12,7 +12,6 @@ type CommunityAction = (community: Community) => void;
 })
 export class CommunityCard {
   readonly community = input.required<Community>();
-  readonly showBanner = input(false);
   readonly showMemberCount = input(true);
   readonly showPostCount = input(true);
   readonly showJoinButton = input(true);

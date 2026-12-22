@@ -1,0 +1,26 @@
+{
+  "REQUIRED": "Le champ « $t(validation.FIELDS.{field}) » est obligatoire",
+  "IS_STRING": "Le champ « $t(validation.FIELDS.{field}) » doit être une chaîne de caractères",
+  "INVALID_EMAIL": "L'adresse e-mail doit être valide",
+  "MIN_LENGTH": "Le champ « $t(validation.FIELDS.{field}) » doit contenir au moins {constraints.0} caractères",
+  "MAX_LENGTH": "Le champ « $t(validation.FIELDS.{field}) » doit contenir au maximum {constraints.0} caractères",
+  "ALLOWED_VALUES": "Le champ « $t(validation.FIELDS.{field}) » doit correspondre à l'une des valeurs suivantes : {constraints.0}",
+  "USERNAME_PATTERN": "Le nom d'utilisateur doit commencer par une lettre et ne contenir que des lettres, des chiffres, des tirets bas ou des tirets",
+  "INVALID_USERNAME_FORMAT": "Format du nom d'utilisateur invalide",
+  "STRONG_PASSWORD": "Le mot de passe doit contenir au moins {constraints.0.minLength} caractères, une majuscule, une minuscule, un chiffre et un symbole",
+  "PASSWORD_NO_WHITESPACE": "Le mot de passe ne doit contenir aucun caractère d'espacement",
+  "PASSWORD_BYTE_LENGTH": "Le mot de passe doit avoir une longueur comprise entre {constraints.0} et {constraints.1} octets",
+  "UNKNOWN_PROPERTY": "La propriété {property} ne doit pas être présente",
+  "OBJECT_EXPECTED": "Échec de la validation (un objet est attendu)",
+  "FIELDS": {
+    "USERNAME": "Nom d'utilisateur",
+    "EMAIL": "Adresse e-mail",
+    "PASSWORD": "Mot de passe",
+    "TOKEN": "Jeton",
+    "RESET_TOKEN": "Jeton de réinitialisation",
+    "VERIFICATION_TOKEN": "Jeton de vérification",
+    "CURRENT_PASSWORD": "Mot de passe actuel",
+    "NEW_PASSWORD": "Nouveau mot de passe",
+    "BIO": "Biographie"
+  }
+}

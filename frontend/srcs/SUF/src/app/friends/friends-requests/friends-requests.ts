@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { FriendsList } from '../friends-list/friends-list';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  imports: [FriendsList],
+  imports: [FriendsList, TranslatePipe],
   selector: 'app-friends-requests',
   styleUrl: './friends-requests.scss',
   templateUrl: './friends-requests.html',

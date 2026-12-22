@@ -76,6 +76,33 @@
     "french": "الفرنسية",
     "arabic": "العربية"
   },
+  "friends": {
+    "searchPlaceholder": "البحث عن الأصدقاء...",
+    "incomingRequests": "طلبات الصداقة الواردة",
+    "outgoingRequests": "طلبات الصداقة المرسلة",
+    "noUsersFound": "لم يتم العثور على مستخدمين.",
+    "noIncomingRequests": "لا توجد طلبات صداقة واردة.",
+    "noOutgoingRequests": "لا توجد طلبات صداقة مرسلة.",
+    "profileImage": "الملف الشخصي",
+    "lastMessagePreview": "معاينة آخر رسالة...",
+    "message": "رسالة",
+    "acceptRequest": "قبول الطلب",
+    "declineRequest": "رفض الطلب",
+    "removeFriend": "إزالة الصديق",
+    "addFriend": "إضافة صديق",
+    "notifications": {
+      "fetchIncomingFailed": "فشل تحميل طلبات الصداقة الواردة",
+      "fetchOutgoingFailed": "فشل تحميل طلبات الصداقة المرسلة",
+      "fetchFriendsFailed": "فشل تحميل الأصدقاء",
+      "searchFailed": "فشل البحث عن المستخدمين",
+      "sendFailed": "فشل إرسال طلب الصداقة",
+      "friendRemoved": "تمت إزالة الصديق",
+      "removeFailed": "فشل إزالة الصديق",
+      "acceptFailed": "فشل قبول طلب الصداقة",
+      "declined": "تم رفض طلب الصداقة",
+      "declineFailed": "فشل رفض طلب الصداقة"
+    }
+  },
   "profile": {
     "title": "إعدادات الملف الشخصي",
     "description": "أدر ملفك الشخصي وأمان حسابك.",

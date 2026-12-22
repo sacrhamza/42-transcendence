@@ -41,26 +41,40 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
     children: [
       { path: 'home', component: Home },
       {
         path: 'community',
         component: Home,
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'discover' },
+          { path: '', pathMatch: 'full', redirectTo: 'subscribed' },
           {
             // Keep the same Community instance when switching tabs.
             matcher: (segments) => {
               const [view] = segments;
-              if (segments.length !== 1 || !['discover', 'mine'].includes(view.path)) {
+              if (segments.length !== 1 || !['subscribed', 'mine'].includes(view.path)) {
                 return null;
               }
               return { consumed: segments, posParams: { view } };
             },
             loadComponent: () => import('./community/community').then((module) => module.Community),
           },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./community/community-profile/community-profile').then(
+                (module) => module.CommunityProfile,
+              ),
+          },
         ],
+      },
+      {
+        path: 'profile-commuinity',
+        loadComponent: () =>
+          import('./community/community-profile/community-profile').then(
+            (module) => module.CommunityProfile,
+          ),
       },
       {
         path: 'friends',

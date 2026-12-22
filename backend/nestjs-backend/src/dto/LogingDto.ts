@@ -3,24 +3,25 @@ import {
   IsNotEmpty,
   IsString,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
 
 export class LoginDto {
   @IsEmail({}, {
-    message: 'Email must be a valid email address',
+    message: i18nValidationMessage('validation.INVALID_EMAIL'),
   })
   @IsString({
-    message: 'Email must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'EMAIL' }),
   })
   @IsNotEmpty({
-    message: 'Email is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'EMAIL' }),
   })
   email: string;
 
   @IsString({
-    message: 'Password must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'PASSWORD' }),
   })
   @IsNotEmpty({
-    message: 'Password is required',
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'PASSWORD' }),
   })
   password: string;
 }

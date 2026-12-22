@@ -4,9 +4,10 @@ import { FriendRequestResponse, FriendsService, PeerResponse } from '../../servi
 import { UserService } from '../../services/user-service';
 import { NotificationService } from '../../services/notification';
 import { Subscription } from 'rxjs';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
-  imports: [FriendCard],
+  imports: [FriendCard, TranslatePipe],
   selector: 'app-friends-list',
   styleUrl: './friends-list.scss',
   templateUrl: './friends-list.html',
@@ -19,6 +20,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   readonly userService = inject(UserService);
   readonly notificationService = inject(NotificationService);
   readonly friendsService = inject(FriendsService);
+  private readonly translate = inject(TranslateService);
   readonly searchLoading = signal(false);
   private initialized = false;
   private searchSubscription?: Subscription;
@@ -52,11 +54,15 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   }
 
   getUserId(friend: PeerResponse | FriendRequestResponse): number {
-    return 'id' in friend ? friend.id : friend.user_id;
+    return 'user_id' in friend ? friend.user_id : friend.id;
   }
 
   getIsPeer(friend: PeerResponse | FriendRequestResponse): boolean {
-    return 'is_peer' in friend ? friend.is_peer ?? false : false;
+    if ('is_peer' in friend)
+      return friend.is_peer ?? false;
+    else if ((this.type !== 'search' && this.view === 'friends'))
+      return true;
+    return false;
   }
 
   getRequestDate(friend: PeerResponse | FriendRequestResponse): string {
@@ -72,7 +78,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
           this.friends.set(result);
         },
         error: (error) => {
-          this.notificationService.showError(error.error?.message || 'Failed to fetch incoming friend requests');
+          this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchIncomingFailed'));
         },
       });
       return;
@@ -84,7 +90,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
           this.friends.set(result);
         },
         error: (error) => {
-          this.notificationService.showError(error.error?.message || 'Failed to fetch outgoing friend requests');
+          this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchOutgoingFailed'));
         },
       });
       return;
@@ -95,7 +101,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
         this.friends.set(result);
       },
       error: (error) => {
-        this.notificationService.showError(error.error?.message || 'Failed to fetch friends');
+        this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.fetchFriendsFailed'));
       },
     });
   }
@@ -123,7 +129,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
       error: (error) => {
         this.friends.set([]);
         this.searchLoading.set(false);
-        this.notificationService.showError(error.error?.message || 'Failed to search users');
+        this.notificationService.showError(error.error?.message || this.translate.instant('friends.notifications.searchFailed'));
       }
     });
   }

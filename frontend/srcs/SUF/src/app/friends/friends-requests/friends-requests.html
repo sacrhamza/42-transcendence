@@ -9,13 +9,13 @@
                         [style.color]="type() === 'incoming' ? 'var(--primary-color)' : null"
                         [style.border-color]="type() === 'incoming' ? 'var(--primary-color)' : null"
                         (click)="showIncoming()"
-                    ><i class="fa-solid fa-hand-point-down text-2xl"></i></button>
+                    ><i class="fa-solid fa-hand-point-down text-2xl" [title]="'friends.incomingRequests' | translate" [attr.aria-label]="'friends.incomingRequests' | translate"></i></button>
                     <button
                         type="button"
                         class="flex-1 border border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)]  hover:border-[var(--primary-color)] rounded-xl hover:text-[var(--primary-color)] focus:text-[var(--primary-color)] shadow-xl/20 p-2"
                         [style.color]="type() === 'outcoming' ? 'var(--primary-color)' : null"
                         (click)="showOutgoing()"
-                    ><i class="fa-solid fa-hand-point-up text-2xl"></i></button>
+                    ><i class="fa-solid fa-hand-point-up text-2xl" [title]="'friends.outgoingRequests' | translate" [attr.aria-label]="'friends.outgoingRequests' | translate"></i></button>
                 </div>
             </div>
         <div>
