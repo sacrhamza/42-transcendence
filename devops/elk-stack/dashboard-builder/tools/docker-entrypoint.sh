@@ -1,4 +1,4 @@
-#!/usr/bin/sh
+#!/bin/sh
 
 set -e
 
@@ -6,7 +6,7 @@ set -e
 # and print also time
 # ex: log "create init file"
 log() {
-  name='redis'
+  name='dashboard-builder'
   echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }
 
