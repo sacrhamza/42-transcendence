@@ -70,18 +70,19 @@
 
     <form
       class="flex shrink-0 items-center gap-2 border-t border-[var(--border-color)] p-3"
+      [formGroup]="messageForm"
       (ngSubmit)="onSubmit()"
     >
       <input
         type="text"
         maxlength="2000"
-        [formControl]="messageControl"
+        formControlName="message"
         [placeholder]="'messages.inputPlaceholder' | translate"
         class="min-w-0 flex-1 rounded-lg border-b-3 border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] focus:border-[var(--primary-color)] focus:outline-none"
       />
       <button
         type="submit"
-        [disabled]="messageControl.invalid || sending()"
+        [disabled]="messageForm.invalid || sending()"
         [attr.aria-label]="'messages.send' | translate"
         class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[var(--primary-color)] text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >

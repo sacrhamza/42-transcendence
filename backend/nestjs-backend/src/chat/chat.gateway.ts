@@ -24,7 +24,7 @@ import { PresenceService } from './presence.service.js';
 
 @WebSocketGateway({
   path: '/api/ws/',
-  // cors: { origin: '*' },
+  cors: { origin: process.env.FRONTEND_URL ?? 'https://localhost:8000' },
 })
 @UseGuards(WsAuthenticationGuard)
 @UsePipes(

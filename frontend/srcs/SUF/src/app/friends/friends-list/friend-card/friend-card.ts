@@ -1,4 +1,5 @@
 import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { FriendsService } from '../../../services/friends-service';
 import { NotificationService } from '../../../services/notification';
 import { resolveAvatarUrl } from '../../../core/utils/image-url';
@@ -14,6 +15,7 @@ export class FriendCard {
   private readonly friendsService = inject(FriendsService);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
 
   @Input() id = 0;
   @Input() username = 'Friend Name';
@@ -41,6 +43,20 @@ export class FriendCard {
 
   get avatarInitial(): string {
     return (this.username?.trim() || '?').slice(0, 1).toUpperCase();
+  }
+
+  openMessage(): void {
+    if (!this.id) return;
+    void this.router.navigate(['/messages'], {
+      state: {
+        startConversationWith: {
+          id: String(this.id),
+          username: this.username,
+          profileImage: this.profileImage,
+          deleted: false,
+        },
+      },
+    });
   }
 
   addFriend(): void {

@@ -490,6 +490,6 @@ export class AuthService {
       flag: 'w',
     });
 
-    return `api/avatar/${filename}`;
+    return `/imgs/avatars/${filename}`;
   }
 }

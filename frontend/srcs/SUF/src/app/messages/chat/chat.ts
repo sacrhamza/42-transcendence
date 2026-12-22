@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { resolveAvatarUrl } from '../../core/utils/image-url';
 import type { ChatMessageItem, ConversationResponse } from '../../services/chat-service';
@@ -34,9 +34,11 @@ export class Chat {
   readonly sendMessage = output<string>();
   readonly retry = output<void>();
 
-  readonly messageControl = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)],
+  readonly messageForm = new FormGroup({
+    message: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)],
+    }),
   });
 
   private readonly messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');
@@ -116,15 +118,15 @@ export class Chat {
   }
 
   onSubmit(): void {
-    if (!this.conversation() || this.sending() || this.messageControl.invalid) {
+    if (!this.conversation() || this.sending() || this.messageForm.invalid) {
       return;
     }
 
-    const content = this.messageControl.value.trim();
+    const content = this.messageForm.controls.message.value.trim();
     if (!content) return;
 
     this.sendMessage.emit(content);
-    this.messageControl.reset();
+    this.messageForm.reset();
   }
 
   private scrollToBottom(): void {

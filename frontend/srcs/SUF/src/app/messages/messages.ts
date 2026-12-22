@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { FriendsList } from '../friends/friends-list/friends-list';
 import {
   ChatMessageItem,
+  ChatParticipant,
   ChatService,
   ConversationResponse,
   SocketChatMessage,
@@ -14,6 +15,13 @@ import { UserService } from '../services/user-service';
 import { Chat } from './chat/chat';
 
 const MESSAGE_PAGE_SIZE = 20;
+const DRAFT_CONVERSATION_PREFIX = 'draft-';
+
+function isChatParticipant(value: unknown): value is ChatParticipant {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  return typeof candidate['id'] === 'string' && candidate['id'].length > 0;
+}
 
 function mergeUniqueMessages(
   current: ChatMessageItem[],
@@ -53,10 +61,18 @@ export class Messages implements OnInit, OnDestroy {
   readonly currentUserId = () => this.userService.userData()?.id ?? null;
 
   private nextCursor: string | null = null;
+  private pendingParticipant: ChatParticipant | null = null;
   private conversationsSubscription?: Subscription;
   private historySubscription?: Subscription;
 
   ngOnInit(): void {
+    const stateParticipant = (history.state as Record<string, unknown> | null)?.[
+      'startConversationWith'
+    ];
+    if (isChatParticipant(stateParticipant)) {
+      this.pendingParticipant = stateParticipant;
+    }
+
     this.loadConversations();
     this.chatService.connect();
 
@@ -85,12 +101,24 @@ export class Messages implements OnInit, OnDestroy {
     this.nextCursor = null;
     this.hasMore.set(false);
     this.loadError.set(false);
+
+    if (this.isDraftConversation(conversation)) {
+      return;
+    }
+
     this.fetchHistory(conversation.conversationId, false);
   }
 
   loadOlderMessages(): void {
     const active = this.selectedConversation();
-    if (!active || !this.hasMore() || !this.nextCursor || this.messagesLoading() || this.loadingMore()) {
+    if (
+      !active ||
+      this.isDraftConversation(active) ||
+      !this.hasMore() ||
+      !this.nextCursor ||
+      this.messagesLoading() ||
+      this.loadingMore()
+    ) {
       return;
     }
     this.fetchHistory(active.conversationId, true);
@@ -98,7 +126,7 @@ export class Messages implements OnInit, OnDestroy {
 
   retryHistory(): void {
     const active = this.selectedConversation();
-    if (!active) return;
+    if (!active || this.isDraftConversation(active)) return;
     this.fetchHistory(active.conversationId, false);
   }
 
@@ -109,6 +137,9 @@ export class Messages implements OnInit, OnDestroy {
     this.sending.set(true);
     try {
       const saved = await this.chatService.sendMessage(active.participant.id, content);
+      if (this.isDraftConversation(active)) {
+        this.promoteDraftConversation(active, saved);
+      }
       this.handleIncomingMessage(saved);
     } catch (error) {
       const message =
@@ -129,9 +160,11 @@ export class Messages implements OnInit, OnDestroy {
       next: (list) => {
         this.conversations.set(list);
         this.conversationsLoading.set(false);
+        this.openPendingConversation(list);
       },
       error: (error) => {
         this.conversationsLoading.set(false);
+        this.openPendingConversation(this.conversations());
         this.notificationService.showError(
           error.error?.message || this.translate.instant('messages.loadConversationsFailed'),
         );
@@ -186,6 +219,15 @@ export class Messages implements OnInit, OnDestroy {
       createdAt: message.createdAt,
     };
 
+    const active = this.selectedConversation();
+    if (
+      active &&
+      this.isDraftConversation(active) &&
+      message.senderId === active.participant.id
+    ) {
+      this.promoteDraftConversation(active, message);
+    }
+
     if (this.selectedConversation()?.conversationId === message.conversationId) {
       this.messages.update((current) => mergeUniqueMessages(current, [item]));
     }
@@ -204,5 +246,48 @@ export class Messages implements OnInit, OnDestroy {
       const updated: ConversationResponse = { ...target, lastMessage: item };
       return [updated, ...list.filter((conv) => conv.conversationId !== message.conversationId)];
     });
+  }
+
+  private isDraftConversation(conversation: ConversationResponse): boolean {
+    return conversation.conversationId.startsWith(DRAFT_CONVERSATION_PREFIX);
+  }
+
+  private openPendingConversation(list: ConversationResponse[]): void {
+    const pending = this.pendingParticipant;
+    if (!pending) return;
+    this.pendingParticipant = null;
+
+    const existing = list.find((conv) => conv.participant.id === pending.id);
+    if (existing) {
+      this.selectConversation(existing);
+      return;
+    }
+
+    this.selectConversation({
+      conversationId: `${DRAFT_CONVERSATION_PREFIX}${pending.id}`,
+      participant: pending,
+      lastMessage: null,
+    });
+  }
+
+  private promoteDraftConversation(
+    draft: ConversationResponse,
+    message: SocketChatMessage,
+  ): void {
+    const promoted: ConversationResponse = {
+      conversationId: message.conversationId,
+      participant: draft.participant,
+      lastMessage: {
+        id: message.id,
+        senderId: message.senderId,
+        content: message.content,
+        createdAt: message.createdAt,
+      },
+    };
+    this.selectedConversation.set(promoted);
+    this.conversations.update((list) => [
+      promoted,
+      ...list.filter((conv) => conv.conversationId !== promoted.conversationId),
+    ]);
   }
 }

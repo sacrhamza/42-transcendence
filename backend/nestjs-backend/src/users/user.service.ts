@@ -856,7 +856,7 @@ export class UsersService {
 
     // Delete previous profile image
     const oldAvatar = user.profile_image;
-    const avatarPrefix = '/api/avatar/';
+    const avatarPrefix = '/imgs/avatars/';
 
     if (oldAvatar.startsWith(avatarPrefix)) {
       const oldFilename = oldAvatar.slice(avatarPrefix.length);
@@ -876,7 +876,7 @@ export class UsersService {
     const extension = type_detect.ext;
     const filename = `${user.normal_users?.username ?? user.ft_users?.username}.${extension}`;
     const newFilePath = join(uploadDir, filename);
-    const profileImage = `/api/avatar/${filename}`;
+    const profileImage = `/imgs/avatars/${filename}`;
 
     try {
       await mkdir(uploadDir, { recursive: true });
@@ -933,24 +933,6 @@ export class UsersService {
         }),
       );
     }
-
-    // // Delete previous profile image
-    // const oldAvatar = user.profile_image;
-    // const avatarPrefix = '/api/avatar/';
-
-    // if (oldAvatar.startsWith(avatarPrefix)) {
-    //   const oldFilename = oldAvatar.slice(avatarPrefix.length);
-    //   // check basename
-    //   if (oldFilename && basename(oldFilename) === oldFilename) {
-    //     const oldFilePath = join(uploadDir, oldFilename);
-    //     console.log(oldFilePath);
-    //     await unlink(oldFilePath).catch((error) => {
-    //       if (error.code !== 'ENOENT') {
-    //         this.logger.error('Old avatar cleanup failed', error);
-    //       }
-    //     });
-    //   }
-    // }
 
     return { profileImage };
   }

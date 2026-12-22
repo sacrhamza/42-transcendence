@@ -39,7 +39,7 @@
         
         <span class="flex shrink-0 items-center gap-3 justify-center text-[var(--text-secondary)]">
             @if (showMessageAction) {
-                <button type="button" [title]="'friends.message' | translate" [attr.aria-label]="'friends.message' | translate" class="focus:outline-none">
+                <button type="button" [title]="'friends.message' | translate" [attr.aria-label]="'friends.message' | translate" class="focus:outline-none cursor-pointer" (click)="openMessage()">
                 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                 </button>
             }
