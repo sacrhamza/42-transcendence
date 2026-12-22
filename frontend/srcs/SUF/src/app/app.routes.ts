@@ -63,11 +63,18 @@ export const routes: Routes = [
           {
             path: ':id',
             loadComponent: () =>
-              import('./community/community-profile/community-profile-page').then(
-                (module) => module.CommunityProfilePage,
+              import('./community/community-profile/community-profile').then(
+                (module) => module.CommunityProfile,
               ),
           },
         ],
+      },
+      {
+        path: 'profile-commuinity',
+        loadComponent: () =>
+          import('./community/community-profile/community-profile').then(
+            (module) => module.CommunityProfile,
+          ),
       },
       {
         path: 'friends',
