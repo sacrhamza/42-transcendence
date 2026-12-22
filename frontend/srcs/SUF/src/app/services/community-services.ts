@@ -25,62 +25,16 @@ export interface CommunityMember {
   members_since: string; // ISO 8601 datetime
 }
 
-export interface DiscussionPost {
-  id: number;
-  ugc_id: number; // use this for /api/ugc/{ugc_id}/vote
-  community_id: number;
-  community_name: string;
-  title: string;
-  body: string;
-  edited: boolean;
-  post_time: string;   // ISO 8601 datetime
-  update_time: string; // ISO 8601 datetime
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  author: UserSummary;
-}
-
-export interface PostComment {
-  id: number;
-  ugc_id: number; // use this for /api/ugc/{ugc_id}/vote
-  post_id: number;
-  body: string;
-  edited: boolean;
-  post_time: string;   // ISO 8601 datetime
-  update_time: string; // ISO 8601 datetime
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  author: UserSummary;
-}
-
-export interface VoteSummary {
-  ugc_id: number;
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  user_vote: boolean | null; // true = upvoted, false = downvoted, null = no vote
-}
-
 export interface CommunityCreate {
   name: string;
   description?: string;
   image?: string;
 }
 
-export interface PostCreate {
-  title: string;
-  body: string;
-}
-
 @Service()
 export class CommunityServices {
   private readonly http = inject(HttpClient);
   private readonly communitiesUrl = '/api/communities';
-  private readonly postsUrl = '/api/posts';
-  private readonly commentsUrl = '/api/comments';
-  private readonly ugcUrl = '/api/ugc';
 
   getCommunities(skip = 0, limit = 20): Observable<Community[]> {
     return this.http.get<Community[]>(this.communitiesUrl, {
@@ -140,74 +94,6 @@ export class CommunityServices {
   getCommunityMembers(communityId: number, skip = 0, limit = 20): Observable<CommunityMember[]> {
     return this.http.get<CommunityMember[]>(`${this.communitiesUrl}/${communityId}/members`, {
       params: { skip, limit },
-      withCredentials: true,
-    });
-  }
-
-  getPosts(communityId: number, search = '', skip = 0, limit = 20): Observable<DiscussionPost[]> {
-    return this.http.get<DiscussionPost[]>(`${this.communitiesUrl}/${communityId}/posts`, {
-      params: { skip, limit, ...(search && { search }) },
-      withCredentials: true,
-    });
-  }
-
-  getPost(postId: number): Observable<DiscussionPost> {
-    return this.http.get<DiscussionPost>(`${this.postsUrl}/${postId}`, {
-      withCredentials: true,
-    });
-  }
-
-  createPost(communityId: number, post: PostCreate): Observable<DiscussionPost> {
-    return this.http.post<DiscussionPost>(`${this.communitiesUrl}/${communityId}/posts`, post, {
-      withCredentials: true,
-    });
-  }
-
-  updatePost(postId: number, changes: Partial<PostCreate>): Observable<DiscussionPost> {
-    return this.http.patch<DiscussionPost>(`${this.postsUrl}/${postId}`, changes, {
-      withCredentials: true,
-    });
-  }
-
-  deletePost(postId: number): Observable<void> {
-    return this.http.delete<void>(`${this.postsUrl}/${postId}`, {
-      withCredentials: true,
-    });
-  }
-
-  getComments(postId: number, skip = 0, limit = 20): Observable<PostComment[]> {
-    return this.http.get<PostComment[]>(`${this.postsUrl}/${postId}/comments`, {
-      params: { skip, limit },
-      withCredentials: true,
-    });
-  }
-
-  createComment(postId: number, body: string): Observable<PostComment> {
-    return this.http.post<PostComment>(`${this.postsUrl}/${postId}/comments`, { body }, {
-      withCredentials: true,
-    });
-  }
-
-  updateComment(commentId: number, body: string): Observable<PostComment> {
-    return this.http.patch<PostComment>(`${this.commentsUrl}/${commentId}`, { body }, {
-      withCredentials: true,
-    });
-  }
-
-  deleteComment(commentId: number): Observable<void> {
-    return this.http.delete<void>(`${this.commentsUrl}/${commentId}`, {
-      withCredentials: true,
-    });
-  }
-
-  setVote(ugcId: number, up = true): Observable<VoteSummary> {
-    return this.http.put<VoteSummary>(`${this.ugcUrl}/${ugcId}/vote`, { up }, {
-      withCredentials: true,
-    });
-  }
-
-  removeVote(ugcId: number): Observable<VoteSummary> {
-    return this.http.delete<VoteSummary>(`${this.ugcUrl}/${ugcId}/vote`, {
       withCredentials: true,
     });
   }

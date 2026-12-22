@@ -41,7 +41,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
     children: [
       { path: 'home', component: Home },
       {
@@ -59,6 +59,13 @@ export const routes: Routes = [
               return { consumed: segments, posParams: { view } };
             },
             loadComponent: () => import('./community/community').then((module) => module.Community),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./community/community-profile/community-profile-page').then(
+                (module) => module.CommunityProfilePage,
+              ),
           },
         ],
       },

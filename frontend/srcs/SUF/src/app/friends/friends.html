@@ -5,9 +5,9 @@
             <div class="flex items-center justify-between w-full">
                 <div class="flex items-center justify-between w-full">
                     <label
-                        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] items-center">
+                        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] hover:border-[var(--primary-color)] focus:outline-none focus-within:border-[var(--primary-color)] items-center">
                         <i class="fa-solid fa-magnifying-glass text-[var(--text-secondary)]" aria-hidden="true"></i>
-                        <input class="min-w-0 flex-1 ml-2 " placeholder="Search friends..." maxlength="50"
+                        <input class="min-w-0 flex-1 ml-2 " [placeholder]="'friends.searchPlaceholder' | translate" maxlength="50"
                         [formControl]="search" (click)="$event.stopPropagation()" (input)="open.set(true)" />
                     </label>
                     <a class="shrink-0 px-2 py-2 m-1 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] rounded-full"
@@ -19,7 +19,7 @@
             @if (search.value.trim() !== '' && this.open()) {
             <div class="absolute w-full flex left-0 top-full z-10">
                 <app-friends-list
-                    class="flex-1 min-w-0 bg-[var(--bg-primary)] m-2 border border-[var(--border-color)] rounded-lg shadow-xl/30 max-h-[40vh] p-5"
+                    class="flex-1 min-w-0 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-xl/30 max-h-[40vh]"
                     view="friends" [searchQuery]="search.value" type="search"></app-friends-list>
                 <i class="fa-solid fa-arrows-down-to-people invisible shrink-0 px-2 py-2 m-1 text-2xl"></i>
             </div>

@@ -108,7 +108,7 @@ export class Community implements OnInit, OnDestroy {
     }
 
     this.communitiesLoading.set(true);
-    this.communityService.getCommunities(this.communitiesPage * PAGE_SIZE, PAGE_SIZE).subscribe({
+    this.communityService.getCommunities(this.communitiesPage, PAGE_SIZE).subscribe({
       next: (communities) => {
         this.onGetCommunities.update((current) =>
           loadMore
@@ -122,7 +122,7 @@ export class Community implements OnInit, OnDestroy {
       error: (error) => {
         this.communitiesLoading.set(false);
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to fetch communities',
+          error.error?.detail || 'Failed to fetch communities',
         );
       },
     });
@@ -145,7 +145,7 @@ export class Community implements OnInit, OnDestroy {
 
     this.searchLoading.set(true);
     this.searchSubscription = this.communityService
-      .searchCommunities(query, this.searchPage * PAGE_SIZE, PAGE_SIZE)
+      .searchCommunities(query, this.searchPage, PAGE_SIZE)
       .subscribe({
         next: (communities) => {
           this.onSearchCommunities.update((current) =>
@@ -160,7 +160,7 @@ export class Community implements OnInit, OnDestroy {
         error: (error) => {
           this.searchLoading.set(false);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to search communities',
+            error.error?.detail || 'Failed to search communities',
           );
         },
       });
@@ -176,7 +176,7 @@ export class Community implements OnInit, OnDestroy {
       error: (error) => {
         this.recommendationsLoading.set(false);
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to fetch recommended communities',
+          error.error?.detail || 'Failed to fetch recommended communities',
         );
       },
     });
@@ -195,7 +195,7 @@ export class Community implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to join community',
+          error.error?.detail || 'Failed to join community',
         );
       },
     });
@@ -212,10 +212,15 @@ export class Community implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to leave community',
+          error.error?.detail || 'Failed to leave community',
         );
       },
     });
+  };
+
+  readonly openCommunity = (community: CommunityModel): void => {
+    this.searchOpen.set(false);
+    void this.router.navigate(['/community', community.id]);
   };
 
   readonly editCommunity = (community: CommunityModel): void => {
@@ -243,7 +248,7 @@ export class Community implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to create community',
+            error.error?.detail || 'Failed to create community',
           );
         },
       });
@@ -280,7 +285,7 @@ export class Community implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to update community',
+            error.error?.detail || 'Failed to update community',
           );
         },
       });

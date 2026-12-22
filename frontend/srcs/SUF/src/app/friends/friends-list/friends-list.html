@@ -1,4 +1,4 @@
-<div class="w-full h-full overflow-x-hidden overflow-y-auto">
+<div class="w-full h-full overflow-x-hidden overflow-y-auto p-3">
   @for (friend of friends(); track getUserId(friend)) {
     <app-friend-card
       class="m-1"
@@ -16,11 +16,11 @@
     ></app-friend-card>
   } @empty {
     @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">No users found.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noUsersFound' | translate }}</p>
     } @else if (view === 'incoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">No incoming friend requests.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noIncomingRequests' | translate }}</p>
     } @else if (view === 'outcoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">No outgoing friend requests.</p>
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noOutgoingRequests' | translate }}</p>
     }
   }
    <!-- <app-friend-card
