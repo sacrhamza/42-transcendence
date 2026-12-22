@@ -14,7 +14,6 @@ class Community:
         self.image = image if image is not None else './dump.png'
         self.id = id
         self.owner_id = owner_id
-        print(self.image)
         with open(self.image, 'rb') as f:
             self.image = 'data:image/png;base64,' + base64.b64encode(f.read()).decode('utf-8')
 
@@ -63,73 +62,73 @@ def create_community(user : User, community : Community, base_url = 'http://loca
     return (community, res)
    
 
-# def patch_community(
-#     user: User,
-#     community: Community,
-#     data: dict,
-#     base_url: str = 'http://localhost:8080',
-#     code: int | None = 200,
-#     request: RequestData | None = None,
-#     expect: Expect | None = None,
-#     desc: str | None = None,
-# ) -> tuple[Community, Response]:
-#
-#     url = f'{base_url}/api/communities/{community.id}'
-#
-#     if request is None:
-#         request_base: Base = Base(data=data)
-#         request = RequestData(
-#             url,
-#             base=request_base,
-#             method='patch',
-#             cookies={'access_token': user.cookies['access_token']}
-#         )
-#
-#     if expect is None:
-#         if code is None:
-#             raise RuntimeError("code is none in patch_community")
-#         expect = Expect(code=code)
-#
-#     res: Response = Orchestrator.run(Test(request, expect))
-#
-#     if expect.code == 200:
-#         result = res.json()
-#         community.name = result['name']
-#         community.description = result['description']
-#         community.image = result['image']
-#
-#     if desc is not None:
-#         print_valid(f'{desc} {url}')
-#
-#     return community, res
-#
-# def delete_community(
-#     user: User,
-#     community: Community,
-#     base_url: str = 'http://localhost:8080',
-#     code: int | None = 204,
-#     request: RequestData | None = None,
-#     expect: Expect | None = None,
-#     desc: str | None = None,
-# ) -> Response:
-#
-#     url = f'{base_url}/api/communities/{community.id}'
-#
-#     if request is None:
-#         request = RequestData(
-#             url,
-#             method='delete',
-#             cookies={'access_token': user.cookies.get('access_token') or ''}
-#         )
-#
-#     if expect is None:
-#         if code is None:
-#             raise RuntimeError("code is none in delete_communitie")
-#         expect = Expect(code=code)
-#
-#     res: Response = Orchestrator.run(Test(request, expect))
-#
-#     if desc is not None:
-#         print_valid(f'{desc} {url}')
-#
-#     return res
+def patch_community(
+    user: User,
+    community: Community,
+    data: dict,
+    base_url: str = 'http://localhost:8080',
+    code: int | None = 200,
+    request: RequestData | None = None,
+    expect: Expect | None = None,
+    desc: str | None = None,
+) -> tuple[Community, Response]:
+
+    url = f'{base_url}/api/communities/{community.id}'
+
+    if request is None:
+        request_base: Base = Base(data=data)
+        request = RequestData(
+            url,
+            base=request_base,
+            method='patch',
+            cookies={'access_token': user.cookies['access_token']}
+        )
+
+    if expect is None:
+        if code is None:
+            raise RuntimeError("code is none in patch_community")
+        expect = Expect(code=code)
+
+    res: Response = Orchestrator.run(Test(request, expect))
+
+    if expect.code == 200:
+        result = res.json()
+        community.name = result['name']
+        community.description = result['description']
+        community.image = result['image']
+
+    if desc is not None:
+        print_valid(f'{desc} {url}')
+
+    return community, res
+
+def delete_community(
+    user: User,
+    community: Community,
+    base_url: str = 'http://localhost:8080',
+    code: int | None = 204,
+    request: RequestData | None = None,
+    expect: Expect | None = None,
+    desc: str | None = None,
+) -> Response:
+
+    url = f'{base_url}/api/communities/{community.id}'
+
+    if request is None:
+        request = RequestData(
+            url,
+            method='delete',
+            cookies={'access_token': user.cookies.get('access_token') or ''}
+        )
+
+    if expect is None:
+        if code is None:
+            raise RuntimeError("code is none in delete_communitie")
+        expect = Expect(code=code)
+
+    res: Response = Orchestrator.run(Test(request, expect))
+
+    if desc is not None:
+        print_valid(f'{desc} {url}')
+
+    return res
