@@ -1,9 +1,9 @@
 import rstr
-from requests import Response
+from requests import Response, cookies
 from User import User
 from orch import Orchestrator, Base, RequestData, Expect, Test
 from utils.print_valid import print_valid
-
+from typing import Any
 
 class Post:
     def __init__(
@@ -77,6 +77,7 @@ def create_post(
 
 
 def get_posts(
+    user: User,
     community_id: int,
     base_url: str = 'http://localhost:8080',
     skip: int = 0,
@@ -91,14 +92,15 @@ def get_posts(
     url = f'{base_url}/api/communities/{community_id}/posts'
 
     if request is None:
-        params = {'skip': skip, 'limit': limit}
+        params : dict[str, Any]= {'skip': skip, 'limit': limit}
         if search is not None:
             params['search'] = search
 
         request = RequestData(
             url,
             method='get',
-            params=params
+            params=params,
+            cookies={'access_token': user.cookies['access_token']}
         )
 
     if expect is None:
@@ -115,6 +117,7 @@ def get_posts(
 
 
 def get_post(
+    user:  User,
     post_id: int,
     base_url: str = 'http://localhost:8080',
     code: int | None = 200,
@@ -126,7 +129,7 @@ def get_post(
     url = f'{base_url}/api/posts/{post_id}'
 
     if request is None:
-        request = RequestData(url, method='get')
+        request = RequestData(url, method='get', cookies={'access_token': user.cookies['access_token']})
 
     if expect is None:
         if code is None:

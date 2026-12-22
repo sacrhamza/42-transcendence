@@ -68,7 +68,16 @@
     "community": "Communauté",
     "friends": "Amis",
     "messages": "Messages",
-    "profile": "Profil"
+    "profile": "Profil",
+    "closeMenu": "Fermer le menu"
+  },
+  "nav": {
+    "profileAlt": "Profil",
+    "logout": "Déconnexion",
+    "openMenu": "Ouvrir le menu",
+    "logoTitle": "Stack Under Flow",
+    "logoutSuccess": "Déconnexion réussie",
+    "logoutFailed": "Échec de la déconnexion"
   },
   "languageSwitcher": {
     "label": "Choisir la langue",
@@ -302,5 +311,231 @@
       "yearAgo": "il y a un an",
       "yearsAgo": "il y a {{count}} ans"
     }
+  },
+  "legal": {
+    "eyebrow": "SUF / MENTIONS LÉGALES",
+    "lastUpdated": "Dernière mise à jour : 12 décembre 2026",
+    "backHome": "Retour à l'accueil",
+    "termsLink": "Conditions d'utilisation",
+    "privacyLink": "Politique de confidentialité",
+    "copyright": "© 2026 SUF. Tous droits réservés."
+  },
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "introLead": "Ces conditions expliquent les règles applicables lorsque vous accédez à la plateforme SUF et l'utilisez.",
+    "s1": {
+      "imgAlt": "Bienvenue sur SUF",
+      "tag": "01 — APERÇU",
+      "title": "Introduction",
+      "p1": "Bienvenue sur SUF !",
+      "p2": "Les présentes Conditions d'utilisation (« Conditions ») régissent votre accès et votre utilisation de la plateforme SUF.",
+      "p3": "SUF est une plateforme sociale où les utilisateurs peuvent créer des publications, participer à des communautés, commenter, voter, envoyer des messages privés et interagir avec d'autres utilisateurs.",
+      "p4": "En créant un compte ou en utilisant SUF, vous acceptez ces Conditions. Si vous n'êtes pas d'accord, vous ne devez pas utiliser la plateforme."
+    },
+    "s2": {
+      "imgAlt": "Comptes utilisateurs",
+      "tag": "02 — COMPTES",
+      "title": "Éligibilité et comptes",
+      "p1": "Pour utiliser SUF, vous devez créer un compte et fournir les informations d'inscription requises.",
+      "listIntro": "Lors de la création d'un compte, vous acceptez de :",
+      "li1": "Fournir des informations d'inscription exactes.",
+      "li2": "Protéger vos identifiants de connexion.",
+      "li3": "Ne pas usurper l'identité d'une autre personne ou d'un autre utilisateur.",
+      "li4": "Ne pas créer de comptes à des fins frauduleuses ou abusives.",
+      "li5": "Assumer la responsabilité des activités effectuées depuis votre compte.",
+      "p2": "Vous êtes responsable de la confidentialité de vos identifiants."
+    },
+    "s3": {
+      "imgAlt": "Contenu généré par les utilisateurs",
+      "tag": "03 — CONTENU",
+      "title": "Contenu utilisateur",
+      "listIntro": "SUF permet aux utilisateurs de créer et partager du contenu, notamment :",
+      "li1": "Publications texte, images et vidéos.",
+      "li2": "Commentaires et réponses.",
+      "li3": "Contenu des communautés.",
+      "li4": "Votes positifs et négatifs.",
+      "li5": "Messages privés.",
+      "p1": "Vous conservez la propriété du contenu que vous créez et publiez sur SUF.",
+      "p2": "En soumettant du contenu sur SUF, vous accordez à la plateforme une licence non exclusive, mondiale et gratuite pour héberger, stocker, afficher, reproduire et distribuer ce contenu dans la mesure nécessaire au fonctionnement du service.",
+      "p3": "Vous êtes responsable du contenu que vous publiez et des conséquences de son partage."
+    },
+    "s4": {
+      "imgAlt": "Contenu public et visibilité",
+      "tag": "04 — VISIBILITÉ",
+      "title": "Contenu public et visibilité",
+      "p1": "SUF est une plateforme sociale où les profils et activités des utilisateurs sont publics par défaut.",
+      "listIntro": "Vous reconnaissez que :",
+      "li1": "Votre nom d'utilisateur et votre photo de profil peuvent être visibles par d'autres utilisateurs.",
+      "li2": "Vos publications et commentaires peuvent être accessibles publiquement.",
+      "li3": "Votre activité de vote peut être visible.",
+      "li4": "Votre participation aux communautés peut être visible.",
+      "p2": "Ne publiez pas d'informations que vous ne souhaitez pas rendre visibles aux autres utilisateurs.",
+      "p3": "Les messages privés sont destinés aux participants de la conversation. Toutefois, aucune communication numérique ne peut être garantie totalement confidentielle."
+    },
+    "s5": {
+      "imgAlt": "Utilisation acceptable",
+      "tag": "05 — RÈGLES",
+      "title": "Utilisation acceptable",
+      "listIntro": "En utilisant SUF, vous acceptez de ne pas :",
+      "li1": "Harceler, menacer ou insulter d'autres utilisateurs.",
+      "li2": "Publier du contenu illégal ou nuisible.",
+      "li3": "Partager du contenu portant atteinte aux droits de propriété intellectuelle d'autrui.",
+      "li4": "Usurper l'identité d'individus ou d'organisations.",
+      "li5": "Envoyer du spam ou manipuler les votes.",
+      "li6": "Tenter d'accéder sans autorisation aux comptes ou aux systèmes de la plateforme.",
+      "li7": "Diffuser des logiciels malveillants ou des liens dangereux.",
+      "li8": "Perturber le bon fonctionnement de SUF.",
+      "li9": "Utiliser la plateforme à des fins frauduleuses ou trompeuses.",
+      "p1": "Nous nous réservons le droit de prendre les mesures appropriées en cas de violation de ces règles."
+    },
+    "s6": {
+      "imgAlt": "Communautés et interactions",
+      "tag": "06 — COMMUNAUTÉS",
+      "title": "Communautés et interactions",
+      "p1": "Les utilisateurs peuvent créer ou rejoindre des communautés et interagir via des publications, commentaires, votes et messages privés.",
+      "p2": "Les utilisateurs doivent respecter les autres membres et participer de manière responsable.",
+      "p3": "Les créateurs de communautés gèrent leurs espaces, mais leurs actions doivent rester conformes aux présentes Conditions."
+    },
+    "s7": {
+      "imgAlt": "Modération du contenu",
+      "tag": "07 — MODÉRATION",
+      "title": "Modération et application",
+      "p1": "SUF se réserve le droit d'examiner le contenu et d'agir si nécessaire pour protéger la plateforme et ses utilisateurs.",
+      "listIntro": "Les mesures possibles incluent :",
+      "li1": "Suppression du contenu contraire à ces Conditions.",
+      "li2": "Restriction d'accès à certaines fonctionnalités.",
+      "li3": "Suspension de comptes.",
+      "li4": "Désactivation de comptes.",
+      "p2": "Nous pouvons prendre ces mesures si nous estimons raisonnablement qu'un utilisateur a enfreint ces Conditions ou présente un risque."
+    },
+    "s8": {
+      "imgAlt": "Désactivation de compte",
+      "tag": "08 — STATUT DU COMPTE",
+      "title": "Désactivation du compte",
+      "p1": "Les utilisateurs peuvent désactiver leur compte.",
+      "listIntro": "Lorsqu'un compte est désactivé :",
+      "li1": "Le compte devient inactif.",
+      "li2": "Les informations associées au compte sont conservées.",
+      "li3": "Le contenu précédemment publié peut rester accessible.",
+      "li4": "Les informations connexes peuvent continuer d'être stockées.",
+      "p2": "La désactivation n'entraîne pas automatiquement la suppression définitive des données personnelles ou du contenu publié."
+    },
+    "s9": {
+      "tag": "09 — PROPRIÉTÉ INTELLECTUELLE",
+      "title": "Propriété intellectuelle",
+      "p1": "La plateforme SUF, sa marque, son design, ses logos et ses contenus originaux sont protégés par les lois applicables sur la propriété intellectuelle.",
+      "p2": "Vous ne pouvez pas copier, reproduire, distribuer ou utiliser la propriété intellectuelle de SUF sans autorisation.",
+      "p3": "Le contenu publié par les utilisateurs reste soumis aux droits de ses auteurs respectifs."
+    },
+    "s10": {
+      "tag": "10 — INTÉGRATIONS",
+      "title": "Services tiers",
+      "p1": "SUF s'intègre à l'API de l'école 42.",
+      "p2": "Votre utilisation de services tiers peut être soumise à leurs propres conditions et politiques.",
+      "p3": "SUF n'est pas responsable de la disponibilité ou du fonctionnement des services externes."
+    },
+    "s11": {
+      "tag": "11 — EXCLUSION",
+      "title": "Exclusion de garanties",
+      "p1": "SUF est fourni « en l'état » et « selon disponibilité ».",
+      "listIntro": "Nous ne garantissons pas que :",
+      "li1": "La plateforme sera toujours disponible.",
+      "li2": "La plateforme fonctionnera sans interruption ni erreur.",
+      "li3": "Le contenu généré par les utilisateurs sera toujours exact ou fiable.",
+      "li4": "La plateforme sera exempte de failles de sécurité.",
+      "p2": "Dans la limite autorisée par la loi, nous déclinons toute garantie qui ne peut être légalement assurée."
+    },
+    "s12": {
+      "tag": "12 — RESPONSABILITÉ",
+      "title": "Limitation de responsabilité",
+      "p1": "Dans la limite autorisée par la loi, SUF et ses exploitants ne sauraient être tenus responsables des dommages indirects, accessoires, spéciaux ou consécutifs liés à l'utilisation de la plateforme.",
+      "p2": "Rien dans ces Conditions n'exclut une responsabilité qui ne peut légalement être exclue."
+    },
+    "s13": {
+      "tag": "13 — MISES À JOUR",
+      "title": "Modifications des conditions",
+      "p1": "Nous pouvons mettre à jour ces Conditions afin de refléter l'évolution de la plateforme, de ses fonctionnalités ou des exigences applicables.",
+      "p2": "Les Conditions mises à jour seront publiées sur cette page avec une nouvelle date de mise à jour.",
+      "p3": "La poursuite de l'utilisation de SUF après l'entrée en vigueur des modifications vaut acceptation des Conditions mises à jour."
+    },
+    "s14": {
+      "tag": "14 — RÉSILIATION",
+      "title": "Suspension et résiliation",
+      "p1": "Nous nous réservons le droit de suspendre ou de restreindre l'accès à SUF en cas de violation de ces Conditions ou de menace pour la plateforme ou ses utilisateurs.",
+      "p2": "Les utilisateurs peuvent cesser d'utiliser SUF à tout moment.",
+      "p3": "La désactivation du compte et la conservation des données sont régies par la section 8 et notre Politique de confidentialité."
+    },
+    "s15": {
+      "tag": "15 — JURIDIQUE",
+      "title": "Droit applicable",
+      "p1": "Les présentes Conditions sont interprétées conformément aux lois applicables.",
+      "p2": "Tout litige découlant de l'utilisation de SUF relève des autorités ou juridictions compétentes."
+    },
+    "s16": {
+      "tag": "16 — CONTACT",
+      "title": "Des questions sur ces conditions ?",
+      "p1": "Si vous avez des questions ou préoccupations concernant ces Conditions d'utilisation, vous pouvez nous contacter à :"
+    }
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "introLead": "Votre vie privée nous tient à cœur. Découvrez comment SUF collecte, utilise et protège vos informations personnelles.",
+    "s1": {
+      "imgAlt": "Bienvenue sur SUF",
+      "tag": "01 — APERÇU",
+      "title": "Introduction",
+      "p1": "Bienvenue sur SUF. Votre vie privée est importante pour nous. Cette Politique de confidentialité explique comment SUF collecte, utilise, stocke et protège vos informations personnelles.",
+      "p2": "SUF est une plateforme sociale où les utilisateurs peuvent créer des publications, rejoindre des communautés, commenter, voter et interagir avec d'autres utilisateurs.",
+      "p3": "En utilisant SUF, vous reconnaissez avoir lu cette Politique de confidentialité."
+    },
+    "s2": {
+      "imgAlt": "Collecte d'informations",
+      "tag": "02 — COLLECTE DE DONNÉES",
+      "title": "Informations collectées",
+      "accountTitle": "Informations du compte",
+      "accountIntro": "Lorsque vous créez un compte ou utilisez SUF, nous pouvons collecter :",
+      "accountLi1": "Nom d'utilisateur.",
+      "accountLi2": "Adresse e-mail.",
+      "accountLi3": "Mot de passe (stocké sous forme hachée).",
+      "accountLi4": "Photo de profil.",
+      "ugcTitle": "Contenu généré par les utilisateurs",
+      "ugcIntro": "Nous stockons également le contenu et les interactions créés sur la plateforme, notamment :",
+      "ugcLi1": "Publications (texte, images et vidéos).",
+      "ugcLi2": "Commentaires et réponses.",
+      "ugcLi3": "Votes positifs et négatifs.",
+      "ugcLi4": "Communautés créées ou rejointes.",
+      "ugcLi5": "Messages privés et autres interactions."
+    },
+    "s3": {
+      "imgAlt": "Utilisation des informations",
+      "tag": "03 — UTILISATION DES DONNÉES",
+      "title": "Comment nous utilisons vos informations",
+      "listIntro": "Nous utilisons les informations collectées pour :",
+      "li1": "Créer et gérer les comptes utilisateurs.",
+      "li2": "Authentifier les utilisateurs et maintenir les sessions.",
+      "li3": "Permettre de publier et d'interagir avec du contenu.",
+      "li4": "Afficher les profils, publications, commentaires et communautés.",
+      "li5": "Maintenir et améliorer les fonctionnalités de la plateforme.",
+      "li6": "Protéger la plateforme contre les accès non autorisés."
+    },
+    "contact": {
+      "title": "Des questions sur votre vie privée ?",
+      "p1": "Si vous avez des questions ou préoccupations concernant cette Politique de confidentialité, contactez-nous à :"
+    }
+  },
+  "messages": {
+    "loadingConversations": "Chargement des conversations…",
+    "noConversations": "Aucune conversation pour le moment.",
+    "noMessagesYet": "Aucun message pour le moment",
+    "unknownUser": "Utilisateur inconnu",
+    "selectConversation": "Cliquez sur une conversation pour afficher les messages.",
+    "loadingMessages": "Chargement des messages…",
+    "loadingOlder": "Chargement des anciens messages…",
+    "loadConversationsFailed": "Échec du chargement des conversations",
+    "loadMessagesFailed": "Échec du chargement des messages.",
+    "emptyConversation": "Aucun message pour le moment. Dites bonjour !",
+    "inputPlaceholder": "Écrivez un message...",
+    "send": "Envoyer le message",
+    "sendFailed": "Échec de l'envoi du message"
   }
 }

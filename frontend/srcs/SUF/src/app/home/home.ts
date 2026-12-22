@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Nav} from './nav/nav';
 import { Sidebar } from './sidebar/sidebar';
 import { NotifyMessage } from '../design/notify-message/notify-message';
@@ -7,7 +8,7 @@ import { UserService } from '../services/user-service';
 import { Auth } from '../services/auth';
 
 @Component({
-  imports: [Nav, Sidebar, RouterOutlet, NotifyMessage],
+  imports: [Nav, Sidebar, RouterOutlet, RouterLink, TranslatePipe, NotifyMessage],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',

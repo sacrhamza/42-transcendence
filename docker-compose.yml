@@ -20,7 +20,7 @@ services:
       - frontend-data:/var/lib/data/frontend
       # - avatars-dir:/var/lib/imgs/avatars
       # - community-icons-dir:/var/lib/imgs/vk 
-      - ./data/imgs/:/var/lib/imgs
+      - imgs:/var/lib/imgs
       - ./logs/nginx/:/var/log/nginx/
     ports:
       - "${NGINX_STUB_STATUS_PORT}:${NGINX_STUB_STATUS_PORT}"
@@ -32,12 +32,12 @@ services:
         condition: service_completed_successfully
       nestjs_backend:
         condition: service_started
-      # grafana:
-      #   condition: service_started
-      # prometheus:
-      #   condition: service_started
-      # kibana:
-      #   condition: service_started
+      grafana:
+        condition: service_started
+      prometheus:
+        condition: service_started
+      kibana:
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
       start_period: 10s
@@ -155,6 +155,10 @@ services:
       - log_filename=postgresql-%Y-%m-%d
       - -c
       - logging_collector=on
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
     ports:
       - $POSTGRES_PORT:$POSTGRES_PORT
     secrets:
@@ -433,43 +437,57 @@ services:
       elastic:
         condition: service_healthy
     ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://localhost:$${SERVER_PORT}/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
     deploy:
       resources:
         limits:
           memory: 1.5G
 
   dashboard_builder:
-    container_name: dashboard_builder
+    container_name: dashboard-builder
+    user: root
     build: ./devops/elk-stack/dashboard-builder/
     environment:
       - KIBANA_PORT
     secrets:
       - elastic_password
-
+    depends_on:
+      kibana:
+        condition: service_healthy
+      elastic:
+        condition: service_healthy
+      logstash:
+        condition: service_healthy
 
   logstash:
     container_name: logstash
     build: ./devops/elk-stack/logstash/
     environment:
-      # XPACK_MONITORING_ELASTICSEARCH_HOSTS=["http://elastic:${ELASTIC_PORT}"]'
       - API_HTTP_PORT=${LOGSTASH_PORT:?}
       - ELASTIC_PORT
       - API_HTTP_HOST=0.0.0.0
-      
     depends_on:
       tokens-generator:
         condition: service_completed_successfully
       elastic:
         condition: service_healthy
     volumes:
-      # - ./devops/elk-stack/logstash/configs/:/usr/share/logstash/config/
-      # - ./devops/elk-stack/logstash/configs/pipelines/:/usr/share/logstash/pipelines/
-      - /tmp/hey:/tmp/hey
       - ./logs/:/var/log/logs
     secrets:
       - elastic_password
       - logstash_password
       - keystore_pass
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost:${LOGSTASH_PORT}/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   tests:
     container_name: tests
@@ -577,7 +595,7 @@ volumes:
     driver: local
     driver_opts:
       <<: *driver-opts
-      device: ${PWD}/data/imgs/communities/icons
+      device: ${PWD}/data/imgs/community/icons
 
   prometheus-tsdb:
     driver: local
@@ -604,3 +622,9 @@ volumes:
     driver_opts:
       <<: *driver-opts
       device: "${PWD}/data/elastic-data"
+  imgs:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/imgs"
+

@@ -40,6 +40,15 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
+    path: 'terms',
+    loadComponent: () =>
+      import('./terms-of-services/terms-of-services').then((module) => module.TermsOfServices),
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./privacy/privacy').then((module) => module.Privacy),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     children: [

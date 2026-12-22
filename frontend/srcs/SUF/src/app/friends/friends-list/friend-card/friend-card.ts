@@ -22,10 +22,14 @@ export class FriendCard {
   @Input() isFriend = false;
   @Input() showMessageAction = false;
   @Input() showLastMessage = false;
+  @Input() lastMessage = '';
+  @Input() selected = false;
+  @Input() showActions = true;
   @Input() sentRequest = false;
   @Input() showAcceptActions = false;
   @Input() showDeclineActions = false;
   @Output() actionComplete = new EventEmitter<void>();
+  @Output() cardClick = new EventEmitter<void>();
 
   readonly failedImageUrl = signal<string | null>(null);
   readonly requestSent = signal(false);

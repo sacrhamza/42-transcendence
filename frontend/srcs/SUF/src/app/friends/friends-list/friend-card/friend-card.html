@@ -1,4 +1,11 @@
-<div class="group flex items-center  gap-1 p-3 hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] w-[calc(100%-8px)] rounded-lg mx-1">
+<div
+  class="group flex items-center gap-2 p-3 hover:bg-[var(--bg-secondary)] border w-[calc(100%-8px)] rounded-lg mx-1 transition"
+  [class.cursor-pointer]="cardClick.observed"
+  [class.border-[var(--primary-color)]]="selected"
+  [class.bg-[var(--bg-secondary)]]="selected"
+  [class.border-[var(--border-color)]]="!selected"
+  (click)="cardClick.emit()"
+>
     @if (resolvedProfileImage; as avatarUrl) {
       <img
         [src]="avatarUrl"
@@ -18,14 +25,17 @@
     <div class="min-w-0 flex-1 flex flex-col items-end overflow-hidden">
         <p class="text-sm w-full text-start font-semibold truncate">{{ username }}</p>
         @if (showLastMessage) {
-            <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">{{ 'friends.lastMessagePreview' | translate }}</p>
+            <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">
+              {{ lastMessage || ('messages.noMessagesYet' | translate) }}
+            </p>
         }
         @if (sentRequest) {
             <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">{{ date }}</p>
         }
     </div>
 
-    <div class="ml-auto flex shrink-0 items-center gap-3 text-[var(--text-secondary)]">
+    @if (showActions) {
+    <div class="ml-auto flex shrink-0 items-center gap-3 text-[var(--text-secondary)]" (click)="$event.stopPropagation()">
         
         <span class="flex shrink-0 items-center gap-3 justify-center text-[var(--text-secondary)]">
             @if (showMessageAction) {
@@ -62,5 +72,6 @@
             }
         </span>
     </div>
+    }
 
 </div>

@@ -1,7 +1,7 @@
 FROM curlimages/curl
 
-COPY ./dashboards/*.json /dashboards
+COPY ./dashboards/*.ndjson /dashboards/
 
-COPY ./tools/docker-entrypoint.sh /usr/local/bin/
+COPY --chmod=0755 ./tools/docker-entrypoint.sh /usr/local/bin/
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
