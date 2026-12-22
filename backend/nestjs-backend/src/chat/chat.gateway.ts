@@ -48,16 +48,9 @@ export class ChatGateway
   server: Server;
 
   afterInit(server: Server) {
-    // console.log('[WS] Gateway initialized');
-    // server.engine.on('connection', (socket) => {
-    //   console.log('[WS] Engine.IO connected:', socket.id);
-    // });
     server.use(async (client, next) => {
-      // console.log('Cookies:', client.handshake.headers.cookie);
       const cookies = parseCookie(client.handshake.headers.cookie ?? '');
-
       const token = cookies.access_token;
-      // console.log('Access token exists:', !!token);
       if (!token) return next(new Error('Missing access token'));
 
       try {
@@ -90,7 +83,6 @@ export class ChatGateway
 
     // // track duration of accesstoken
     const timer = setTimeout(() => {
-      console.log('Token expired:', client.id);
       client.emit('auth_expired', {
         message: 'Access token expired',
       });
@@ -150,12 +142,6 @@ export class ChatGateway
   // listing to events that other service send to the chat getway !
   @OnEvent('session.revoked')
   handleSessionRevoked(payload: { session_id: bigint }): void {
-    // console.log('Session revoked:', payload.session_id);
-    const room = `session:${payload.session_id}`;
-    // console.log('Session revoked:', payload.session_id);
-
-    // console.log('Target sockets:', this.server.sockets.adapter.rooms.get(room));
-
     this.server.in(`session:${payload.session_id}`).disconnectSockets(true);
   }
 
@@ -172,13 +158,6 @@ export class ChatGateway
     @MessageBody() data: SendMessageDto,
     @ConnectedSocket() client: Socket,
   ) {
-    // console.log('HANDLE MESSAGE:', {
-    //   sender_id: client.data.user.user_id,
-    //   receiver_id: data.receiverId,
-    //   expired: client.data.user.exp * 1000 <= Date.now(),
-    // });
-    // save message first then sned to reciver !
-
     const saved = await this.chatservice.sendMessage(
       client.data.user.user_id,
       BigInt(data.receiverId),
