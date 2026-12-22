@@ -1,18 +1,7 @@
 <article
   class="h-full overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
 >
-  @if (showBanner() && community().banner_image) {
-    <div class="relative h-28 overflow-hidden bg-[var(--bg-secondary)]">
-      <img
-        class="h-full w-full object-cover"
-        [src]="community().banner_image"
-        [alt]="community().name + ' banner'"
-      >
-      <div class="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent"></div>
-    </div>
-  }
-
-  <div class="p-4" [class.pt-4]="!showBanner() || !community().banner_image">
+  <div class="p-4">
     <div class="flex items-start gap-3">
       <img
         class="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover"

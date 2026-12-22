@@ -15,7 +15,7 @@ import {
 } from './create-community-modal/create-community-modal';
 
 const PAGE_SIZE = 20;
-type CommunityView = 'discover' | 'mine';
+type CommunityView = 'subscribed' | 'mine';
 
 function appendUniqueCommunities(
   current: CommunityModel[],
@@ -54,23 +54,24 @@ export class Community implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly communityService = inject(CommunityServices);
   private readonly notificationService = inject(NotificationService);
-  private readonly params = toSignal(inject(ActivatedRoute).paramMap);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly activeView = computed<CommunityView>(() =>
-    this.params()?.get('view') === 'mine' ? 'mine' : 'discover',
+    this.params()?.get('view') === 'mine' ? 'mine' : 'subscribed',
   );
   readonly search = new FormControl('', { nonNullable: true });
   readonly searchOpen = signal(false);
 
   readonly onGetCommunities = signal<CommunityModel[]>([]);
   readonly onSearchCommunities = signal<CommunityModel[]>([]);
-  readonly onRecommendCommunities = signal<CommunityModel[]>([]);
+  readonly onPopularCommunities = signal<CommunityModel[]>([]);
 
   readonly communitiesLoading = signal(false);
   readonly searchLoading = signal(false);
-  readonly recommendationsLoading = signal(false);
+  readonly popularCommunitiesLoading = signal(false);
   readonly hasMoreCommunities = signal(false);
   readonly hasMoreSearchResults = signal(false);
   readonly joinedIds = signal<number[]>([]);
@@ -78,6 +79,7 @@ export class Community implements OnInit, OnDestroy {
   private communitiesPage = 0;
   private searchPage = 0;
   private searchSubscription?: Subscription;
+  private viewSubscription?: Subscription;
 
   readonly modalState = signal<CommunityModalState>(null);
   readonly showCreatePopup = computed(() => this.modalState() === 'create');
@@ -90,12 +92,13 @@ export class Community implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       applySavedTheme(this.document);
     }
-    this.getCommunities();
-    this.getRecommendedCommunities();
+    this.viewSubscription = this.route.paramMap.subscribe(() => this.getCommunities());
+    this.getPopularCommunities();
   }
 
   ngOnDestroy(): void {
     this.searchSubscription?.unsubscribe();
+    this.viewSubscription?.unsubscribe();
   }
 
   readonly getCommunities = (loadMore = false): void => {
@@ -108,7 +111,13 @@ export class Community implements OnInit, OnDestroy {
     }
 
     this.communitiesLoading.set(true);
-    this.communityService.getCommunities(this.communitiesPage * PAGE_SIZE, PAGE_SIZE).subscribe({
+    const skip = this.communitiesPage * PAGE_SIZE;
+    const communitiesRequest =
+      this.activeView() === 'mine'
+        ? this.communityService.getCreatedCommunities(skip, PAGE_SIZE)
+        : this.communityService.getSubscribedCommunities(skip, PAGE_SIZE);
+
+    communitiesRequest.subscribe({
       next: (communities) => {
         this.onGetCommunities.update((current) =>
           loadMore
@@ -122,7 +131,8 @@ export class Community implements OnInit, OnDestroy {
       error: (error) => {
         this.communitiesLoading.set(false);
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to fetch communities',
+          error.error?.detail || 'Failed to fetch communities',
+          error.error?.detail || 'Failed to fetch communities',
         );
       },
     });
@@ -145,7 +155,7 @@ export class Community implements OnInit, OnDestroy {
 
     this.searchLoading.set(true);
     this.searchSubscription = this.communityService
-      .searchCommunities(query, this.searchPage * PAGE_SIZE, PAGE_SIZE)
+      .searchCommunities(query, this.searchPage, PAGE_SIZE)
       .subscribe({
         next: (communities) => {
           this.onSearchCommunities.update((current) =>
@@ -160,23 +170,24 @@ export class Community implements OnInit, OnDestroy {
         error: (error) => {
           this.searchLoading.set(false);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to search communities',
+            error.error?.detail || 'Failed to search communities',
+            error.error?.detail || 'Failed to search communities',
           );
         },
       });
   };
 
-  readonly getRecommendedCommunities = (): void => {
-    this.recommendationsLoading.set(true);
-    this.communityService.getRecommendedCommunities(PAGE_SIZE).subscribe({
+  readonly getPopularCommunities = (): void => {
+    this.popularCommunitiesLoading.set(true);
+    this.communityService.getPopularCommunities(0, PAGE_SIZE).subscribe({
       next: (communities) => {
-        this.onRecommendCommunities.set(communities);
-        this.recommendationsLoading.set(false);
+        this.onPopularCommunities.set(communities);
+        this.popularCommunitiesLoading.set(false);
       },
       error: (error) => {
-        this.recommendationsLoading.set(false);
+        this.popularCommunitiesLoading.set(false);
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to fetch recommended communities',
+          error.error?.detail || 'Failed to fetch popular communities',
         );
       },
     });
@@ -190,12 +201,12 @@ export class Community implements OnInit, OnDestroy {
         );
         this.onGetCommunities.update((items) => changeMemberCount(items, community.id, 1));
         this.onSearchCommunities.update((items) => changeMemberCount(items, community.id, 1));
-        this.onRecommendCommunities.update((items) => changeMemberCount(items, community.id, 1));
+        this.onPopularCommunities.update((items) => changeMemberCount(items, community.id, 1));
         this.notificationService.showSuccess(response.message);
       },
       error: (error) => {
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to join community',
+          error.error?.detail || 'Failed to join community',
         );
       },
     });
@@ -207,15 +218,20 @@ export class Community implements OnInit, OnDestroy {
         this.joinedIds.update((ids) => ids.filter((id) => id !== community.id));
         this.onGetCommunities.update((items) => changeMemberCount(items, community.id, -1));
         this.onSearchCommunities.update((items) => changeMemberCount(items, community.id, -1));
-        this.onRecommendCommunities.update((items) => changeMemberCount(items, community.id, -1));
+        this.onPopularCommunities.update((items) => changeMemberCount(items, community.id, -1));
         this.notificationService.showSuccess('Left community');
       },
       error: (error) => {
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to leave community',
+          error.error?.detail || 'Failed to leave community',
         );
       },
     });
+  };
+
+  readonly openCommunity = (community: CommunityModel): void => {
+    this.searchOpen.set(false);
+    void this.router.navigate(['/community', community.id]);
   };
 
   readonly editCommunity = (community: CommunityModel): void => {
@@ -243,7 +259,8 @@ export class Community implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to create community',
+            error.error?.detail || 'Failed to create community',
+            error.error?.detail || 'Failed to create community',
           );
         },
       });
@@ -271,7 +288,7 @@ export class Community implements OnInit, OnDestroy {
               item.id === updatedCommunity.id ? updatedCommunity : item,
             ),
           );
-          this.onRecommendCommunities.update((communities) =>
+          this.onPopularCommunities.update((communities) =>
             communities.map((item) =>
               item.id === updatedCommunity.id ? updatedCommunity : item,
             ),
@@ -280,7 +297,8 @@ export class Community implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to update community',
+            error.error?.detail || 'Failed to update community',
+            error.error?.detail || 'Failed to update community',
           );
         },
       });

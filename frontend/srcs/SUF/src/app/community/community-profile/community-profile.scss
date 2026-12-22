@@ -1,0 +1,8 @@
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+textarea {
+  resize: none;
+}

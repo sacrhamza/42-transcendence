@@ -1,9 +1,10 @@
 import { Component, EventEmitter, inject, input, Input, Output, signal } from '@angular/core';
 import { FriendsService } from '../../../services/friends-service';
 import { NotificationService } from '../../../services/notification';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
-  imports: [],
+  imports: [TranslatePipe],
   selector: 'app-friend-card',
   styleUrl: './friend-card.scss',
   templateUrl: './friend-card.html',
@@ -11,6 +12,7 @@ import { NotificationService } from '../../../services/notification';
 export class FriendCard {
   private readonly friendsService = inject(FriendsService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
 
   @Input() id = 0;
   @Input() username = 'Friend Name';
@@ -31,7 +33,7 @@ export class FriendCard {
         this.notificationService.showSuccess(response.message);
       },
       error: (error) => {
-        this.notificationService.showError(error.error?.message || 'Failed to send friend request');
+        this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.sendFailed'));
       },
     });
   }
@@ -39,11 +41,11 @@ export class FriendCard {
   removeFriend(): void {
     this.friendsService.removeFriend(this.id).subscribe({
       next: () => {
-        this.notificationService.showSuccess('Friend removed');
+        this.notificationService.showSuccess(this.translate.instant('friends.notifications.friendRemoved'));
         this.actionComplete.emit();
       },
       error: (error) => {
-        this.notificationService.showError(error.error?.message || 'Failed to remove friend');
+        this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.removeFailed'));
       },
     });
   }
@@ -55,7 +57,7 @@ export class FriendCard {
         this.actionComplete.emit();
       },
       error: (error) => {
-        this.notificationService.showError(error.error?.message || 'Failed to accept friend request');
+        this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.acceptFailed'));
       },
     });
   }
@@ -63,11 +65,11 @@ export class FriendCard {
   declineRequest(): void {
     this.friendsService.declineFriendRequest(this.id).subscribe({
       next: () => {
-        this.notificationService.showSuccess('Friend request declined');
+        this.notificationService.showSuccess(this.translate.instant('friends.notifications.declined'));
         this.actionComplete.emit();
       },
       error: (error) => {
-        this.notificationService.showError(error.error?.message || 'Failed to decline friend request');
+        this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.declineFailed'));
       },
     });
   }
