@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { RegisterDto } from '../dto/RegisterDto.js';
-import validations from './custom-func/lib.js';
+import { passwordContainsUsername } from './custom-func/lib.js';
 import { UsersService } from '../users/user.service.js';
 import { EmailVerificationService } from '../email-verification/email-verification.service.js';
 import { RedisService } from '../redis/redis.service.js';
@@ -44,7 +44,7 @@ export class AuthService {
 
   async registerNewUser(data: RegisterDto, baseUrl: string) {
     // additional check for if the password username
-    if (validations.validators.register.password(data))
+    if (passwordContainsUsername(data.password, data.username))
       throw new BadRequestException(
         this.i18n.t('auth.PASSWORD_CONTAINS_USERNAME', {
           lang: I18nContext.current()?.lang ?? 'en',
@@ -439,6 +439,14 @@ export class AuthService {
           lang: I18nContext.current()?.lang ?? 'en',
         }),
       );
+
+    if (passwordContainsUsername(newPassword, user.username))
+      throw new BadRequestException(
+        this.i18n.t('auth.PASSWORD_CONTAINS_USERNAME', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await this.userservice.updateUserPassword(user.mail, passwordHash);
   }

@@ -6,12 +6,23 @@ import {
   Matches,
 } from 'class-validator';
 import { i18nValidationMessage } from 'nestjs-i18n';
+import { Transform } from 'class-transformer';
+import { USERNAME_REGEX } from '../common/constants/username-validation.js';
 
 export class UpdateProfileDto {
-  @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
+  @Transform(function (params) {
+    const value = params.value;
+
+    if (typeof value === 'string') {
+      return value.toLowerCase();
+    }
+
+    return value;
+  })
+  @Matches(USERNAME_REGEX, {
     message: i18nValidationMessage('validation.INVALID_USERNAME_FORMAT'),
   })
-  @MaxLength(50, {
+  @MaxLength(75, {
     message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'USERNAME' }),
   })
   @MinLength(2, {
