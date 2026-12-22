@@ -14,8 +14,8 @@ jobs:
 
       - name: Configure SSH Key File
         env:
-          DOMAIN_NAME={{ secrets.DOMAIN_NAME }} 
-          SERVER_USER={{ secrets.SERVER_USER }} 
+          DOMAIN_NAME: {{ secrets.DOMAIN_NAME }} 
+          SERVER_USER: {{ secrets.SERVER_USER }} 
         run: |
           mkdir -p ~/.ssh
           echo "${{ secrets.SECRET_KEY }}" > ~/.ssh/secret.pem
