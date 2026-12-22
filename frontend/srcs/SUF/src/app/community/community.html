@@ -1,1 +1,97 @@
-<p>community works!</p>
+<main
+  class="p-3 sm:p-5 w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 border h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] border-[var(--border-color)] rounded-2xl overflow-x-hidden overflow-y-auto"
+  (click)="searchOpen.set(false)">
+  <div class="relative">
+    <div class="flex items-center gap-2">
+      <label
+        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] items-center">
+        <i class="fa-solid fa-magnifying-glass text-[var(--text-secondary)]" aria-hidden="true"></i>
+        <input class="min-w-0 flex-1 ml-2" placeholder="Search communities..." maxlength="50" [formControl]="search"
+          (click)="$event.stopPropagation()" (focus)="searchOpen.set(true)"
+          (input)="searchOpen.set(true); searchCommunities()" />
+      </label>
+      <button type="button" aria-label="Create community" title="Create community"
+        class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[var(--primary-color)] text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+        (click)="modalState.set('create')">
+        <i class="fa-solid fa-plus text-xl"></i>
+      </button>
+    </div>
+
+    @if (search.value.trim() !== '' && searchOpen()) {
+    <div class="absolute left-0 top-full z-40 w-full flex">
+      <app-community-list
+        class="m-2 mr-4 max-h-[40vh] flex-1 min-w-0 overflow-y-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]  shadow-xl/30 flex items-center p-3 "
+        [searchQuery]="search.value" type="search" layout="popup" [communityData]="onSearchCommunities()"
+        [pageLoading]="searchLoading()" [hasMore]="hasMoreSearchResults()" [joinedIds]="joinedIds()"
+        [onJoin]="joinCommunity" [onOpen]="editCommunity" [onEdit]="editCommunity"
+        [onLoadMore]="searchCommunities"></app-community-list>
+      <button type="button" aria-label="Create community" title="Create community"
+        class="grid h-12 w-12 shrink-0 place-items-center"><i class="fa-solid fa-plus text-xl"></i>
+      </button>
+    </div>
+    }
+  </div>
+
+  <section class="mt-7">
+    <div class="mb-3 flex items-end justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
+          Find your people
+        </p>
+        <h2 class="mt-1 text-xl font-bold text-[var(--text-primary)]">
+          Recommended Communities
+        </h2>
+      </div>
+      <div class="hidden gap-2 sm:flex">
+        <button aria-label="Scroll recommendations left" class="community-scroll"
+          onclick="document.getElementById('community-slider')?.scrollBy({left:-320,behavior:'smooth'})">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button aria-label="Scroll recommendations right" class="community-scroll"
+          onclick="document.getElementById('community-slider')?.scrollBy({left:320,behavior:'smooth'})">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+    <app-community-list class="block" listId="community-slider" [communityData]="onRecommendCommunities()"
+      [pageLoading]="recommendationsLoading()" [joinedIds]="joinedIds()" layout="slider" [onJoin]="joinCommunity"
+      [onOpen]="editCommunity" [onEdit]="editCommunity" />
+  </section>
+
+  <section class="mt-5">
+    <div class="mb-4">
+      <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
+        Your space
+      </p>
+      <h2 class="mt-1 text-xl font-bold text-[var(--text-primary)]">Communities</h2>
+    </div>
+    <div class="inline-flex w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1">
+      <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition"
+        [class.bg-[var(--primary-color)]]="activeView() === 'discover'" [class.text-white]="activeView() === 'discover'"
+        [class.text-[var(--text-secondary)]]="activeView() !== 'discover'" routerLink="/community/discover">
+        <i class="fa-regular fa-compass mr-2"></i>
+        Discover
+      </button>
+      <button type="button" class="flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition"
+        [class.bg-[var(--primary-color)]]="activeView() === 'mine'" [class.text-white]="activeView() === 'mine'"
+        [class.text-[var(--text-secondary)]]="activeView() !== 'mine'" routerLink="/community/mine">
+        <i class="fa-solid fa-users mr-2"></i>
+        My Communities
+      </button>
+    </div>
+
+    <div class="mt-4">
+      <app-community-list [communityData]="onGetCommunities()" [pageLoading]="communitiesLoading()"
+        [hasMore]="hasMoreCommunities()" [joinedIds]="joinedIds()" layout="grid" [onJoin]="joinCommunity"
+        [onOpen]="editCommunity" [onEdit]="editCommunity" [onLoadMore]="getCommunities" />
+    </div>
+  </section>
+</main>
+
+@if (showCreatePopup()) {
+<app-create-community-modal [onClosed]="modalState.set" [onCreated]="createCommunity" />
+}
+
+@if (editingCommunity(); as selected) {
+<app-create-community-modal [community]="selected" [onClosed]="modalState.set" [onCreated]="updateCommunity" />
+}

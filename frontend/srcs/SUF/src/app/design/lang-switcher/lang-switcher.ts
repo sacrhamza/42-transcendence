@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service';
 
 @Component({
-  imports: [],
+  imports: [TranslatePipe],
   standalone: true,
   selector: 'app-lang-switcher',
   styleUrl: './lang-switcher.scss',

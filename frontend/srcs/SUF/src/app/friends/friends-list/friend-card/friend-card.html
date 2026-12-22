@@ -1,37 +1,49 @@
-<button class="group flex items-center  gap-2 p-2 hover:bg-[var(--bg-secondary)] cursor-pointer border border-[var(--border-color)] w-[calc(100%-8px)] rounded-lg m-1 focus:border-[var(--primary-color)]
-focus:bg-[var(--bg-secondary)]">
-
+<div class="group flex items-center  gap-2 p-2 hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] w-[calc(100%-8px)] rounded-lg m-1">
     <img
-      src="assets/testprofile.jpg"
+      [src]="profileImage"
       alt="Profile"
       class="w-10 h-10 rounded-full border-2 border-[var(--border-color)] shrink-0 group-focus:border-[var(--primary-color)]"
     />
 
     <div class="min-w-0 flex-1 flex flex-col items-end overflow-hidden">
-        <p class="text-sm w-full text-start font-semibold truncate">Friend Name</p>
+        <p class="text-sm w-full text-start font-semibold truncate">{{ username }}</p>
         @if (showLastMessage) {
             <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">Last message preview...</p>
+        }
+        @if (sentRequest) {
+            <p class="text-xs w-full text-start text-[var(--text-secondary)] truncate">{{ date }}</p>
         }
     </div>
 
     <div class="ml-auto flex shrink-0 items-center gap-3 text-[var(--text-secondary)]">
-        @if (showMessageAction) {
-            <button type="button" class="focus:outline-none" (click)="$event.stopPropagation()">
+        
+        <span class="flex shrink-0 items-center gap-3 justify-center text-[var(--text-secondary)]">
+            @if (showMessageAction) {
+                <button type="button" title="Message" aria-label="Message" class="focus:outline-none">
                 <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-            </button>
-        }
-        <span class="flex w-5 justify-center" [attr.title]="isFriend ? 'Remove friend' : 'Add friend'">
-            @if (isFriend) {
-                <button type="button" class="focus:outline-none" (click)="$event.stopPropagation()">
-                    <i class="fa-solid fa-user-xmark" aria-hidden="true"></i>
+                </button>
+            }
+            @if (showAcceptActions) {
+                <button type="button" title="Accept request" aria-label="Accept request" class="focus:outline-none" (click)="acceptRequest()">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                </button>
+                <button type="button" title="Decline request" aria-label="Decline request" class="focus:outline-none" (click)="declineRequest()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            } @else if (showDeclineActions) {
+                <button type="button" title="Decline request" aria-label="Decline request" class="focus:outline-none" (click)="declineRequest()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            } @else if (isFriend) {
+                <button type="button" title="Remove friend" aria-label="Remove friend" class="focus:outline-none" (click)="removeFriend()">
+                    <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
                 </button>
             } @else {
-                <button type="button" class="focus:outline-none" (click)="$event.stopPropagation()">
+                <button type="button" title="Add friend" aria-label="Add friend" class="focus:outline-none" (click)="addFriend()">
                     <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                 </button>
             }
         </span>
     </div>
 
-</button>
-
+</div>

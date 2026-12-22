@@ -31,7 +31,7 @@ server {
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
 
-  location /api/user/profile/me/avatar {
+  location =  /api/user/profile/me/avatar {
     client_max_body_size 2M;
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }

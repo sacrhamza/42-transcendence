@@ -1,14 +1,33 @@
-<div
-    class="flex w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 border h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] border-[var(--border-color)] rounded-2xl overflow-hidden">
+<main class="flex w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 border h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] border-[var(--border-color)] rounded-2xl overflow-hidden"
+    (click)="open.set(false)">
     <div class="flex-1 h-full border-r border-[var(--border-color)] overflow-x-hidden overflow-y-auto">
-        <div>
-            <input type="text" placeholder="Search friends..."
-                class="w-[calc(100%-1rem)] rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none  focus:border-[var(--primary-color)]"
-                maxlength="1000">
+        <div class="relative">
+            <div class="flex items-center justify-between w-full">
+                <div class="flex items-center justify-between w-full">
+                    <label
+                        class="flex min-w-0 flex-1 min-w-0 rounded-lg px-4 py-2 m-2 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] items-center">
+                        <i class="fa-solid fa-magnifying-glass text-[var(--text-secondary)]" aria-hidden="true"></i>
+                        <input class="min-w-0 flex-1 ml-2 " placeholder="Search friends..." maxlength="50"
+                        [formControl]="search" (click)="$event.stopPropagation()" (input)="open.set(true)" />
+                    </label>
+                    <a class="shrink-0 px-2 py-2 m-1 text-[var(--text-primary)] bg-[var(--bg-secondary)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] rounded-full"
+                        href="/friends-requests">
+                        <i class="fa-solid fa-arrows-down-to-people text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+            @if (search.value.trim() !== '' && this.open()) {
+            <div class="absolute w-full flex left-0 top-full z-10">
+                <app-friends-list
+                    class="flex-1 min-w-0 bg-[var(--bg-primary)] m-2 border border-[var(--border-color)] rounded-lg shadow-xl/30 max-h-[40vh] p-5"
+                    view="friends" [searchQuery]="search.value" type="search"></app-friends-list>
+                <i class="fa-solid fa-arrows-down-to-people invisible shrink-0 px-2 py-2 m-1 text-2xl"></i>
+            </div>
+            }
         </div>
         <div>
             <app-friends-list view="friends"></app-friends-list>
         </div>
     </div>
 
-</div>
+</main>

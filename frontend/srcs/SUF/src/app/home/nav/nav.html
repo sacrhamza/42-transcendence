@@ -4,12 +4,13 @@
 			<a routerLink="/profile" class="flex items-center gap-2 min-w-0 cursor-pointer">
 				<img [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl" alt="Profile" class="w-10 h-10 rounded-full border border-[var(--border-color)] shrink-0" />
 
-				<p class="text-sm truncate w-16">
+				<p class="text-sm truncate w-16 lg:w-fit">
 					{{userService.userData()?.username ?? 'UserUsername'}}
 				</p>
 			</a>
 			<!-- Logout button -->
-			<button class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'Logout'">
+			<button 
+				(click)="logout()" class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'Logout'">
 				<i class="fa-solid fa-right-from-bracket"></i>
 			</button>
 			<!-- Desktop language switcher -->

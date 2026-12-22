@@ -3,6 +3,20 @@ import { Component, DOCUMENT, inject, PLATFORM_ID, signal } from '@angular/core'
 
 export type Theme = 'light' | 'dark';
 
+export function applySavedTheme(document: Document): Theme {
+  const savedTheme = localStorage.getItem('app-theme');
+  const theme = savedTheme === 'dark' ? 'dark' : 'light';
+  applyTheme(document, theme);
+  localStorage.setItem('app-theme', theme);
+  return theme;
+}
+
+function applyTheme(document: Document, theme: Theme): void {
+  const root = document.documentElement;
+  root.classList.remove('light-theme', 'dark-theme');
+  root.classList.add(`${theme}-theme`);
+}
+
 @Component({
   imports: [],
   standalone: true,
@@ -19,13 +33,7 @@ export class ThemeSwitcher {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      const savedTheme = localStorage.getItem('app-theme');
-
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        this.setTheme(savedTheme);
-      } else {
-        this.setTheme('light');
-      }
+      this.currentTheme.set(applySavedTheme(this.document));
     }
   }
 
@@ -33,11 +41,7 @@ export class ThemeSwitcher {
     this.currentTheme.set(theme);
 
     if (isPlatformBrowser(this.platformId)) {
-      const root = this.document.documentElement;
-
-      root.classList.remove('light-theme', 'dark-theme');
-      root.classList.add(`${theme}-theme`);
-
+      applyTheme(this.document, theme);
       localStorage.setItem('app-theme', theme);
     }
   }

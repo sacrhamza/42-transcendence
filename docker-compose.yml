@@ -103,7 +103,7 @@ services:
       - POSTGRES_DB
       - POSTGRES_PORT
       - FASTAPI_PORT
-      - COMMUNITY_ICONS_DIR
+      - COMMUNITY_IMAGES_DIR
     ports:
       - ${FASTAPI_PORT}:${FASTAPI_PORT}
     volumes:

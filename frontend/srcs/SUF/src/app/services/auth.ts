@@ -1,6 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
+import {
+  catchError,
+  finalize,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  switchMap,
+  throwError,
+} from 'rxjs';
 
 @Service()
 export class Auth {
@@ -47,6 +56,14 @@ export class Auth {
     );
   }
 
+  logout(): Observable<Response> {
+    return this.http.post<Response>(
+      `${this.authUrl}/logout`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
   loginWith42(): void {
     window.location.href = `${this.authUrl}/42`;
   }
@@ -57,29 +74,42 @@ export class Auth {
     }).pipe(
       map(() => true),
       catchError(error => {
-        if (error.status !== 401)
+        if (error.status !== 401) {
           return throwError(() => error);
+        }
 
         return this.refreshToken().pipe(
-          switchMap(refreshed => refreshed
-            ? this.http.get(`${this.authUrl}/me`, {
-                withCredentials: true
-              }).pipe(map(() => true))
-            : of(false)
-          )
+          switchMap(refreshed => {
+            if (!refreshed) {
+              return of(false);
+            }
+
+            return this.http.get(`${this.authUrl}/me`, {
+              withCredentials: true,
+            }).pipe(
+              map(() => true),
+              catchError(retryError =>
+                retryError.status === 401 ? of(false) : throwError(() => retryError)
+              )
+            );
+          })
         );
       })
     );
   }
 
+  private refreshInFlight?: Observable<boolean>;
+
   refreshToken(): Observable<boolean> {
-    return this.http.post(
+    return this.refreshInFlight ??= this.http.post(
       `${this.authUrl}/refresh`,
       {},
       { withCredentials: true }
     ).pipe(
       map(() => true),
-      catchError(() => of(false))
+      catchError(() => of(false)),
+      finalize(() => this.refreshInFlight = undefined),
+      shareReplay({ bufferSize: 1, refCount: false })
     );
   }
 }
