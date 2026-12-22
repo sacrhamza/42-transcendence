@@ -4,7 +4,7 @@
 	<aside
 	class="relative h-fit w-[95%] lg:w-[80%] mt-[calc(var(--navbar-height-sm)+var(--navbar-top-margin)+1rem)] lg:mt-[calc(var(--navbar-height-lg)+var(--navbar-top-margin)+1rem)] bg-[var(--bg-secondary)] text-[var(--text-primary)] shadow-xl rounded-2xl z-50 overflow-hidden"
 		(click)="$event.stopPropagation()">
-		<button class="absolute top-4 right-5 text-2xl" (click)="sideBarService.closeMobileSidebar()">
+		<button [attr.aria-label]="'sidebar.closeMenu' | translate" [attr.title]="'sidebar.closeMenu' | translate" class="absolute top-4 right-5 text-2xl" (click)="sideBarService.closeMobileSidebar()">
 			<i class="fa-solid fa-xmark"></i>
 		</button>
 

@@ -95,7 +95,12 @@ def fetch_user_memberships(
 
 
 def _get_community_images_dir() -> Path:
-    return Path(os.getenv(COMMUNITY_IMAGES_DIR_ENV)).resolve()
+    raw_dir = os.getenv(COMMUNITY_IMAGES_DIR_ENV)
+    if not raw_dir:
+        raise RuntimeError(
+            f"Missing required environment variable: {COMMUNITY_IMAGES_DIR_ENV}"
+        )
+    return Path(raw_dir).resolve()
 
 
 def _detect_image_extension(raw: bytes) -> str | None:

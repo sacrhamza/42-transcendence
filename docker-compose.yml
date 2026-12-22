@@ -18,8 +18,6 @@ services:
     volumes:
       - ./devops/nginx/templates/:/etc/nginx/templates/:ro
       - frontend-data:/var/lib/data/frontend
-      # - avatars-dir:/var/lib/imgs/avatars
-      # - community-icons-dir:/var/lib/imgs/vk 
       - imgs:/var/lib/imgs
       - ./logs/nginx/:/var/log/nginx/
     ports:
@@ -65,7 +63,7 @@ services:
       mail_server:
         condition: service_healthy
     volumes:
-      - avatars-dir:${AVATAR_UPLOAD_DIR}
+      - imgs:/var/lib/data/
     environment:
       AVATAR_UPLOAD_DIR: "${AVATAR_UPLOAD_DIR:?}"
       POSTGRES_DB: "${POSTGRES_DB:?}"
@@ -109,7 +107,7 @@ services:
     ports:
       - "127.0.0.0:${FASTAPI_PORT}:${FASTAPI_PORT}"
     volumes:
-      - community-icons-dir:${COMMUNITY_IMAGES_DIR}
+      - imgs:/var/lib/data
     secrets:
       - suf_user
       - suf_password
@@ -579,16 +577,6 @@ volumes:
     driver_opts:
       <<: *driver-opts
       device: ${PWD}/data/frontend/
-  avatars-dir:
-    driver: local
-    driver_opts:
-      <<: *driver-opts
-      device: ${PWD}/data/imgs/avatars/
-  community-icons-dir:
-    driver: local
-    driver_opts:
-      <<: *driver-opts
-      device: ${PWD}/data/imgs/communities/icons
   prometheus-tsdb:
     driver: local
     driver_opts:

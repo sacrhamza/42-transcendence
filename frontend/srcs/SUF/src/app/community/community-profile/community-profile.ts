@@ -3,8 +3,10 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, distinctUntilChanged, map, Observable, of, switchMap } from 'rxjs';
 import { Community, CommunityServices } from '../../services/community-services';
+import { resolveCommunityImageUrl } from '../../core/utils/image-url';
 import { NotificationService } from '../../services/notification';
 import { DiscussionPost, PostService } from '../../services/post-service';
 import { PostList } from '../../post/post-list/post-list';
@@ -15,7 +17,7 @@ type CommunityProfileState =
 const POST_PAGE_SIZE = 20;
 
 @Component({
-  imports: [DecimalPipe, ReactiveFormsModule, PostList],
+  imports: [DecimalPipe, ReactiveFormsModule, PostList, TranslatePipe],
   selector: 'app-community-profile',
   styleUrl: './community-profile.scss',
   templateUrl: './community-profile.html',
@@ -26,6 +28,7 @@ export class CommunityProfile implements OnInit {
   private readonly communityService = inject(CommunityServices);
   private readonly postService = inject(PostService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly state = signal<CommunityProfileState>({ status: 'loading' });
@@ -41,7 +44,13 @@ export class CommunityProfile implements OnInit {
       '&shapeVariant=circle,square,hexagon,plus&shapeProbability=92'
     );
   });
-  readonly logoFailed = signal(false);
+  readonly failedLogoUrl = signal<string | null>(null);
+  readonly communityLogoUrl = computed(() => {
+    const current = this.state();
+    if (current.status !== 'loaded') return null;
+    const url = resolveCommunityImageUrl(current.community.image);
+    return url && url !== this.failedLogoUrl() ? url : null;
+  });
   readonly postForm = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
@@ -129,13 +138,17 @@ export class CommunityProfile implements OnInit {
           this.postForm.reset();
           this.postForm.enable();
           this.isCreatingPost.set(false);
-          this.notificationService.showSuccess('Post created successfully');
+          this.notificationService.showSuccess(
+            this.translate.instant('community.notifications.postCreated'),
+          );
         },
         error: (error) => {
           this.postForm.enable();
           this.isCreatingPost.set(false);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to create post',
+            error.error?.detail ||
+              error.error?.message ||
+              this.translate.instant('community.notifications.postCreateFailed'),
           );
         },
       });
@@ -189,7 +202,9 @@ export class CommunityProfile implements OnInit {
           this.postsLoadingMore.set(false);
           this.postsLoadError.set(true);
           this.notificationService.showError(
-            error.error?.detail || error.error?.message || 'Failed to fetch posts',
+            error.error?.detail ||
+              error.error?.message ||
+              this.translate.instant('community.notifications.postsFetchFailed'),
           );
         },
       });
@@ -205,14 +220,18 @@ export class CommunityProfile implements OnInit {
 
   private fetchCommunity(id: number): Observable<CommunityProfileState> {
     if (!Number.isSafeInteger(id) || id <= 0) {
-      this.notificationService.showError('Invalid community');
+      this.notificationService.showError(
+        this.translate.instant('community.notifications.invalid'),
+      );
       return of<CommunityProfileState>({ status: 'error' });
     }
 
     return this.communityService.getCommunity(id).pipe(
       map((community): CommunityProfileState => ({ status: 'loaded', community })),
       catchError((error) => {
-        this.notificationService.showError(error.error?.detail || 'Failed to fetch community');
+        this.notificationService.showError(
+          error.error?.detail || this.translate.instant('community.notifications.fetchOneFailed'),
+        );
         return of<CommunityProfileState>({ status: 'error' });
       }),
     );

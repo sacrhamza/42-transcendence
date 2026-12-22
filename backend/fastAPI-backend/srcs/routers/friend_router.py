@@ -3,6 +3,7 @@ from typing import Annotated
 from crud import friend_crud
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, status
+from i18n import RequestLang, translate_message
 from schemas.friend_schema import (
     FriendRequestCreate,
     FriendRequestResponse,
@@ -36,10 +37,11 @@ def unfriend(
 def send_request(
     payload: FriendRequestCreate,
     current_user_id: CurrentUserId,
+    lang: RequestLang,
     db: Annotated[Session, Depends(get_db)],
 ):
     friend_crud.send_friend_request(db, current_user_id, payload.recipient_id)
-    return {"message": "Friend request sent"}
+    return {"message": translate_message("Friend request sent", lang)}
 
 
 @router.get("/requests/incoming", response_model=list[FriendRequestResponse])
@@ -62,10 +64,11 @@ def list_outgoing_requests(
 def accept_request(
     sender_id: int,
     current_user_id: CurrentUserId,
+    lang: RequestLang,
     db: Annotated[Session, Depends(get_db)],
 ):
     friend_crud.accept_friend_request(db, current_user_id, sender_id)
-    return {"message": "Friend request accepted"}
+    return {"message": translate_message("Friend request accepted", lang)}
 
 
 @router.delete("/requests/{other_user_id}", status_code=status.HTTP_204_NO_CONTENT)

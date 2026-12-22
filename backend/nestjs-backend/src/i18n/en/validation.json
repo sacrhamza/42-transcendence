@@ -6,7 +6,7 @@
   "MAX_LENGTH": "$t(validation.FIELDS.{field}) must be at most {constraints.0} characters",
   "ALLOWED_VALUES": "$t(validation.FIELDS.{field}) must be one of the following values: {constraints.0}",
   "USERNAME_PATTERN": "Username must start with a letter and contain only letters, numbers, underscores, or hyphens",
-  "INVALID_USERNAME_FORMAT": "Invalid username format",
+  "INVALID_USERNAME_FORMAT": "Username must start with one or more ASCII letters, optionally followed by a single underscore or hyphen, then one or more ASCII letters or digits (0–9)",
   "STRONG_PASSWORD": "Password must be at least {constraints.0.minLength} characters and include an uppercase letter, a lowercase letter, a number, and a symbol",
   "PASSWORD_NO_WHITESPACE": "Password must not contain whitespace",
   "PASSWORD_BYTE_LENGTH": "Password must be between {constraints.0} and {constraints.1} bytes",

@@ -12,15 +12,15 @@
     <div class="mb-5 flex items-start justify-between">
       <div>
         <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
-          {{ community() ? 'Community settings' : 'Make it yours' }}
+          {{ (community() ? 'community.modal.settingsEyebrow' : 'community.modal.createEyebrow') | translate }}
         </p>
         <h2 id="create-community-title" class="mt-1 text-xl font-bold text-[var(--text-primary)]">
-          {{ community() ? 'Edit community' : 'Create community' }}
+          {{ (community() ? 'community.modal.editTitle' : 'community.modal.createTitle') | translate }}
         </h2>
       </div>
       <button
         type="button"
-        aria-label="Close"
+        [attr.aria-label]="'community.modal.close' | translate"
         class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]"
         (click)="close()"
       >
@@ -34,21 +34,21 @@
       (ngSubmit)="submit()"
     >
       <label class="block text-sm font-medium text-[var(--text-primary)]">
-        Community name
+        {{ 'community.modal.nameLabel' | translate }}
         <input
           class="community-field mt-1"
           maxlength="60"
-          placeholder="e.g. Creative minds"
+          [placeholder]="'community.modal.namePlaceholder' | translate"
           formControlName="name"
           required
         >
       </label>
       <label class="block text-sm font-medium text-[var(--text-primary)]">
-        Description
+        {{ 'community.modal.descriptionLabel' | translate }}
         <textarea
           class="community-field mt-1 min-h-24 resize-y"
           maxlength="300"
-          placeholder="What brings your community together?"
+          [placeholder]="'community.modal.descriptionPlaceholder' | translate"
           formControlName="description"
           required
         ></textarea>
@@ -56,7 +56,7 @@
 
       <div class="space-y-4">
         <label class="block text-sm font-medium text-[var(--text-primary)]">
-          Community logo
+          {{ 'community.modal.logoLabel' | translate }}
           <span
             class="upload-tile logo-tile mt-2"
             [class.has-image]="!!image()"
@@ -64,13 +64,13 @@
           >
             <span class="upload-prompt">
               <i class="fa-solid fa-plus"></i>
-              <span>{{ image() ? 'Change logo' : 'Add logo' }}</span>
+              <span>{{ (image() ? 'community.modal.changeLogo' : 'community.modal.addLogo') | translate }}</span>
             </span>
             <input
               class="upload-input"
               type="file"
               accept="image/*"
-              aria-label="Choose community logo"
+              [attr.aria-label]="'community.modal.chooseLogoAria' | translate"
               (change)="pick($event, 'image')"
             >
           </span>
@@ -87,13 +87,13 @@
           class="rounded-lg border border-[var(--border-color)] px-4 py-2.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
           (click)="close()"
         >
-          Cancel
+          {{ 'community.modal.cancel' | translate }}
         </button>
         <button
           type="submit"
           class="rounded-lg bg-[var(--primary-color)] px-4 py-2.5 font-semibold text-white hover:opacity-90"
         >
-          {{ community() ? 'Save Changes' : 'Create Community' }}
+          {{ (community() ? 'community.modal.saveChanges' : 'community.modal.createSubmit') | translate }}
         </button>
       </div>
     </form>

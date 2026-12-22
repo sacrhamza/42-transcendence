@@ -14,7 +14,8 @@ Interactive Swagger UI: `/api/docs`
   - **Discovery:** any authenticated user can list/search/view communities (`GET /api/communities*`) and join them.
   - **Member-only content:** viewing community members, reading/creating posts, reading/creating comments, and voting all require membership in that community (`403` otherwise).
 - **Error format:** `{"detail": "<message>"}` (or `422` validation array).
-  - Common statuses: `400` bad request, `401` unauthorized/inactive user, `403` forbidden, `404` not found, `409` conflict, `422` validation error.
+  - Common statuses: `400` bad request, `401` unauthorized/inactive user, `403` forbidden, `404` not found, `409` conflict, `422` validation error, `503` database unavailable.
+- **Localization (`lang` cookie):** error `detail` strings and action `message` strings are localized to English (`en`, default), French (`fr`), or Arabic (`ar`) based on the `lang` cookie.
 - **Deleted users:** Retained content from deleted accounts exposes `username: "[deleted]"` and `profile_image: "default_image"`.
 
 ---
@@ -24,7 +25,7 @@ Interactive Swagger UI: `/api/docs`
 ### Health
 | Method & Path | Auth | Summary | Response |
 | --- | --- | --- | --- |
-| `GET /health` | Public | Service health check | `200` `{"status": "ok"}` |
+| `GET /health` | Public | Service + PostgreSQL health check | `200` `{"status": "ok"}` · `503` `{"status": "unhealthy"}` |
 
 ---
 
@@ -32,7 +33,7 @@ Interactive Swagger UI: `/api/docs`
 All routes require auth. Creating a community auto-adds the owner as a member (`member_count: 1`, `is_member: true`).
 
 - **`name` rule:** `^[A-Za-z0-9][A-Za-z0-9_]{2,99}$` (3–100 chars, starts with letter/digit, letters/digits/`_` only).
-- **`image` rule:** accepts a default/path (`<= 256` chars, default `"something"`) or a base64 `data:image/...;base64,...` URI (PNG, JPEG, or WebP, max 2 MiB decoded), saved to `COMMUNITY_IMAGES_DIR` and stored as `/api/images/communities/{id}.{ext}`.
+- **`image` rule:** accepts a default/path (`<= 256` chars, default `"something"`) or a base64 `data:image/...;base64,...` URI (PNG, JPEG, or WebP, max 2 MiB decoded), saved to `COMMUNITY_IMAGES_DIR` and stored as `/imgs/communities/icons/{id}.{ext}`.
 
 | Method & Path | Auth | Parameters / Body | Response & Errors |
 | --- | --- | --- | --- |
@@ -40,7 +41,7 @@ All routes require auth. Creating a community auto-adds the owner as a member (`
 | `GET /api/communities` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (substring on `name`); newest first | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/created` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities owned by current user, newest first | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/subscribed` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities joined by current user, recently joined first | `200` `Community[]` · `401`, `422` |
-| `GET /api/communities/popular` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); sorted by `member_count DESC, post_count DESC` | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/popular` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); recommended communities user is not a member of, sorted by `member_count DESC, post_count DESC` | `200` `Community[]` · `401`, `422` |
 | `GET /api/communities/{community_id}` | Auth | Path: `community_id` | `200` `Community` · `401`, `404` |
 | `PATCH /api/communities/{community_id}` | Owner | Path: `community_id`; Body: `name?`, `description?`, `image?` (at least 1 field) | `200` `Community` · `400`, `401`, `403`, `404`, `409`, `422` |
 | `DELETE /api/communities/{community_id}` | Owner | Path: `community_id` (deletes posts, comments, votes, members, and saved image) | `204` · `401`, `403`, `404` |
@@ -57,7 +58,7 @@ Sorted newest first (`post_time DESC, id DESC`). Reading or creating posts requi
 | --- | --- | --- | --- |
 | `POST /api/communities/{community_id}/posts` | Member | Path: `community_id`; Body: `title` (3–300 chars, single-line), `body` (3–10000 chars), trimmed | `201` `DiscussionPost` · `401`, `403`, `404`, `422` |
 | `GET /api/communities/{community_id}/posts` | Member | Path: `community_id`; Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`) | `200` `DiscussionPost[]` · `401`, `403`, `404`, `422` |
-| `GET /api/posts/latest` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`); latest posts across joined communities | `200` `DiscussionPost[]` · `401`, `422` |
+| `GET /api/posts/latest` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`); latest posts by other users across joined communities | `200` `DiscussionPost[]` · `401`, `422` |
 | `GET /api/posts/{post_id}` | Member | Path: `post_id` | `200` `DiscussionPost` · `401`, `403`, `404` |
 | `PATCH /api/posts/{post_id}` | Author | Path: `post_id`; Body: `title?`, `body?` (at least 1 field; sets `edited: true`) | `200` `DiscussionPost` · `400`, `401`, `403`, `404`, `422` |
 | `DELETE /api/posts/{post_id}` | Author | Path: `post_id` (deletes post, comments, votes) | `204` · `401`, `403`, `404` |
@@ -109,7 +110,7 @@ All routes require authentication.
   "id": 1,
   "name": "general",
   "description": "General discussion",
-  "image": "/api/images/communities/1.png",
+  "image": "/imgs/communities/icons/1.png",
   "creation_date": "2026-12-21",
   "post_count": 12,
   "member_count": 5,

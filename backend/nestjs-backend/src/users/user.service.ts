@@ -27,6 +27,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import { I18nService, I18nContext } from 'nestjs-i18n';
+import { passwordContainsUsername } from '../auth/custom-func/lib.js';
 
 @Injectable()
 export class UsersService {
@@ -619,6 +620,14 @@ export class UsersService {
       );
     }
 
+    if (passwordContainsUsername(data.newPassword, user.normal_users.username)) {
+      throw new BadRequestException(
+        this.i18n.t('auth.PASSWORD_CONTAINS_USERNAME', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
+    }
+
     const newPasswordHash = await bcrypt.hash(data.newPassword, 12);
 
     await this.updateUserPassword(user.normal_users.mail, newPasswordHash);
@@ -847,7 +856,7 @@ export class UsersService {
 
     // Delete previous profile image
     const oldAvatar = user.profile_image;
-    const avatarPrefix = '/api/avatar/';
+    const avatarPrefix = '/imgs/avatars/';
 
     if (oldAvatar.startsWith(avatarPrefix)) {
       const oldFilename = oldAvatar.slice(avatarPrefix.length);
@@ -867,7 +876,7 @@ export class UsersService {
     const extension = type_detect.ext;
     const filename = `${user.normal_users?.username ?? user.ft_users?.username}.${extension}`;
     const newFilePath = join(uploadDir, filename);
-    const profileImage = `/api/avatar/${filename}`;
+    const profileImage = `/imgs/avatars/${filename}`;
 
     try {
       await mkdir(uploadDir, { recursive: true });
@@ -924,24 +933,6 @@ export class UsersService {
         }),
       );
     }
-
-    // // Delete previous profile image
-    // const oldAvatar = user.profile_image;
-    // const avatarPrefix = '/api/avatar/';
-
-    // if (oldAvatar.startsWith(avatarPrefix)) {
-    //   const oldFilename = oldAvatar.slice(avatarPrefix.length);
-    //   // check basename
-    //   if (oldFilename && basename(oldFilename) === oldFilename) {
-    //     const oldFilePath = join(uploadDir, oldFilename);
-    //     console.log(oldFilePath);
-    //     await unlink(oldFilePath).catch((error) => {
-    //       if (error.code !== 'ENOENT') {
-    //         this.logger.error('Old avatar cleanup failed', error);
-    //       }
-    //     });
-    //   }
-    // }
 
     return { profileImage };
   }

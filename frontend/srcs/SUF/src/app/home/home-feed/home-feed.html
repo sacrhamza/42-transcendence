@@ -1,0 +1,74 @@
+<main
+  class="h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] w-full overflow-x-hidden overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 text-[var(--text-primary)] sm:p-6 lg:mx-4 lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] lg:w-[calc(100%-1rem)]"
+>
+  <div class="mx-auto max-w-3xl">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">{{ 'home.title' | translate }}</h1>
+        <p class="mt-0.5 text-sm text-[var(--text-secondary)]">
+          {{ 'home.subtitle' | translate }}
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)] disabled:opacity-50"
+          [disabled]="loading()"
+          (click)="refresh()"
+        >
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          {{ 'home.refresh' | translate }}
+        </button>
+        <a
+          routerLink="/community/subscribed"
+          class="inline-flex items-center gap-2 rounded-lg bg-[var(--primary-color)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+        >
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+          {{ 'home.communities' | translate }}
+        </a>
+      </div>
+    </header>
+
+    <label
+      class="mt-4 flex min-w-0 items-center rounded-lg border-b-3 border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-2 text-[var(--text-primary)] focus-within:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
+    >
+      <i class="fa-solid fa-magnifying-glass text-[var(--text-secondary)]" aria-hidden="true"></i>
+      <input
+        type="search"
+        class="ml-2 min-w-0 flex-1 bg-transparent focus:outline-none"
+        [placeholder]="'home.searchPlaceholder' | translate"
+        maxlength="100"
+        [formControl]="search"
+      />
+    </label>
+
+    @if (!loading() && !loadError() && posts().length === 0) {
+      <div
+        class="mt-6 rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-newspaper mb-2 block text-2xl" aria-hidden="true"></i>
+        @if (activeQuery()) {
+          <p>{{ 'home.emptySearch' | translate }}</p>
+        } @else {
+          <p>{{ 'home.emptyFeed' | translate }}</p>
+          <a
+            routerLink="/community/subscribed"
+            class="mt-4 inline-block rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-white transition hover:opacity-90"
+          >
+            {{ 'home.browseCommunities' | translate }}
+          </a>
+        }
+      </div>
+    } @else {
+      <app-post-list
+        class="mt-4 block"
+        [posts]="posts()"
+        [loading]="loading()"
+        [loadingMore]="loadingMore()"
+        [hasMore]="hasMore()"
+        [loadError]="loadError()"
+        (loadMore)="loadMore()"
+      />
+    }
+  </div>
+</main>

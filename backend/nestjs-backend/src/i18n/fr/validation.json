@@ -6,7 +6,7 @@
   "MAX_LENGTH": "Le champ « $t(validation.FIELDS.{field}) » doit contenir au maximum {constraints.0} caractères",
   "ALLOWED_VALUES": "Le champ « $t(validation.FIELDS.{field}) » doit correspondre à l'une des valeurs suivantes : {constraints.0}",
   "USERNAME_PATTERN": "Le nom d'utilisateur doit commencer par une lettre et ne contenir que des lettres, des chiffres, des tirets bas ou des tirets",
-  "INVALID_USERNAME_FORMAT": "Format du nom d'utilisateur invalide",
+  "INVALID_USERNAME_FORMAT": "Le nom d'utilisateur doit commencer par une ou plusieurs lettres ASCII, suivies éventuellement d'un seul séparateur (_ ou -), puis d'au moins un caractère parmi les lettres ASCII et les chiffres de 0 à 9",
   "STRONG_PASSWORD": "Le mot de passe doit contenir au moins {constraints.0.minLength} caractères, une majuscule, une minuscule, un chiffre et un symbole",
   "PASSWORD_NO_WHITESPACE": "Le mot de passe ne doit contenir aucun caractère d'espacement",
   "PASSWORD_BYTE_LENGTH": "Le mot de passe doit avoir une longueur comprise entre {constraints.0} et {constraints.1} octets",

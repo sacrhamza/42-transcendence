@@ -1,13 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../../services/notification';
 import { PostService } from '../../services/post-service';
 import type { DiscussionPost, VoteSummary } from '../../services/post-service';
+import { resolveAvatarUrl } from '../../core/utils/image-url';
 import { PostComments } from './post-comments/post-comments';
 
 @Component({
-  imports: [DatePipe, PostComments],
+  imports: [DatePipe, PostComments, TranslatePipe],
   selector: 'app-post-card',
   styleUrl: './post-card.scss',
   templateUrl: './post-card.html',
@@ -15,6 +17,7 @@ import { PostComments } from './post-comments/post-comments';
 export class PostCard {
   private readonly postService = inject(PostService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly post = input.required<DiscussionPost>();
@@ -24,7 +27,16 @@ export class PostCard {
     const vote = this.voteSummary();
     return vote?.ugc_id === this.post().ugc_id ? vote : null;
   });
+  readonly currentUserVote = computed<boolean | null>(() => {
+    const vote = this.activeVote();
+    return vote ? vote.user_vote : (this.post().user_vote ?? null);
+  });
   readonly score = computed(() => this.activeVote()?.score ?? this.post().score);
+  readonly failedAvatarUrl = signal<string | null>(null);
+  readonly authorAvatarUrl = computed(() => {
+    const url = resolveAvatarUrl(this.post().author.profile_image);
+    return url && url !== this.failedAvatarUrl() ? url : null;
+  });
   readonly isVoting = signal(false);
 
   readonly commentsOpen = signal(false);
@@ -53,9 +65,8 @@ export class PostCard {
     if (this.isVoting()) return;
 
     const post = this.post();
-    const currentVote = this.activeVote();
     const request =
-      currentVote?.user_vote === up
+      this.currentUserVote() === up
         ? this.postService.removeVote(post.ugc_id)
         : this.postService.setVote(post.ugc_id, up);
 
@@ -70,7 +81,9 @@ export class PostCard {
       error: (error) => {
         this.isVoting.set(false);
         this.notificationService.showError(
-          error.error?.detail || error.error?.message || 'Failed to update vote',
+          error.error?.detail ||
+            error.error?.message ||
+            this.translate.instant('posts.voteFailed'),
         );
       },
     });

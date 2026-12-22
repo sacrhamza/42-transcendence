@@ -16,6 +16,7 @@ export interface Community {
     creation_date: string;
     post_count: number;
     member_count: number;
+    is_member?: boolean;
     owner: UserSummary;
 }
 
@@ -71,8 +72,8 @@ export class CommunityServices {
   }
 
   getRecommendedCommunities(limit = 20): Observable<Community[]> {
-    // The API has no dedicated recommendations route, so use its first community page.
-    return this.getCommunities(0, limit);
+    // /popular returns communities the current user has not joined yet.
+    return this.getPopularCommunities(0, limit);
   }
 
   getCommunity(communityId: number): Observable<Community> {

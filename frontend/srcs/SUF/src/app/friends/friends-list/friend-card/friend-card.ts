@@ -1,6 +1,8 @@
-import { Component, EventEmitter, inject, input, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { FriendsService } from '../../../services/friends-service';
 import { NotificationService } from '../../../services/notification';
+import { resolveAvatarUrl } from '../../../core/utils/image-url';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -13,6 +15,7 @@ export class FriendCard {
   private readonly friendsService = inject(FriendsService);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
 
   @Input() id = 0;
   @Input() username = 'Friend Name';
@@ -21,16 +24,48 @@ export class FriendCard {
   @Input() isFriend = false;
   @Input() showMessageAction = false;
   @Input() showLastMessage = false;
+  @Input() lastMessage = '';
+  @Input() selected = false;
+  @Input() showActions = true;
   @Input() sentRequest = false;
   @Input() showAcceptActions = false;
   @Input() showDeclineActions = false;
   @Output() actionComplete = new EventEmitter<void>();
+  @Output() cardClick = new EventEmitter<void>();
 
+  readonly failedImageUrl = signal<string | null>(null);
+  readonly requestSent = signal(false);
+
+  get resolvedProfileImage(): string | null {
+    const url = resolveAvatarUrl(this.profileImage);
+    return url && url !== this.failedImageUrl() ? url : null;
+  }
+
+  get avatarInitial(): string {
+    return (this.username?.trim() || '?').slice(0, 1).toUpperCase();
+  }
+
+  openMessage(): void {
+    if (!this.id) return;
+    void this.router.navigate(['/messages'], {
+      state: {
+        startConversationWith: {
+          id: String(this.id),
+          username: this.username,
+          profileImage: this.profileImage,
+          deleted: false,
+        },
+      },
+    });
+  }
 
   addFriend(): void {
+    if (this.requestSent()) return;
     this.friendsService.sendFriendRequest(this.id).subscribe({
       next: (response) => {
+        this.requestSent.set(true);
         this.notificationService.showSuccess(response.message);
+        this.actionComplete.emit();
       },
       error: (error) => {
         this.notificationService.showError(error.error?.detail || this.translate.instant('friends.notifications.sendFailed'));

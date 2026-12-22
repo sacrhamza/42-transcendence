@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FriendsList } from './friends-list/friends-list';
 import {UserService} from '../services/user-service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  imports: [FriendsList, ReactiveFormsModule, TranslatePipe],
+  imports: [FriendsList, ReactiveFormsModule, RouterLink, TranslatePipe],
   selector: 'app-friends',
   styleUrl: './friends.scss',
   templateUrl: './friends.html',

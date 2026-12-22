@@ -15,6 +15,7 @@ from crud.community_crud import (
 )
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
+from i18n import RequestLang, translate_message
 from schemas.community_schema import (
     CommunityCreate,
     CommunityMemberResponse,
@@ -156,10 +157,11 @@ def delete_community_endpoint(
 def join_community_endpoint(
     community_id: int,
     current_user_id: CurrentUserId,
+    lang: RequestLang,
     db: Annotated[Session, Depends(get_db)],
 ):
     join_community(db, community_id=community_id, user_id=current_user_id)
-    return {"message": "Joined community"}
+    return {"message": translate_message("Joined community", lang)}
 
 
 @router.delete("/{community_id}/leave", status_code=status.HTTP_204_NO_CONTENT)

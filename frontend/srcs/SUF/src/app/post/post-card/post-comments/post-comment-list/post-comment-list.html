@@ -3,18 +3,20 @@
   [formGroup]="commentForm"
   (ngSubmit)="submitComment()"
 >
-  <label class="sr-only" [for]="'comment-body-' + postId()">Write a comment</label>
+  <label class="sr-only" [for]="'comment-body-' + postId()">
+    {{ 'posts.comments.writeLabel' | translate }}
+  </label>
   <textarea
     [id]="'comment-body-' + postId()"
     class="min-h-20 w-full resize-y bg-transparent leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
     formControlName="body"
     maxlength="5000"
-    placeholder="Write a comment..."
+    [placeholder]="'posts.comments.placeholder' | translate"
     rows="3"
   ></textarea>
   @if (commentForm.controls.body.touched && commentForm.controls.body.invalid) {
     <p class="mt-1 text-sm text-[var(--text-secondary)]">
-      Enter a comment with up to 5,000 characters.
+      {{ 'posts.comments.validation' | translate }}
     </p>
   }
   <button
@@ -22,29 +24,39 @@
     class="ms-auto mt-2 block rounded-lg bg-[var(--primary-color)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
     [disabled]="commentForm.invalid || isCreatingComment()"
   >
-    {{ isCreatingComment() ? 'Submitting…' : 'Comment' }}
+    {{ (isCreatingComment() ? 'posts.comments.submitting' : 'posts.comments.submit') | translate }}
   </button>
 </form>
 
 <div class="mt-4 space-y-3" aria-live="polite">
   @if (commentsLoading()) {
-    <p class="py-4 text-center text-sm text-[var(--text-secondary)]">Loading comments…</p>
-  } @else if (comments().length === 0 && commentsError()) {
     <p class="py-4 text-center text-sm text-[var(--text-secondary)]">
-      Comments could not be loaded. Try again.
+      {{ 'posts.comments.loading' | translate }}
     </p>
-    <button
-      type="button"
-      class="mx-auto block rounded-lg bg-[var(--bg-secondary)] px-4 py-2 text-sm font-medium text-[var(--text-primary)]"
-      (click)="loadMore()"
+  } @else if (comments().length === 0 && commentsError()) {
+    <div
+      class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
     >
-      Retry
-    </button>
+      <i class="fa-regular fa-face-frown mb-2 block text-2xl" aria-hidden="true"></i>
+      <p>{{ 'posts.comments.loadError' | translate }}</p>
+      <button
+        type="button"
+        class="mx-auto mt-3 block rounded-lg bg-[var(--bg-secondary)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:opacity-80"
+        (click)="loadMore()"
+      >
+        {{ 'posts.comments.retry' | translate }}
+      </button>
+    </div>
   } @else {
     @for (comment of comments(); track comment.id) {
       <app-post-comment-card [comment]="comment" [now]="currentTime()" />
     } @empty {
-      <p class="py-4 text-center text-sm text-[var(--text-secondary)]">No comments yet.</p>
+      <div
+        class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+        {{ 'posts.comments.empty' | translate }}
+      </div>
     }
   }
 </div>
@@ -52,7 +64,7 @@
 @if (!commentsLoading() && hasMore() && comments().length > 0) {
   @if (commentsError()) {
     <p class="mt-3 text-center text-sm text-[var(--text-secondary)]">
-      More comments could not be loaded.
+      {{ 'posts.comments.loadMoreError' | translate }}
     </p>
   }
   <button
@@ -61,6 +73,13 @@
     [disabled]="loadingMore()"
     (click)="loadMore()"
   >
-    {{ loadingMore() ? 'Loading…' : commentsError() ? 'Retry' : 'Load more comments' }}
+    {{
+      (loadingMore()
+        ? 'posts.comments.loading'
+        : commentsError()
+          ? 'posts.comments.retry'
+          : 'posts.comments.loadMore'
+      ) | translate
+    }}
   </button>
 }

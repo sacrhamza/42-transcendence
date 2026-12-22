@@ -5,7 +5,7 @@
         class="grid h-[calc(100dvh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] place-items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] lg:ms-4 lg:h-[calc(100dvh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]"
         aria-live="polite"
       >
-        Loading community…
+        {{ 'community.profile.loading' | translate }}
       </main>
     }
     @case ('loaded') {
@@ -26,7 +26,7 @@
             }
             <button
               type="button"
-              aria-label="Back to communities"
+              [attr.aria-label]="'community.profile.back' | translate"
               class="absolute start-4 top-4 grid size-10 place-items-center rounded-full bg-slate-950/45 text-white backdrop-blur-sm hover:bg-slate-950/70 focus-visible:ring-2 focus-visible:ring-white"
               (click)="backToCommunities()"
             >
@@ -44,12 +44,12 @@
             <div
               class="absolute bottom-0 left-1/2 grid size-24 -translate-x-1/2 translate-y-1/2 place-items-center overflow-hidden rounded-full border-4 border-[var(--bg-primary)] bg-[var(--bg-secondary)] shadow-md sm:size-28"
             >
-              @if (current.community.image && !logoFailed()) {
+              @if (communityLogoUrl(); as logoUrl) {
                 <img
                   class="absolute inset-0 size-full rounded-full object-cover"
-                  [src]="current.community.image"
-                  [alt]="current.community.name + ' logo'"
-                  (error)="logoFailed.set(true)"
+                  [src]="logoUrl"
+                  [alt]="'community.logoAlt' | translate: { name: current.community.name }"
+                  (error)="failedLogoUrl.set(logoUrl)"
                 />
               } @else {
                 <span
@@ -73,13 +73,13 @@
             </div>
             <dl class="flex shrink-0 self-end divide-x divide-[var(--border-color)] text-center">
               <div class="flex flex-col-reverse pe-5">
-                <dt class="text-sm text-[var(--text-secondary)]">Members</dt>
+                <dt class="text-sm text-[var(--text-secondary)]">{{ 'community.profile.members' | translate }}</dt>
                 <dd class="text-xl font-bold tabular-nums">
                   {{ current.community.member_count | number }}
                 </dd>
               </div>
               <div class="flex flex-col-reverse ps-5">
-                <dt class="text-sm text-[var(--text-secondary)]">Posts</dt>
+                <dt class="text-sm text-[var(--text-secondary)]">{{ 'community.profile.posts' | translate }}</dt>
                 <dd class="text-xl font-bold tabular-nums">
                   {{ current.community.post_count | number }}
                 </dd>
@@ -87,7 +87,7 @@
             </dl>
           </div>
         </header>
-        <section class="mx-auto max-w-3xl p-4 sm:p-7" aria-label="Create a post">
+        <section class="mx-auto max-w-3xl p-4 sm:p-7" [attr.aria-label]="'community.profile.createPostAria' | translate">
           <form
             class="rounded-3xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition focus-within:border-[var(--primary-color)] sm:p-5"
             [formGroup]="postForm"
@@ -98,27 +98,27 @@
               type="text"
               name="title"
               maxlength="300"
-              aria-label="Post title"
-              placeholder="Post title"
+              [attr.aria-label]="'community.profile.titleAria' | translate"
+              [placeholder]="'community.profile.titlePlaceholder' | translate"
               formControlName="title"
             />
             @if (postForm.controls.title.touched && postForm.controls.title.invalid) {
               <p class="mt-2 text-sm text-[var(--text-secondary)]">
-                The title must be between 3 and 300 characters.
+                {{ 'community.profile.titleValidation' | translate }}
               </p>
             }
             <textarea
               class="mt-3 block min-h-20 w-full field-sizing-content bg-transparent leading-6"
               name="body"
-              aria-label="Post body"
-              placeholder="What's on your mind?"
+              [attr.aria-label]="'community.profile.bodyAria' | translate"
+              [placeholder]="'community.profile.bodyPlaceholder' | translate"
               rows="3"
               maxlength="10000"
               formControlName="body"
             ></textarea>
             @if (postForm.controls.body.touched && postForm.controls.body.invalid) {
               <p class="mt-2 text-sm text-[var(--text-secondary)]">
-                The post must be between 3 and 10,000 characters.
+                {{ 'community.profile.bodyValidation' | translate }}
               </p>
             }
             <button
@@ -126,7 +126,7 @@
               class="ms-auto mt-3 flex items-center gap-2 rounded-full bg-[var(--primary-color)] px-5 py-2.5 text-sm font-bold text-white transition enabled:hover:bg-[var(--primary-hover)] focus-visible:ring-2 focus-visible:ring-[var(--primary-color)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               [disabled]="postForm.invalid || isCreatingPost() || postsLoadingMore()"
             >
-              {{ isCreatingPost() ? 'Posting…' : 'Post' }}
+              {{ (isCreatingPost() ? 'community.profile.posting' : 'community.profile.post') | translate }}
               <svg
                 class="size-4"
                 viewBox="0 0 24 24"
@@ -157,13 +157,13 @@
         class="grid h-[calc(100dvh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] place-items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:ms-4 lg:h-[calc(100dvh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]"
       >
         <div class="text-center">
-          <p class="text-lg font-semibold">Unable to load this community.</p>
+          <p class="text-lg font-semibold">{{ 'community.profile.loadError' | translate }}</p>
           <button
             type="button"
             class="mt-4 rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-white"
             (click)="backToCommunities()"
           >
-            Back to communities
+            {{ 'community.profile.back' | translate }}
           </button>
         </div>
       </main>

@@ -40,10 +40,29 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
+    path: 'terms',
+    loadComponent: () =>
+      import('./terms-of-services/terms-of-services').then((module) => module.TermsOfServices),
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./privacy/privacy').then((module) => module.Privacy),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     children: [
-      { path: 'home', component: Home },
+      {
+        path: 'home',
+        component: Home,
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./home/home-feed/home-feed').then((module) => module.HomeFeed),
+          },
+        ],
+      },
       {
         path: 'community',
         component: Home,
@@ -68,13 +87,6 @@ export const routes: Routes = [
               ),
           },
         ],
-      },
-      {
-        path: 'profile-commuinity',
-        loadComponent: () =>
-          import('./community/community-profile/community-profile').then(
-            (module) => module.CommunityProfile,
-          ),
       },
       {
         path: 'friends',
@@ -120,5 +132,9 @@ export const routes: Routes = [
         ],
       },
     ]
+  },
+  {
+    path: '**',
+    redirectTo: 'home',
   },
 ];

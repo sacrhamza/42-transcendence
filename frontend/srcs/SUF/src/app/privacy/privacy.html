@@ -1,0 +1,164 @@
+<div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-secondary)]">
+  <header class="sticky top-0 z-20 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+      <a
+        routerLink="/home"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--primary-color)]"
+      >
+        <img src="/assets/SUF.png" [alt]="'nav.logoTitle' | translate" class="w-16" />
+        <span class="hidden sm:inline">{{ 'legal.backHome' | translate }}</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <app-lang-switcher />
+        <app-theme-switcher />
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-6 py-16">
+    <!-- Header -->
+    <header class="mb-16">
+      <div class="mb-3 text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'legal.eyebrow' | translate }}
+      </div>
+
+      <h1 class="mb-4 text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+        {{ 'privacy.title' | translate }}
+      </h1>
+
+      <p class="text-sm text-[var(--text-muted)]">
+        {{ 'legal.lastUpdated' | translate }}
+      </p>
+
+      <p class="mt-6 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
+        {{ 'privacy.introLead' | translate }}
+      </p>
+    </header>
+
+    <!-- Introduction -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/overview.webp"
+          [alt]="'privacy.s1.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'privacy.s1.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'privacy.s1.title' | translate }}
+          </h2>
+          <p class="text-base leading-8">{{ 'privacy.s1.p1' | translate }}</p>
+          <p class="mt-3 text-base leading-8">{{ 'privacy.s1.p2' | translate }}</p>
+          <p class="mt-3 text-base leading-8">{{ 'privacy.s1.p3' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Information We Collect -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row-reverse">
+        <img
+          src="/assets/imgs/collected_information.webp"
+          [alt]="'privacy.s2.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'privacy.s2.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-6 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'privacy.s2.title' | translate }}
+          </h2>
+
+          <div class="mb-6">
+            <h3 class="mb-2 text-lg font-semibold text-[var(--text-primary)]">
+              {{ 'privacy.s2.accountTitle' | translate }}
+            </h3>
+            <p class="mb-3 leading-7">{{ 'privacy.s2.accountIntro' | translate }}</p>
+            <ul class="list-disc space-y-2 ps-5 leading-7">
+              <li>{{ 'privacy.s2.accountLi1' | translate }}</li>
+              <li>{{ 'privacy.s2.accountLi2' | translate }}</li>
+              <li>{{ 'privacy.s2.accountLi3' | translate }}</li>
+              <li>{{ 'privacy.s2.accountLi4' | translate }}</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="mb-2 text-lg font-semibold text-[var(--text-primary)]">
+              {{ 'privacy.s2.ugcTitle' | translate }}
+            </h3>
+            <p class="mb-3 leading-7">{{ 'privacy.s2.ugcIntro' | translate }}</p>
+            <ul class="list-disc space-y-2 ps-5 leading-7">
+              <li>{{ 'privacy.s2.ugcLi1' | translate }}</li>
+              <li>{{ 'privacy.s2.ugcLi2' | translate }}</li>
+              <li>{{ 'privacy.s2.ugcLi3' | translate }}</li>
+              <li>{{ 'privacy.s2.ugcLi4' | translate }}</li>
+              <li>{{ 'privacy.s2.ugcLi5' | translate }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How We Use Information -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/data_usage.webp"
+          [alt]="'privacy.s3.imgAlt' | translate"
+          class="h-56 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'privacy.s3.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'privacy.s3.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'privacy.s3.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'privacy.s3.li1' | translate }}</li>
+            <li>{{ 'privacy.s3.li2' | translate }}</li>
+            <li>{{ 'privacy.s3.li3' | translate }}</li>
+            <li>{{ 'privacy.s3.li4' | translate }}</li>
+            <li>{{ 'privacy.s3.li5' | translate }}</li>
+            <li>{{ 'privacy.s3.li6' | translate }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="mt-20 border-t border-[var(--border-color)] pt-10">
+      <h2 class="mb-3 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'privacy.contact.title' | translate }}
+      </h2>
+      <p class="leading-7">{{ 'privacy.contact.p1' | translate }}</p>
+      <a
+        href="mailto:sacrhamzaschool@gmail.com"
+        class="mt-3 inline-block font-semibold text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        sacrhamzaschool&#64;gmail.com
+      </a>
+    </section>
+
+    <!-- Footer -->
+    <footer
+      class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-color)] pt-6 text-sm text-[var(--text-muted)]"
+    >
+      <p>{{ 'legal.copyright' | translate }}</p>
+      <a
+        routerLink="/terms"
+        class="font-medium text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        {{ 'legal.termsLink' | translate }}
+      </a>
+    </footer>
+  </main>
+</div>

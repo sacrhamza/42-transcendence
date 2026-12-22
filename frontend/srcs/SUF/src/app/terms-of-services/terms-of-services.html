@@ -1,0 +1,392 @@
+<div class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-secondary)]">
+  <header class="sticky top-0 z-20 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+      <a
+        routerLink="/home"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--primary-color)]"
+      >
+        <img src="/assets/SUF.png" [alt]="'nav.logoTitle' | translate" class="w-16" />
+        <span class="hidden sm:inline">{{ 'legal.backHome' | translate }}</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <app-lang-switcher />
+        <app-theme-switcher />
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-6 py-16">
+    <!-- Header -->
+    <header class="mb-16">
+      <div class="mb-3 text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'legal.eyebrow' | translate }}
+      </div>
+
+      <h1 class="mb-4 text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+        {{ 'terms.title' | translate }}
+      </h1>
+
+      <p class="text-sm text-[var(--text-muted)]">
+        {{ 'legal.lastUpdated' | translate }}
+      </p>
+
+      <p class="mt-6 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
+        {{ 'terms.introLead' | translate }}
+      </p>
+    </header>
+
+    <!-- 01 Introduction -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/overview.webp"
+          [alt]="'terms.s1.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s1.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s1.title' | translate }}
+          </h2>
+          <p class="leading-8">{{ 'terms.s1.p1' | translate }}</p>
+          <p class="mt-3 leading-8">{{ 'terms.s1.p2' | translate }}</p>
+          <p class="mt-3 leading-8">{{ 'terms.s1.p3' | translate }}</p>
+          <p class="mt-3 leading-8">{{ 'terms.s1.p4' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Eligibility and Accounts -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row-reverse">
+        <img
+          src="/assets/imgs/account.webp"
+          [alt]="'terms.s2.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s2.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s2.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s2.p1' | translate }}</p>
+          <p class="mb-3 leading-7">{{ 'terms.s2.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s2.li1' | translate }}</li>
+            <li>{{ 'terms.s2.li2' | translate }}</li>
+            <li>{{ 'terms.s2.li3' | translate }}</li>
+            <li>{{ 'terms.s2.li4' | translate }}</li>
+            <li>{{ 'terms.s2.li5' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s2.p2' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 User Content -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/content.webp"
+          [alt]="'terms.s3.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s3.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s3.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s3.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s3.li1' | translate }}</li>
+            <li>{{ 'terms.s3.li2' | translate }}</li>
+            <li>{{ 'terms.s3.li3' | translate }}</li>
+            <li>{{ 'terms.s3.li4' | translate }}</li>
+            <li>{{ 'terms.s3.li5' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s3.p1' | translate }}</p>
+          <p class="mt-3 leading-7">{{ 'terms.s3.p2' | translate }}</p>
+          <p class="mt-3 leading-7">{{ 'terms.s3.p3' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Public Content and Visibility -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row-reverse">
+        <img
+          src="/assets/imgs/visibility.webp"
+          [alt]="'terms.s4.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s4.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s4.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s4.p1' | translate }}</p>
+          <p class="mb-3 leading-7">{{ 'terms.s4.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s4.li1' | translate }}</li>
+            <li>{{ 'terms.s4.li2' | translate }}</li>
+            <li>{{ 'terms.s4.li3' | translate }}</li>
+            <li>{{ 'terms.s4.li4' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s4.p2' | translate }}</p>
+          <p class="mt-3 leading-7">{{ 'terms.s4.p3' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Acceptable Use -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/acceptable_use.webp"
+          [alt]="'terms.s5.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s5.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s5.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s5.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s5.li1' | translate }}</li>
+            <li>{{ 'terms.s5.li2' | translate }}</li>
+            <li>{{ 'terms.s5.li3' | translate }}</li>
+            <li>{{ 'terms.s5.li4' | translate }}</li>
+            <li>{{ 'terms.s5.li5' | translate }}</li>
+            <li>{{ 'terms.s5.li6' | translate }}</li>
+            <li>{{ 'terms.s5.li7' | translate }}</li>
+            <li>{{ 'terms.s5.li8' | translate }}</li>
+            <li>{{ 'terms.s5.li9' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s5.p1' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Communities and Interactions -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row-reverse">
+        <img
+          src="/assets/imgs/communities.webp"
+          [alt]="'terms.s6.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s6.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s6.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s6.p1' | translate }}</p>
+          <p class="mb-4 leading-7">{{ 'terms.s6.p2' | translate }}</p>
+          <p class="leading-7">{{ 'terms.s6.p3' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Moderation and Enforcement -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row">
+        <img
+          src="/assets/imgs/moderation.webp"
+          [alt]="'terms.s7.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s7.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s7.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s7.p1' | translate }}</p>
+          <p class="mb-3 leading-7">{{ 'terms.s7.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s7.li1' | translate }}</li>
+            <li>{{ 'terms.s7.li2' | translate }}</li>
+            <li>{{ 'terms.s7.li3' | translate }}</li>
+            <li>{{ 'terms.s7.li4' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s7.p2' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Account Deactivation -->
+    <section class="mb-16">
+      <div class="flex flex-col items-center gap-10 md:flex-row-reverse">
+        <img
+          src="/assets/imgs/account_deactivation.webp"
+          [alt]="'terms.s8.imgAlt' | translate"
+          class="h-100 w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover md:w-[40%]"
+        />
+
+        <div class="flex-1">
+          <span class="text-sm font-semibold text-[var(--primary-color)]">
+            {{ 'terms.s8.tag' | translate }}
+          </span>
+          <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+            {{ 'terms.s8.title' | translate }}
+          </h2>
+          <p class="mb-4 leading-7">{{ 'terms.s8.p1' | translate }}</p>
+          <p class="mb-3 leading-7">{{ 'terms.s8.listIntro' | translate }}</p>
+          <ul class="list-disc space-y-2 ps-5 leading-7">
+            <li>{{ 'terms.s8.li1' | translate }}</li>
+            <li>{{ 'terms.s8.li2' | translate }}</li>
+            <li>{{ 'terms.s8.li3' | translate }}</li>
+            <li>{{ 'terms.s8.li4' | translate }}</li>
+          </ul>
+          <p class="mt-4 leading-7">{{ 'terms.s8.p2' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 Intellectual Property -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s9.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s9.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s9.p1' | translate }}</p>
+      <p class="mb-4 leading-7">{{ 'terms.s9.p2' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s9.p3' | translate }}</p>
+    </section>
+
+    <!-- 10 Third-Party Services -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s10.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s10.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s10.p1' | translate }}</p>
+      <p class="mb-4 leading-7">{{ 'terms.s10.p2' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s10.p3' | translate }}</p>
+    </section>
+
+    <!-- 11 Disclaimer -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s11.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s11.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s11.p1' | translate }}</p>
+      <p class="mb-3 leading-7">{{ 'terms.s11.listIntro' | translate }}</p>
+      <ul class="list-disc space-y-2 ps-5 leading-7">
+        <li>{{ 'terms.s11.li1' | translate }}</li>
+        <li>{{ 'terms.s11.li2' | translate }}</li>
+        <li>{{ 'terms.s11.li3' | translate }}</li>
+        <li>{{ 'terms.s11.li4' | translate }}</li>
+      </ul>
+      <p class="mt-4 leading-7">{{ 'terms.s11.p2' | translate }}</p>
+    </section>
+
+    <!-- 12 Limitation of Liability -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s12.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s12.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s12.p1' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s12.p2' | translate }}</p>
+    </section>
+
+    <!-- 13 Changes -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s13.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s13.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s13.p1' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s13.p2' | translate }}</p>
+      <p class="mt-3 leading-7">{{ 'terms.s13.p3' | translate }}</p>
+    </section>
+
+    <!-- 14 Suspension and Termination -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s14.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s14.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s14.p1' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s14.p2' | translate }}</p>
+      <p class="mt-3 leading-7">{{ 'terms.s14.p3' | translate }}</p>
+    </section>
+
+    <!-- 15 Governing Law -->
+    <section class="mb-16">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s15.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-4 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s15.title' | translate }}
+      </h2>
+      <p class="mb-4 leading-7">{{ 'terms.s15.p1' | translate }}</p>
+      <p class="leading-7">{{ 'terms.s15.p2' | translate }}</p>
+    </section>
+
+    <!-- 16 Contact -->
+    <section class="mt-20 border-t border-[var(--border-color)] pt-10">
+      <span class="text-sm font-semibold text-[var(--primary-color)]">
+        {{ 'terms.s16.tag' | translate }}
+      </span>
+      <h2 class="mt-2 mb-3 text-2xl font-bold text-[var(--text-primary)]">
+        {{ 'terms.s16.title' | translate }}
+      </h2>
+      <p class="leading-7">{{ 'terms.s16.p1' | translate }}</p>
+      <a
+        href="mailto:sacrhamzaschool@gmail.com"
+        class="mt-3 inline-block font-semibold text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        sacrhamzaschool&#64;gmail.com
+      </a>
+    </section>
+
+    <!-- Footer -->
+    <footer
+      class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-color)] pt-6 text-sm text-[var(--text-muted)]"
+    >
+      <p>{{ 'legal.copyright' | translate }}</p>
+      <a
+        routerLink="/privacy"
+        class="font-medium text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        {{ 'legal.privacyLink' | translate }}
+      </a>
+    </footer>
+  </main>
+</div>

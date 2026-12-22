@@ -1,40 +1,70 @@
 <div class="w-full h-full overflow-x-hidden overflow-y-auto p-3">
-  @for (friend of friends(); track getUserId(friend)) {
-    <app-friend-card
-      class="m-1"
-      [id]="getUserId(friend)"
-      [username]="friend.username"
-      [profileImage]="friend.profile_image"
-      [date]="getRequestDate(friend)"
-      [isFriend]="getIsPeer(friend)"
-      [showMessageAction]="view === 'friends'"
-      [showLastMessage]="view === 'messages'"
-      [sentRequest]="view === 'outcoming' || view === 'incoming'"
-      [showAcceptActions]="view === 'incoming'"
-      [showDeclineActions]="view === 'outcoming'"
-      (actionComplete)="refreshList()"
-    ></app-friend-card>
-  } @empty {
-    @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noUsersFound' | translate }}</p>
-    } @else if (view === 'incoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noIncomingRequests' | translate }}</p>
-    } @else if (view === 'outcoming') {
-      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'friends.noOutgoingRequests' | translate }}</p>
+  @if (view === 'messages' && conversations !== null) {
+    @if (conversationsLoading && conversations.length === 0) {
+      <p class="p-3 text-sm text-[var(--text-secondary)]">
+        {{ 'messages.loadingConversations' | translate }}
+      </p>
+    } @else {
+      @for (conversation of conversations; track conversation.conversationId) {
+        <app-friend-card
+          class="m-1 block"
+          [id]="toNumericId(conversation.participant.id)"
+          [username]="conversation.participant.username ?? ('messages.unknownUser' | translate)"
+          [profileImage]="conversation.participant.profileImage"
+          [lastMessage]="conversation.lastMessage?.content ?? ''"
+          [showLastMessage]="true"
+          [showMessageAction]="false"
+          [showActions]="false"
+          [selected]="conversation.conversationId === selectedConversationId"
+          (cardClick)="selectConversation.emit(conversation)"
+        ></app-friend-card>
+      } @empty {
+        <div
+          class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+        >
+          <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+          {{ 'messages.noConversations' | translate }}
+        </div>
+      }
+    }
+  } @else {
+    @for (friend of friends(); track getUserId(friend)) {
+      <app-friend-card
+        class="m-1 block"
+        [id]="getUserId(friend)"
+        [username]="friend.username"
+        [profileImage]="friend.profile_image"
+        [date]="getRequestDate(friend)"
+        [isFriend]="getIsPeer(friend)"
+        [showMessageAction]="view === 'friends'"
+        [showLastMessage]="view === 'messages'"
+        [sentRequest]="view === 'outcoming' || view === 'incoming'"
+        [showAcceptActions]="view === 'incoming'"
+        [showDeclineActions]="view === 'outcoming'"
+        (actionComplete)="refreshList()"
+      ></app-friend-card>
+    } @empty {
+      @if (type === 'search' && searchQuery.trim() !== '' && !searchLoading()) {
+        <div
+          class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+        >
+          <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+          {{ 'friends.noUsersFound' | translate }}
+        </div>
+      } @else if (type !== 'search' && !listLoading()) {
+        <div
+          class="rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"
+        >
+          <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+          @if (view === 'incoming') {
+            {{ 'friends.noIncomingRequests' | translate }}
+          } @else if (view === 'outcoming') {
+            {{ 'friends.noOutgoingRequests' | translate }}
+          } @else {
+            {{ 'friends.noFriends' | translate }}
+          }
+        </div>
+      }
     }
   }
-   <!-- <app-friend-card
-      class="m-1"
-      [id]="1"
-      username="oussama"
-      profileImage="/assets/testprofile.jpg"
-      date="DD/MM/YY"
-      [isFriend]="true"
-      [showMessageAction]="view === 'friends'"
-      [showLastMessage]="view === 'messages'"
-      [sentRequest]="true"
-      [showAcceptActions]="false"
-      [showDeclineActions]="false"
-      (actionComplete)="refreshList()"
-    ></app-friend-card> -->
 </div>

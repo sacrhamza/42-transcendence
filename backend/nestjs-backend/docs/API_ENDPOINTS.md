@@ -41,10 +41,10 @@ The four controllers declare 20 REST routes. Static image serving and Swagger ar
 
 ## Shared errors
 
-Errors usually contain `statusCode`, `error` and `message`; validation messages are arrays:
+Authentication and user DTO validation errors return `status_code`, `code` and a translated `message` string. Other NestJS HTTP exceptions usually contain `statusCode`, `error` and `message`.
 
 ```json
-{"statusCode":400,"error":"Bad Request","message":["property extra should not exist"]}
+{"status_code":400,"code":"VALIDATION_ERROR","message":"property extra should not exist"}
 ```
 
 | Status | Condition | Exact message or message pattern |
@@ -69,21 +69,23 @@ Request account registration and a verification email. The account is not create
 - **Body:** `{"username":"chatreader","email":"reader@example.com","password":"<strong-password>"}`.
 - **202:** `{"message":"check your email"}`. No login cookies.
 
-Username/email are lowercased, not trimmed. Username: 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace or full username substring. The DTO's character-length error is `Password must be at most 72 characters`; byte-length validation runs first and rejects oversized passwords.
+Username/email are lowercased, not trimmed. Username: 2–75 characters, regex `^[a-zA-Z]+[_-]?[A-Za-z0-9]+$`. Email: valid, max 50. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace or full username substring. The DTO's character-length error is `Password must be at most 72 characters`; byte-length validation runs first and rejects oversized passwords.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Invalid username format | `Username must start with letters, followed by letters or numbers, optionally separated by a single underscore` |
-| 400 | Username too short/long | `Username must be at least 2 characters` / `Username must be at most 50 characters` |
+| 400 | Invalid username format | `Username must start with one or more ASCII letters, optionally followed by a single underscore or hyphen, then one or more ASCII letters or digits (0–9)` |
+| 400 | Username too short/long | `Username must be at least 2 characters` / `Username must be at most 75 characters` |
 | 400 | Invalid/oversized email | `Email must be a valid email address` / `Email must be at most 50 characters` |
 | 400 | Weak password | `Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol` |
 | 400 | Password whitespace (within the byte limit) | `Password must not contain whitespace` |
 | 400 | Password outside 8–72 UTF-8 bytes | `Password must be between 8 and 72 bytes` |
-| 400 | Password includes username, ignoring case | `Password must not contain username` |
+| 400 | Password includes the entire registration username, ignoring case | `Password must not contain username` (`auth.PASSWORD_CONTAINS_USERNAME`) |
 | 400 | Missing/wrong-type field | `Username is required`, `Email is required`, `Password is required`; or `Username must be a string`, `Email must be a string`, `Password must be a string` |
 | 409 | Existing username | `User already registered` or `Username already taken` |
 | 409 | Existing email | `Email already registered` |
 | 503 | Cannot store pending registration | `Registration service temporarily unavailable` |
+
+The registration form can check password inclusion against its username field locally. The service repeats the check with the shared case-insensitive substring helper; the original password is preserved for hashing. Reset and change-password use the same helper with the account username from the database.
 
 ### POST /api/auth/verify-email
 
@@ -106,13 +108,15 @@ Tokens expire after 15 minutes and are consumed before account creation succeeds
 Log in a verified normal account and set authentication cookies.
 
 - **Auth:** email/password.
-- **Body:** `{"email":"reader@example.com","password":"<registered-password>"}`. Email must be valid; password a nonempty string. Login does not normalize email.
+- **Body:** `{"email":"reader@example.com","password":"<registered-password>"}`. Email is required, lowercased before `IsEmail()` and limited to 50 characters, matching registration. Password is a nonempty string and retains its original value.
 - **200:** `{"message":"Login successful"}`.
 - **Cookies:** `access_token`: 5 minutes, path `/`; `refresh_token`: 7 days, path `/api/auth`. Both HttpOnly, Secure, SameSite=Strict.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Invalid/missing fields | `email must be an email`, `email should not be empty`, `password must be a string`, `password should not be empty` |
+| 400 | Invalid/missing or non-string email | `Email must be a valid email address` / `Email is required` / `Email must be a string` |
+| 400 | Email exceeds 50 characters | `Email must be at most 50 characters` |
+| 400 | Invalid/missing password | `Password must be a string` / `Password is required` |
 | 401 | Unknown email, unverified account or wrong password | `Invalid credentials` |
 | 403 | Deactivated account | `Account deactivated` |
 
@@ -183,12 +187,13 @@ Complete provider login and set the same auth cookies as normal login.
 Request an emailed password-reset link for an active normal account.
 
 - **Auth:** none.
-- **Body:** `{"email":"reader@example.com"}`; required valid email, not normalized.
+- **Body:** `{"email":"reader@example.com"}`; required email, lowercased before `IsEmail()` and limited to 50 characters, matching registration and login.
 - **201:** `{"message":"A reset link has been sent to your email if it exists in our system"}`.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Invalid/missing email | `email must be an email` |
+| 400 | Invalid/missing or non-string email | `Email must be a valid email address` / `Email is required` / `Email must be a string` |
+| 400 | Email exceeds 50 characters | `Email must be at most 50 characters` |
 | 404 | Email has no normal account or the account is deleted | `No account found. Check your email address and try again.` |
 | 503 | Cannot store reset token | `Password reset service temporarily unavailable` |
 
@@ -199,21 +204,23 @@ The link expires after 15 minutes. Deleted accounts receive no reset email. A 20
 Consume the emailed reset token and set a new password. This does not log in or revoke existing sessions.
 
 - **Auth:** reset token in JSON.
-- **Body:** `{"token":"<reset-token-from-email>","newPassword":"<new-strong-password>"}`. Token: nonempty string, max 128. Password: 8–50 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace.
+- **Body:** `{"token":"<reset-token-from-email>","newPassword":"<new-strong-password>"}`. Token: nonempty string, max 128. Password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, no whitespace. It must also exclude the account's complete username, ignoring case.
 - **201:** `{"message":"Password has been reset successfully"}`.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
 | 400 | Missing, null, non-string or oversized token | `token must be shorter than or equal to 128 characters` |
 | 400 | Empty token | `token should not be empty` |
-| 400 | Missing, null, non-string or empty password; password whitespace | `password must not contain whitespace` |
-| 400 | Password too long or weak | `newPassword must be shorter than or equal to 50 characters` / `newPassword is not strong enough` |
-| 400 | Password exceeds 72 UTF-8 bytes | `Password must be between 8 and 72 bytes` |
+| 400 | Missing, null, non-string or empty password | `Password is required` / `Password must be a string` |
+| 400 | Password whitespace | `Password must not contain whitespace` |
+| 400 | Password too long or weak | `Password must be at most 72 characters` / `Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol` |
+| 400 | Password outside 8–72 UTF-8 bytes | `Password must be between 8 and 72 bytes` |
 | 400 | Invalid/expired/used reset token | `Reset token is invalid or expired` |
 | 400 | New password equals current password | `New password cannot be the same as the old password` |
+| 400 | New password includes the entire stored username, ignoring case | `Password must not contain username` (`auth.PASSWORD_CONTAINS_USERNAME`) |
 | 404 | Account no longer exists or is deleted, including after token issuance | `User not found` |
 
-Validation reports the first error per field. The token is consumed even if a later check/update fails, including deleted-account or same-password rejection. The emailed GET link needs a frontend form that submits this POST.
+Validation reports the first error per field. The server consumes the reset token, retrieves the normal account and checks password reuse before checking the stored username. The frontend validates password strength, length and whitespace locally; the username-inclusion check is backend-only and requires no username field. The new check returns the same translated NestJS HTTP 400 exception as registration. The token is consumed even if a later check/update fails, including deleted-account, same-password or username-inclusion rejection. A fresh token is needed for another attempt. The emailed GET link needs a frontend form that submits this POST.
 
 ## Chat
 
@@ -297,9 +304,9 @@ Search normal and 42 accounts by username substring.
 
 | Parameter | Location | Accepted value |
 | --- | --- | --- |
-| `username` | Query, required | String, 2–75 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$` |
+| `username` | Query, required | String, 1–75 characters, regex `^[a-zA-Z][a-zA-Z0-9_-]*$` |
 
-Start with ASCII letters, followed by letters or digits, optionally separated by a single underscore. An underscore must follow the leading letters and have letters/digits after it. No leading/trailing underscore, whitespace or other symbols. Input is not trimmed or lowercased.
+Start with an ASCII letter, followed by zero or more ASCII letters, digits, underscores or hyphens. Single-character searches and partial queries with repeated or trailing separators are accepted. Leading separators, whitespace and other symbols are rejected. Input is not trimmed or lowercased.
 
 Search uses case-insensitive `contains` matching across both account types. The authenticated user and deleted accounts are excluded. Underscores are escaped for PostgreSQL and matched literally, not as single-character wildcards. Results contain at most 20 users, ordered by user ID ascending. There is no pagination; extra query parameters, including `limit` and `cursor`, are rejected.
 
@@ -332,8 +339,10 @@ This can match `ay_ben`, but not `ayxben`.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Missing, empty, one-character, non-string or invalid-format username | `Invalid username format` |
-| 400 | Username exceeds 75 characters and otherwise matches the format | `Username cannot exceed 75 characters` |
+| 400 | Missing or empty username | `Username is required` |
+| 400 | Non-string username | `Username must be a string` |
+| 400 | Invalid username format | `Username must start with a letter and contain only letters, numbers, underscores, or hyphens` |
+| 400 | Username exceeds 75 characters | `Username must be at most 75 characters` |
 | 400 | Extra query parameter | `property <field> should not exist` |
 | 401 | Missing access cookie | `Missing access token` |
 | 401 | Invalid/expired access token | `Invalid or expired access token` |
@@ -342,10 +351,10 @@ This can match `ay_ben`, but not `ayxben`.
 | 500 | Other handled search failure | `An unexpected error occurred` |
 | 500 | Unhandled runtime failure | `Internal server error` |
 
-Validation reports the first error per field. For example, `GET /api/user/profile/search?username=a` with a valid access cookie returns **400**:
+Validation reports the first error per field. A single-letter query (`username=a`) is valid. Queries of 74 or 75 ASCII letters are valid; a query of 76 ASCII letters returns **400**:
 
 ```json
-{"statusCode":400,"error":"Bad Request","message":["Invalid username format"]}
+{"status_code":400,"code":"VALIDATION_ERROR","message":"Username must be at most 75 characters"}
 ```
 
 ### GET /api/user/profile/:id
@@ -446,14 +455,16 @@ Update the authenticated account's profile. Only normal accounts can change thei
 - **Body:** `{"username":"chatreader2","bio":"Hello"}`; all fields optional, but at least one is required.
 - **200:** `{"id":"101","username":"chatreader2","profileImage":"/uploads/550e8400-e29b-41d4-a716-446655440000.png","bio":"Hello"}`. Same field types as GET My Profile.
 
-Omitted fields remain unchanged; explicit null is rejected. Username: string, 2–50 characters, regex `^[a-zA-Z]+_?[A-Za-z0-9]+$`, not lowercased or trimmed. Normal accounts may submit their current username. Bio: string, max 500; `""` clears it. `profileImage` is response-only here; upload images through the avatar endpoint. 42 accounts may update bio, but submitting any valid username is rejected even if unchanged.
+Omitted fields remain unchanged; explicit null is rejected. Username: string, 2–75 characters, regex `^[a-zA-Z]+[_-]?[A-Za-z0-9]+$`, lowercased before validation and storage, not trimmed. Normal accounts may submit their current username. Bio: string, max 500; `""` clears it. `profileImage` is response-only here; upload images through the avatar endpoint. 42 accounts may update bio, but submitting any valid username is rejected even if unchanged.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
 | 400 | Empty body | `No fields provided for update` |
 | 400 | Any profile field is null | `Profile fields cannot be null` |
-| 400 | Empty, too-short, non-string or invalid-format username | `Invalid username format` |
-| 400 | Username exceeds 50 characters | `username must be shorter than or equal to 50 characters` |
+| 400 | Empty or too-short username | `Username must be at least 2 characters` |
+| 400 | Non-string username | `Username must be a string` |
+| 400 | Invalid username format | `Username must start with one or more ASCII letters, optionally followed by a single underscore or hyphen, then one or more ASCII letters or digits (0–9)` |
+| 400 | Username exceeds 75 characters | `Username must be at most 75 characters` |
 | 400 | Bio exceeds 500 characters or is not a string | `bio must be shorter than or equal to 500 characters` |
 | 400 | Submitted `profileImage` or another extra field | `property <field> should not exist` |
 | 401 | Verified token has no user ID | `User not authenticated` |
@@ -471,15 +482,18 @@ Change the authenticated normal account's password using its current password.
 - **Body:** `{"currentPassword":"<current-password>","newPassword":"<new-strong-password>"}`; both required strings.
 - **200:** `{"message":"Password updated successfully"}`.
 
-Current password: nonempty string, with no length/strength validation. New password: at least 8 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol; must differ from the current password. Unlike registration/reset, this DTO does not forbid whitespace. Body validation runs before the password comparison. No authentication cookies are changed and existing sessions are not revoked.
+Current password: nonempty string, with no length/strength validation. New password: 8–72 characters and 8–72 UTF-8 bytes, uppercase/lowercase/number/symbol, and no whitespace. After body validation and current-password verification, the service checks password reuse, then rejects any new password containing the authenticated account's entire stored username ignoring case. It hashes the original new password if these checks pass. The frontend validates the password fields locally; the username check is backend-only and uses the database record. The request requires no username field. No authentication cookies are changed and existing sessions are not revoked.
 
 | Status | Condition | Exact message |
 | --- | --- | --- |
-| 400 | Missing, null or empty current password | `currentPassword should not be empty` |
-| 400 | Non-string current password | `currentPassword must be a string` |
-| 400 | Missing, null, non-string or byte-length-invalid new password | `newPassword's byte length must fall into (8, 72) range` |
+| 400 | Missing, null or empty current password | `Current password is required` |
+| 400 | Non-string current password | `Current password must be a string` |
+| 400 | Missing, null, non-string or empty new password | `New password is required` / `New password must be a string` |
+| 400 | New password length or byte-length violation | `Password must be at most 72 characters` / `Password must be between 8 and 72 bytes` |
+| 400 | New password whitespace | `Password must not contain whitespace` |
 | 400 | Weak new password | `Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol` |
-| 400 | New password equals current password | `New password must be different from current password` |
+| 400 | New password equals current password | `New password cannot be the same as the old password` |
+| 400 | New password includes the entire stored username, ignoring case | `Password must not contain username` (`auth.PASSWORD_CONTAINS_USERNAME`) |
 | 401 | Missing user ID / wrong current password | `User not authenticated` / `Current password is incorrect` |
 | 403 | 42 account attempts a password change | `42 users cannot change their password` |
 | 404 | Account does not exist or is deleted | `User not found` |
