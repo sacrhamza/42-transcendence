@@ -89,7 +89,7 @@ services:
       - intra_secret
       - intra_uid
     ports:
-      - "${NESTJS_PORT}:${NESTJS_PORT}"
+      - "127.0.0.1:${NESTJS_PORT}:${NESTJS_PORT}"
 
 
   fastapi_backend:
@@ -107,7 +107,7 @@ services:
       - FASTAPI_PORT
       - COMMUNITY_IMAGES_DIR
     ports:
-      - ${FASTAPI_PORT}:${FASTAPI_PORT}
+      - "127.0.0.0:${FASTAPI_PORT}:${FASTAPI_PORT}"
     volumes:
       - community-icons-dir:${COMMUNITY_IMAGES_DIR}
     secrets:
@@ -120,7 +120,6 @@ services:
   redis:
     container_name: redis
     build: ./devops/redis/
-    # command: --appendonly yes --appendfilename "my-data.aof"
     environment:
       - REDIS_PORT
     healthcheck:
@@ -159,8 +158,8 @@ services:
       - log_connections=on
       - -c
       - log_disconnections=on
-    ports:
-      - $POSTGRES_PORT:$POSTGRES_PORT
+      - -c
+      - log_file_mode=0644
     secrets:
       - postgres_password
       - postgres_user
@@ -187,8 +186,8 @@ services:
       start_period: 10s
       timeout: 10s
     ports:
-      - 8025:8025
-      - 1025:1025
+      - 127.0.0.1:8025:8025
+      - 127.0.0.1:1025:1025
 
   secret_forge:
     container_name: secret-forge
@@ -347,11 +346,8 @@ services:
     container_name: grafana
     build: ./devops/grafana/ 
     environment:
-      # rule: https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#override-configuration-with-environment-variables
-      # PATH
       GF_PATH_LOGS: "${GF_PATH_LOGS:?}"
       GF_PATH_PROVISIONING: "${GF_PATH_PROVISIONING:?}"
-      # SERVER
       GF_SERVER_HTTP_PORT: "${GRAFANA_PORT:?}"
       GF_SERVER_DOMAIN: "grafana.${DOMAIN_NAME}"
       PROMETHEUS_PORT: "${PROMETHEUS_PORT}"
@@ -396,7 +392,6 @@ services:
       ES_SETTING_HTTP_PORT: "${ELASTIC_PORT:?}"
       ELASTIC_PASSWORD_FILE: "/run/secrets/elastic_password"
       ES_SETTING_PATH_DATA: "${ELASTIC_DATA_DIR:?}"
-      # ES_SETTING_PATH_LOGS: "${ELASTIC_LOGS_DIR:?}"
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - elastic-data:${ELASTIC_DATA_DIR}
@@ -410,7 +405,6 @@ services:
       resources:
         limits:
           memory: 1.5G
-    ports: ["${ELASTIC_PORT}:${ELASTIC_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s \"http://elastic:${ELASTIC_PORT}\" | grep -q 'missing authentication credentials'"]
       interval: 30s
@@ -422,7 +416,6 @@ services:
     build: ./devops/elk-stack/kibana/
     container_name: kibana
     volumes:
-      # TODO: change path here
       - ./devops/elk-stack/kibana/configs/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
       - ./secrets/kibana/tokens/:/run/secrets/kibana/tokens/:ro
     environment:

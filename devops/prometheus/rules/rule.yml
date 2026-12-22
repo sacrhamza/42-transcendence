@@ -1,15 +1,27 @@
 groups:
-  - name: Instances
+  - name: service-health
     rules:
       - alert: NginxDown
-        expr: vector(1)
-        for: 1s
+        expr: nginx_up == 0 or up{job="nginx_exporter"} == 0 or absent(up{job="nginx_exporter"})
+        for: 1m
         labels:
           severity: critical
         annotations:
-          hello: world
-      - alert: DatabaseDown
-        expr: vector(1)
-        for: 1s
+          summary: Nginx is unavailable
+          description: Nginx is down or its Prometheus exporter is unreachable.
+      - alert: PostgresDown
+        expr: pg_up == 0 or up{job="postgres_exporter"} == 0 or absent(up{job="postgres_exporter"})
+        for: 1m
         labels:
-          severity: not_critical 
+          severity: critical
+        annotations:
+          summary: PostgreSQL is unavailable
+          description: PostgreSQL is down or its Prometheus exporter is unreachable.
+      - alert: RedisDown
+        expr: redis_up == 0 or up{job="redis_exporter"} == 0 or absent(up{job="redis_exporter"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Redis is unavailable
+          description: Redis is down or its Prometheus exporter is unreachable.
