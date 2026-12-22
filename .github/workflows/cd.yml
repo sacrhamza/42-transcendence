@@ -20,5 +20,6 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.SECRET_KEY }}" > ~/.ssh/secret.pem
           chmod 600 ~/.ssh/secret.pem
-          yes | ssh -i ~/.ssh/secret.pem -o StrictHostKeyChecking=accept-new admin@16.192.199.66 'touch /tmp/hello-world'
+          scp -i ~/.ssh/secret.pem ./devops/ci-cd/cd/initial.sh "${SERVER_USER}@${DOMAIN_NAME}":/tmp
+          # ssh -i ~/.ssh/secret.pem -o StrictHostKeyChecking=accept-new "${SERVER_USER}@${DOMAIN_NAME}" '/usr/local/bin/initial.sh'
           
