@@ -1,198 +1,198 @@
-# FastAPI Backend — Frontend Integration Guide
+# FastAPI Backend — API Reference
 
-This service handles **Friends, Communities, Community Membership, Posts, Comments, and Votes**.
-*(Auth, user profiles, avatar uploads, and chat/WebSockets are handled by the NestJS backend.)*
-
----
-
-## 1. Key Integration Notes for Angular
-
-1. **Auth & Cookies (`withCredentials: true`):**
-   - Pass `{ withCredentials: true }` on **all** requests (or at least all protected ones), just like `FriendsService` already does.
-   - FastAPI reads the same `access_token` HttpOnly cookie set by NestJS (or `Authorization: Bearer <token>`).
-   - **Rule of thumb:** `GET` endpoints for communities, members, posts, and comments are **public**; all writes (`POST`, `PATCH`, `PUT`, `DELETE`) and **all** `/api/friends*` endpoints require auth (`401` if missing/expired).
-   - If you get `401`, call NestJS `POST /api/auth/refresh` and retry once (same pattern as `Auth.checkAuth()`).
-
-2. **Error Shape Differs from NestJS (`detail` vs `message`):**
-   - NestJS returns `{ message: "..." }`.
-   - **FastAPI returns `{ detail: "..." }`** for `400`, `401`, `403`, `404`, `409`.
-   - For `422` validation errors, FastAPI returns `{ detail: [{ loc: [...], msg: "...", type: "..." }] }`.
-   - In your toast/error handler, read `err.error?.detail` (checking `typeof detail === 'string'` vs array for `422`).
-
-3. **Two IDs on Posts & Comments (`id` vs `ugc_id`):**
-   - Posts and comments have **both** `id` and `ugc_id`.
-   - Use **`id`** for `/api/posts/{post_id}`, `/api/posts/{post_id}/comments`, `/api/comments/{comment_id}`.
-   - Use **`ugc_id`** for voting: `PUT /api/ugc/{ugc_id}/vote` and `DELETE /api/ugc/{ugc_id}/vote`.
-
-4. **User IDs & Deleted Users:**
-   - **Type difference:** NestJS `UserService.userData()?.id` is a `string`, while FastAPI returns user IDs as `number` (`owner.id`, `author.id`, `user.id`). Compare with `Number(userService.userData()?.id) === post.author.id` to show Edit/Delete buttons.
-   - **Deleted users:** When a user deletes their account, their communities/posts/comments stay visible with `username: "[deleted]"` and `profile_image: "default_image"`.
-   - **Image fallbacks:** Handle `profile_image === "default_image"` (e.g., Dicebear/default avatar) and community `image === "something"` (default placeholder) in the UI.
-
-5. **Membership Rules:**
-   - Creating a community automatically makes the creator a member (`member_count` starts at `1`).
-   - A community owner **cannot** leave their own community (`400`); they can only delete it.
-   - A user **must be a member** of a community to create a post or comment in it (`403` otherwise — good cue to prompt them to click **Join**).
-
-6. **Swagger & Proxy Note:**
-   - Interactive Swagger UI is at `/api/docs` (or `/docs` directly on the FastAPI container).
-   - **Nginx heads-up:** Verify Nginx proxies `/api/ugc/` alongside `/api/(friends|communities|posts|votes|comments)` so vote requests reach FastAPI.
+REST API for **Friends, Communities, Membership, Posts, Comments, and Votes**.
+Interactive Swagger UI: `/api/docs`
 
 ---
 
-## 2. TypeScript Interfaces (Ready for Angular)
+## Authentication & Errors
 
-```ts
-export interface UserSummary {
-  id: number;
-  username: string;
-  profile_image: string;
-}
-
-export interface Community {
-  id: number;
-  name: string;
-  description: string;
-  image: string;
-  creation_date: string; // YYYY-MM-DD
-  post_count: number;
-  member_count: number;
-  owner: UserSummary;
-}
-
-export interface CommunityMember {
-  user: UserSummary;
-  members_since: string; // ISO 8601 datetime
-}
-
-export interface DiscussionPost {
-  id: number;
-  ugc_id: number; // use this for /api/ugc/{ugc_id}/vote
-  community_id: number;
-  community_name: string;
-  title: string;
-  body: string;
-  edited: boolean;
-  post_time: string;   // ISO 8601 datetime
-  update_time: string; // ISO 8601 datetime
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  author: UserSummary;
-}
-
-export interface PostComment {
-  id: number;
-  ugc_id: number; // use this for /api/ugc/{ugc_id}/vote
-  post_id: number;
-  body: string;
-  edited: boolean;
-  post_time: string;   // ISO 8601 datetime
-  update_time: string; // ISO 8601 datetime
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  author: UserSummary;
-}
-
-export interface VoteSummary {
-  ugc_id: number;
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  user_vote: boolean | null; // true = upvoted, false = downvoted, null = no vote
-}
-
-export interface Peer {
-  id: number;
-  username: string;
-  profile_image: string;
-  bio: string;
-  user_join_date: string; // YYYY-MM-DD
-  friends_since: string;  // ISO 8601 datetime
-}
-
-export interface FriendRequest {
-  user_id: number;
-  username: string;
-  profile_image: string;
-  sent_at: string; // ISO 8601 datetime
-}
-```
+- **Auth:** HS256 JWT (requires `sub` and `exp`) sent via `access_token` cookie or `Authorization: Bearer <token>`.
+- **Access model:**
+  - `GET /health` is public.
+  - All `/api/*` endpoints require authentication (`401` otherwise).
+  - **Discovery:** any authenticated user can list/search/view communities (`GET /api/communities*`) and join them.
+  - **Member-only content:** viewing community members, reading/creating posts, reading/creating comments, and voting all require membership in that community (`403` otherwise).
+- **Error format:** `{"detail": "<message>"}` (or `422` validation array).
+  - Common statuses: `400` bad request, `401` unauthorized/inactive user, `403` forbidden, `404` not found, `409` conflict, `422` validation error.
+- **Deleted users:** Retained content from deleted accounts exposes `username: "[deleted]"` and `profile_image: "default_image"`.
 
 ---
 
-## 3. Endpoints
+## Endpoints
 
 ### Health
-| Method & Path | Auth | Response |
-| --- | --- | --- |
-| `GET /health` | Public | `200` `{"status": "ok"}` |
+| Method & Path | Auth | Summary | Response |
+| --- | --- | --- | --- |
+| `GET /health` | Public | Service health check | `200` `{"status": "ok"}` |
 
 ---
 
 ### Communities (`/api/communities`)
-Sorted newest first (`creation_date DESC, id DESC`).
+All routes require auth. Creating a community auto-adds the owner as a member (`member_count: 1`, `is_member: true`).
 
-| Method & Path | Auth | Params / Body | Response & Status | Errors |
-| --- | --- | --- | --- | --- |
-| `POST /api/communities` | Auth | Body: `{ name: string (3..100, trimmed), description?: string (max 2000, default ""), image?: string (max 256, default "something") }` | `201` `Community` (`member_count: 1`) | `401`, `409` duplicate name, `422` |
-| `GET /api/communities` | Public | Query: `skip=0` (`>=0`), `limit=20` (`1..100`), `search?: string` (case-insensitive substring on `name`) | `200` `Community[]` | `422` |
-| `GET /api/communities/{community_id}` | Public | Path: `community_id: number` | `200` `Community` | `404` |
-| `PATCH /api/communities/{community_id}` | Auth (Owner) | Path: `community_id`; Body: `{ name?, description?, image? }` (at least 1 field) | `200` `Community` | `400` empty body, `403`, `404`, `409` duplicate name, `422` |
-| `DELETE /api/communities/{community_id}` | Auth (Owner) | Path: `community_id` (deletes all posts, comments, votes, members) | `204` empty | `403`, `404` |
-| `POST /api/communities/{community_id}/join` | Auth | Path: `community_id` | `201` `{"message": "Joined community"}` | `401`, `404`, `409` already a member |
-| `DELETE /api/communities/{community_id}/leave` | Auth | Path: `community_id` | `204` empty | `400` owner cannot leave, `404` community or membership missing |
-| `GET /api/communities/{community_id}/members` | Public | Path: `community_id`; Query: `skip=0`, `limit=20` (`1..100`), sorted oldest member first | `200` `CommunityMember[]` | `404`, `422` |
+- **`name` rule:** `^[A-Za-z0-9][A-Za-z0-9_]{2,99}$` (3–100 chars, starts with letter/digit, letters/digits/`_` only).
+- **`image` rule:** accepts a default/path (`<= 256` chars, default `"something"`) or a base64 `data:image/...;base64,...` URI (PNG, JPEG, or WebP, max 2 MiB decoded), saved to `COMMUNITY_IMAGES_DIR` and stored as `/api/images/communities/{id}.{ext}`.
+
+| Method & Path | Auth | Parameters / Body | Response & Errors |
+| --- | --- | --- | --- |
+| `POST /api/communities` | Auth | Body: `name`, `description` (`""`, max 2000), `image` (`"something"` or base64 data URI) | `201` `Community` · `400`, `401`, `409`, `422` |
+| `GET /api/communities` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (substring on `name`); newest first | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/created` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities owned by current user, newest first | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/subscribed` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); communities joined by current user, recently joined first | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/popular` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`); sorted by `member_count DESC, post_count DESC` | `200` `Community[]` · `401`, `422` |
+| `GET /api/communities/{community_id}` | Auth | Path: `community_id` | `200` `Community` · `401`, `404` |
+| `PATCH /api/communities/{community_id}` | Owner | Path: `community_id`; Body: `name?`, `description?`, `image?` (at least 1 field) | `200` `Community` · `400`, `401`, `403`, `404`, `409`, `422` |
+| `DELETE /api/communities/{community_id}` | Owner | Path: `community_id` (deletes posts, comments, votes, members, and saved image) | `204` · `401`, `403`, `404` |
+| `POST /api/communities/{community_id}/join` | Auth | Path: `community_id` | `201` `{"message": "Joined community"}` · `401`, `404`, `409` |
+| `DELETE /api/communities/{community_id}/leave` | Auth | Path: `community_id` (owner blocked) | `204` · `400`, `401`, `404` |
+| `GET /api/communities/{community_id}/members` | Member | Path: `community_id`; Query: `skip` (`0`), `limit` (`20`, `1..100`), oldest first | `200` `CommunityMember[]` · `401`, `403`, `404`, `422` |
 
 ---
 
 ### Posts (`/api`)
-Sorted newest first (`post_time DESC, id DESC`).
+Sorted newest first (`post_time DESC, id DESC`). Reading or creating posts requires community membership.
 
-| Method & Path | Auth | Params / Body | Response & Status | Errors |
-| --- | --- | --- | --- | --- |
-| `POST /api/communities/{community_id}/posts` | Auth (Member) | Path: `community_id`; Body: `{ title: string (3..300, trimmed), body: string (3..10000, trimmed) }` | `201` `DiscussionPost` | `401`, `403` not a member, `404` community missing, `422` |
-| `GET /api/communities/{community_id}/posts` | Public | Path: `community_id`; Query: `skip=0`, `limit=20` (`1..100`), `search?: string` (matches `title` or `body`) | `200` `DiscussionPost[]` | `404` community missing, `422` |
-| `GET /api/posts/{post_id}` | Public | Path: `post_id: number` | `200` `DiscussionPost` | `404` |
-| `PATCH /api/posts/{post_id}` | Auth (Author) | Path: `post_id`; Body: `{ title?, body? }` (at least 1 field; sets `edited: true`) | `200` `DiscussionPost` | `400` empty body, `403`, `404`, `422` |
-| `DELETE /api/posts/{post_id}` | Auth (Author) | Path: `post_id` (deletes post + its comments + votes) | `204` empty | `403`, `404` |
+| Method & Path | Auth | Parameters / Body | Response & Errors |
+| --- | --- | --- | --- |
+| `POST /api/communities/{community_id}/posts` | Member | Path: `community_id`; Body: `title` (3–300 chars, single-line), `body` (3–10000 chars), trimmed | `201` `DiscussionPost` · `401`, `403`, `404`, `422` |
+| `GET /api/communities/{community_id}/posts` | Member | Path: `community_id`; Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`) | `200` `DiscussionPost[]` · `401`, `403`, `404`, `422` |
+| `GET /api/posts/latest` | Auth | Query: `skip` (`0`), `limit` (`20`, `1..100`), `search` (`title` or `body`); latest posts across joined communities | `200` `DiscussionPost[]` · `401`, `422` |
+| `GET /api/posts/{post_id}` | Member | Path: `post_id` | `200` `DiscussionPost` · `401`, `403`, `404` |
+| `PATCH /api/posts/{post_id}` | Author | Path: `post_id`; Body: `title?`, `body?` (at least 1 field; sets `edited: true`) | `200` `DiscussionPost` · `400`, `401`, `403`, `404`, `422` |
+| `DELETE /api/posts/{post_id}` | Author | Path: `post_id` (deletes post, comments, votes) | `204` · `401`, `403`, `404` |
 
 ---
 
 ### Comments (`/api`)
-Flat comments (no nesting), sorted chronologically (`post_time ASC, id ASC`).
+Flat comments ordered oldest first (`post_time ASC, id ASC`). Reading or creating comments requires membership in the post's community.
 
-| Method & Path | Auth | Params / Body | Response & Status | Errors |
-| --- | --- | --- | --- | --- |
-| `POST /api/posts/{post_id}/comments` | Auth (Member of post's community) | Path: `post_id`; Body: `{ body: string (1..5000, trimmed) }` | `201` `PostComment` | `401`, `403` not a member, `404` post missing, `422` |
-| `GET /api/posts/{post_id}/comments` | Public | Path: `post_id`; Query: `skip=0`, `limit=20` (`1..100`) | `200` `PostComment[]` | `404` post missing, `422` |
-| `PATCH /api/comments/{comment_id}` | Auth (Author) | Path: `comment_id`; Body: `{ body: string (1..5000, trimmed) }` (sets `edited: true`) | `200` `PostComment` | `403`, `404`, `422` |
-| `DELETE /api/comments/{comment_id}` | Auth (Author) | Path: `comment_id` (deletes comment + its votes) | `204` empty | `403`, `404` |
+| Method & Path | Auth | Parameters / Body | Response & Errors |
+| --- | --- | --- | --- |
+| `POST /api/posts/{post_id}/comments` | Member | Path: `post_id`; Body: `body` (1–5000 chars, trimmed) | `201` `Comment` · `401`, `403`, `404`, `422` |
+| `GET /api/posts/{post_id}/comments` | Member | Path: `post_id`; Query: `skip` (`0`), `limit` (`20`, `1..100`) | `200` `Comment[]` · `401`, `403`, `404`, `422` |
+| `PATCH /api/comments/{comment_id}` | Author | Path: `comment_id`; Body: `body` (1–5000 chars, trimmed; sets `edited: true`) | `200` `Comment` · `401`, `403`, `404`, `422` |
+| `DELETE /api/comments/{comment_id}` | Author | Path: `comment_id` (deletes comment and its votes) | `204` · `401`, `403`, `404` |
 
 ---
 
 ### Votes (`/api/ugc`)
-One pair of endpoints works for **both** posts and comments — pass `post.ugc_id` or `comment.ugc_id`.
+Polymorphic voting for both posts and comments via their `ugc_id`. Requires membership in the post/comment's community.
 
-| Method & Path | Auth | Params / Body | Response & Status | Errors |
-| --- | --- | --- | --- | --- |
-| `PUT /api/ugc/{ugc_id}/vote` | Auth | Path: `ugc_id`; Body: `{ up?: boolean }` (default `true`; `true` = upvote, `false` = downvote; idempotent & supports flipping) | `200` `VoteSummary` | `401`, `404` target `ugc_id` missing, `422` |
-| `DELETE /api/ugc/{ugc_id}/vote` | Auth | Path: `ugc_id` | `200` `VoteSummary` (`user_vote: null`) | `401`, `404` target `ugc_id` or vote missing |
-
-**Suggested UI flow:** When a user clicks upvote/downvote, call `PUT` (or `DELETE` if they clicked the currently active vote again to undo it) and update that post/comment's `upvotes`, `downvotes`, and `score` directly from the returned `VoteSummary`.
+| Method & Path | Auth | Parameters / Body | Response & Errors |
+| --- | --- | --- | --- |
+| `PUT /api/ugc/{ugc_id}/vote` | Member | Path: `ugc_id`; Body: `{"up": true}` (`true` = upvote, `false` = downvote; idempotent & supports flipping) | `200` `VoteSummary` · `401`, `403`, `404`, `422` |
+| `DELETE /api/ugc/{ugc_id}/vote` | Member | Path: `ugc_id` | `200` `VoteSummary` (`user_vote: null`) · `401`, `403`, `404` |
 
 ---
 
-### Friends (`/api/friends`) — *all routes require auth*
-Already wrapped in `FriendsService` (`src/app/services/friends-service.ts`).
+### Friends (`/api/friends`)
+All routes require authentication.
 
-| Method & Path | Params / Body | Response & Status | Errors |
-| --- | --- | --- | --- |
-| `GET /api/friends` | none | `200` `Peer[]` | `401` |
-| `DELETE /api/friends/{peer_id}` | Path: `peer_id` | `204` empty | `401`, `404` not friends |
-| `POST /api/friends/requests` | Body: `{ recipient_id: number }` | `201` `{"message": "Friend request sent"}` | `400` self-request, `401`, `404` user missing/deleted, `409` already friends or pending |
-| `GET /api/friends/requests/incoming` | none | `200` `FriendRequest[]` | `401` |
-| `GET /api/friends/requests/outgoing` | none | `200` `FriendRequest[]` | `401` |
-| `POST /api/friends/requests/{sender_id}/accept` | Path: `sender_id` | `201` `{"message": "Friend request accepted"}` | `401`, `404` request missing, `409` |
-| `DELETE /api/friends/requests/{other_user_id}` | Path: `other_user_id` (cancels outgoing or declines incoming) | `204` empty | `401`, `404` request missing |
+| Method & Path | Parameters / Body | Response & Errors |
+| --- | --- | --- |
+| `GET /api/friends` | none | `200` `Peer[]` · `401` |
+| `DELETE /api/friends/{peer_id}` | Path: `peer_id` | `204` · `401`, `404` |
+| `POST /api/friends/requests` | Body: `{"recipient_id": int}` | `201` `{"message": "Friend request sent"}` · `400`, `401`, `404`, `409` |
+| `GET /api/friends/requests/incoming` | none | `200` `FriendRequest[]` · `401` |
+| `GET /api/friends/requests/outgoing` | none | `200` `FriendRequest[]` · `401` |
+| `POST /api/friends/requests/{sender_id}/accept` | Path: `sender_id` | `201` `{"message": "Friend request accepted"}` · `401`, `404`, `409` |
+| `DELETE /api/friends/requests/{other_user_id}` | Path: `other_user_id` (cancels outgoing or declines incoming) | `204` · `401`, `404` |
+
+---
+
+## Response Objects
+
+### `Community`
+```json
+{
+  "id": 1,
+  "name": "general",
+  "description": "General discussion",
+  "image": "/api/images/communities/1.png",
+  "creation_date": "2026-12-21",
+  "post_count": 12,
+  "member_count": 5,
+  "is_member": true,
+  "owner": { "id": 1, "username": "alice", "profile_image": "default_image" }
+}
+```
+
+### `CommunityMember`
+```json
+{
+  "user": { "id": 1, "username": "alice", "profile_image": "default_image" },
+  "members_since": "2026-12-21T12:00:00Z"
+}
+```
+
+### `DiscussionPost`
+```json
+{
+  "id": 10,
+  "ugc_id": 42,
+  "community_id": 1,
+  "community_name": "general",
+  "title": "Post title",
+  "body": "Post body",
+  "edited": false,
+  "post_time": "2026-12-21T12:00:00Z",
+  "update_time": "2026-12-21T12:00:00Z",
+  "upvotes": 4,
+  "downvotes": 1,
+  "score": 3,
+  "user_vote": true,
+  "author": { "id": 1, "username": "alice", "profile_image": "default_image" }
+}
+```
+
+### `Comment`
+```json
+{
+  "id": 25,
+  "ugc_id": 57,
+  "post_id": 10,
+  "body": "Comment body",
+  "edited": false,
+  "post_time": "2026-12-21T12:05:00Z",
+  "update_time": "2026-12-21T12:05:00Z",
+  "upvotes": 2,
+  "downvotes": 0,
+  "score": 2,
+  "user_vote": null,
+  "author": { "id": 2, "username": "bob", "profile_image": "default_image" }
+}
+```
+
+### `VoteSummary`
+```json
+{
+  "ugc_id": 42,
+  "upvotes": 5,
+  "downvotes": 1,
+  "score": 4,
+  "user_vote": true
+}
+```
+
+### `Peer`
+```json
+{
+  "id": 2,
+  "username": "bob",
+  "profile_image": "default_image",
+  "bio": "Hello",
+  "user_join_date": "2026-01-15",
+  "friends_since": "2026-12-21T10:00:00Z"
+}
+```
+
+### `FriendRequest`
+```json
+{
+  "user_id": 3,
+  "username": "carol",
+  "profile_image": "default_image",
+  "sent_at": "2026-12-21T11:30:00Z"
+}
+```

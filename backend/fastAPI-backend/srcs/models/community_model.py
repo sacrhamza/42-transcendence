@@ -1,8 +1,9 @@
 from datetime import date, datetime
 
-from database import Base
 from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
+
+from database import Base
 
 
 class Community(Base):

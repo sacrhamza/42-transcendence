@@ -6,11 +6,13 @@ from crud.community_crud import (
     get_communities,
     get_community_by_id,
     get_community_members,
+    get_created_communities,
+    get_popular_communities,
+    get_subscribed_communities,
     join_community,
     leave_community,
     update_community,
 )
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
 from schemas.community_schema import (
@@ -20,6 +22,8 @@ from schemas.community_schema import (
     CommunityUpdate,
 )
 from sqlalchemy.orm import Session
+
+from database import get_db
 
 router = APIRouter(prefix="/api/communities", tags=["Communities"])
 
@@ -45,20 +49,77 @@ def create_community_endpoint(
 
 @router.get("", response_model=list[CommunityResponse])
 def list_communities_endpoint(
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     search: str | None = None,
 ):
-    return get_communities(db, skip=skip, limit=limit, search=search)
+    return get_communities(
+        db,
+        current_user_id=current_user_id,
+        skip=skip,
+        limit=limit,
+        search=search,
+    )
+
+
+@router.get("/created", response_model=list[CommunityResponse])
+def list_created_communities_endpoint(
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return get_created_communities(
+        db,
+        current_user_id=current_user_id,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@router.get("/subscribed", response_model=list[CommunityResponse])
+def list_subscribed_communities_endpoint(
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return get_subscribed_communities(
+        db,
+        current_user_id=current_user_id,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@router.get("/popular", response_model=list[CommunityResponse])
+def list_popular_communities_endpoint(
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return get_popular_communities(
+        db,
+        current_user_id=current_user_id,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.get("/{community_id}", response_model=CommunityResponse)
 def get_community_endpoint(
     community_id: int,
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
 ):
-    return get_community_by_id(db, community_id)
+    return get_community_by_id(
+        db,
+        community_id=community_id,
+        current_user_id=current_user_id,
+    )
 
 
 @router.patch("/{community_id}", response_model=CommunityResponse)
@@ -116,6 +177,7 @@ def leave_community_endpoint(
 )
 def list_community_members_endpoint(
     community_id: int,
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -123,6 +185,7 @@ def list_community_members_endpoint(
     return get_community_members(
         db,
         community_id=community_id,
+        current_user_id=current_user_id,
         skip=skip,
         limit=limit,
     )

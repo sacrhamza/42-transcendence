@@ -44,6 +44,7 @@ def create_comment_endpoint(
 )
 def list_post_comments_endpoint(
     post_id: int,
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -51,6 +52,7 @@ def list_post_comments_endpoint(
     return get_post_comments(
         db,
         post_id=post_id,
+        current_user_id=current_user_id,
         skip=skip,
         limit=limit,
     )
