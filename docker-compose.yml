@@ -105,11 +105,7 @@ services:
       - FASTAPI_PORT
       - COMMUNITY_IMAGES_DIR
     ports:
-<<<<<<< HEAD
-      - ${FASTAPI_PORT}:${FASTAPI_PORT}
-=======
       - "127.0.0.1:${FASTAPI_PORT}:${FASTAPI_PORT}"
->>>>>>> de1c954 ((frontend) polish frontend forms, complete chat presence, and fix nginx/compose config)
     volumes:
       - imgs:/var/lib/data
     secrets:
@@ -290,7 +286,7 @@ services:
       - '/:/host:ro,rslae'
       - ./web-config/node_exporter:/etc/node_exporter
     ports:
-      - $NODE_EXPORTER_PORT:$NODE_EXPORTER_PORT
+      - 127.0.0.1:$NODE_EXPORTER_PORT:$NODE_EXPORTER_PORT
 
   prometheus:
     container_name: prometheus
@@ -326,8 +322,6 @@ services:
       - postgres_exporter_password
       - node_exporter_user
       - node_exporter_password
-    ports:
-      - ${PROMETHEUS_PORT}:${PROMETHEUS_PORT}
 
 
   alertmanager:
@@ -339,8 +333,6 @@ services:
       - --web.listen-address=:${ALERTMANGER_PORT}
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
-    ports:
-      - ${ALERTMANGER_PORT}:${ALERTMANGER_PORT}
     secrets:
       - discord_webhook
 
