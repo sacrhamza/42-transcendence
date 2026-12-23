@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { finalize, map, Observable } from 'rxjs';
 import { NotificationService } from './notification';
 
@@ -41,6 +42,7 @@ export interface UserActionResponse {
 export class UserService {
     private readonly http = inject(HttpClient);
     private readonly notification = inject(NotificationService);
+    private readonly translate = inject(TranslateService);
     private readonly userUrl = '/api/user';
     readonly photoPreviewUrl = signal<string | null>(null);
     readonly photoPreviewObjectUrl = signal<string | null>(null);
@@ -57,7 +59,7 @@ export class UserService {
                 next: (user) => this.userData.set(user),
                 error: (error) => {
                     this.notification.showError(
-                        error.error?.message || 'Failed to fetch user data'
+                        error.error?.message || this.translate.instant('profile.notifications.fetchFailed')
                     );
                 },
             });
@@ -79,6 +81,11 @@ export class UserService {
 
     // Clear authenticated user
     clearUser(): void {
+        if (this.photoPreviewObjectUrl()) {
+            URL.revokeObjectURL(this.photoPreviewObjectUrl()!);
+            this.photoPreviewObjectUrl.set(null);
+        }
+        this.photoPreviewUrl.set(null);
         this.userData.set(null);
     }
 

@@ -1,8 +1,9 @@
-from datetime import date
+from datetime import date, datetime
+
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
-from sqlalchemy import BigInteger, Date, ForeignKey, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Community(Base):
@@ -18,3 +19,17 @@ class Community(Base):
     )
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     image: Mapped[str] = mapped_column(String(256), nullable=False, default="something")
+
+
+class CommunityMember(Base):
+    __tablename__ = "community_members"
+
+    members_since: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    fk_community_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("community.id"), primary_key=True
+    )
+    fk_user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id"), primary_key=True
+    )

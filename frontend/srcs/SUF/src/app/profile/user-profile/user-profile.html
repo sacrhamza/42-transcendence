@@ -1,0 +1,25 @@
+<div
+  class="w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 text-[var(--text-primary)] lg:p-6"
+>
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <header class="flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
+          {{ 'profile.userCard.eyebrow' | translate }}
+        </p>
+        <h1 class="text-2xl font-bold">{{ 'profile.userCard.title' | translate }}</h1>
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)]"
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i>
+        {{ 'profile.userCard.back' | translate }}
+      </button>
+    </header>
+
+    <app-user-profile-card [userId]="userId()" />
+  </div>
+</div>

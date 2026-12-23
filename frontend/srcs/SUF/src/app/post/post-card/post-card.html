@@ -1,0 +1,113 @@
+<article
+  class="w-full rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 text-[var(--text-primary)]"
+>
+  <header class="flex items-center gap-2.5">
+    @if (authorAvatarUrl(); as avatarUrl) {
+      <img
+        class="size-10 rounded-full object-cover"
+        [src]="avatarUrl"
+        [alt]="post().author.username"
+        (error)="failedAvatarUrl.set(avatarUrl)"
+      />
+    } @else {
+      <span
+        class="grid size-10 place-items-center rounded-full bg-[var(--bg-secondary)] font-semibold text-[var(--text-secondary)]"
+        aria-hidden="true"
+      >
+        {{ post().author.username.slice(0, 1).toUpperCase() }}
+      </span>
+    }
+
+    <div class="min-w-0">
+      <p class="text-sm text-[var(--text-secondary)]">
+        <span class="font-medium text-[var(--text-primary)]">{{ post().community_name }}</span>
+        <span aria-hidden="true"> · </span>
+        <time [attr.datetime]="post().post_time">
+          {{ post().post_time | date: 'mediumDate' }}
+        </time>
+      </p>
+      <p class="text-xs text-[var(--text-secondary)]">{{ post().author.username }}</p>
+    </div>
+  </header>
+
+  <h2 class="mb-2 mt-3 text-xl font-bold leading-snug">
+    {{ post().title }}
+  </h2>
+
+  <p class="whitespace-pre-wrap text-base leading-relaxed text-[var(--text-secondary)]">
+    {{ post().body }}
+  </p>
+
+  <footer class="mt-3 flex items-center gap-2">
+    <div
+      class="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--bg-secondary)] px-1 text-[var(--text-secondary)]"
+      [attr.aria-label]="'posts.voteScore' | translate: { score: score() }"
+    >
+      <button
+        type="button"
+        [attr.aria-label]="'posts.upvote' | translate"
+        [attr.aria-pressed]="currentUserVote() === true"
+        [disabled]="isVoting()"
+        [style.color]="currentUserVote() === true ? 'var(--primary-color)' : null"
+        class="grid size-7 place-items-center rounded-full transition hover:text-[var(--primary-color)] disabled:opacity-50"
+        (click)="upvote()"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m12 3 9 7h-5l-1 11H9V10H4z" />
+        </svg>
+      </button>
+      <span class="min-w-5 text-center text-sm font-medium">{{ score() }}</span>
+      <button
+        type="button"
+        [attr.aria-label]="'posts.downvote' | translate"
+        [attr.aria-pressed]="currentUserVote() === false"
+        [disabled]="isVoting()"
+        [style.color]="currentUserVote() === false ? 'var(--primary-color)' : null"
+        class="grid size-7 place-items-center rounded-full transition hover:text-[var(--primary-color)] disabled:opacity-50"
+        (click)="downvote()"
+      >
+        <svg
+          class="size-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m12 21 9-7h-5l-1-11H9v11H4z" />
+        </svg>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--bg-secondary)] px-2.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+      [attr.aria-label]="'posts.commentsCount' | translate: { count: displayedCommentCount() }"
+      [attr.aria-expanded]="commentsOpen()"
+      (click)="toggleComments()"
+    >
+      <i class="fa-regular fa-message"></i>
+      <span class="text-sm font-medium">{{ displayedCommentCount() }}</span>
+    </button>
+  </footer>
+
+  @if (commentsOpen()) {
+    <app-post-comments
+      [postId]="post().id"
+      (closed)="toggleComments()"
+      (commentsCountChange)="onCommentCountChanged($event)"
+      (commentCreated)="onCommentCreated()"
+    />
+  }
+</article>

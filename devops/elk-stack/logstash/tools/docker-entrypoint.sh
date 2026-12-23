@@ -5,7 +5,6 @@
 # and load it as a keystore and use it in yml file
 
 set -ue -o pipefail
-set -x
 
 
 # print in stderr

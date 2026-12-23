@@ -6,11 +6,15 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { I18nService, I18nContext } from 'nestjs-i18n';
 
 @Injectable()
 export class SessionService {
   private readonly logger = new Logger(SessionService.name);
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly i18n: I18nService,
+  ) {}
 
   async createSession(data: {
     userId: bigint;
@@ -29,7 +33,11 @@ export class SessionService {
       });
     } catch (err) {
       this.logger.error('Failed to create session', err);
-      throw new ServiceUnavailableException('Database temporarily unavailable');
+      throw new ServiceUnavailableException(
+        this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
   async findSessionsByUserId(id: bigint) {
@@ -42,7 +50,11 @@ export class SessionService {
       });
     } catch (err) {
       this.logger.error('Failed to create session', err);
-      throw new ServiceUnavailableException('Database temporarily unavailable');
+      throw new ServiceUnavailableException(
+        this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 
@@ -55,7 +67,11 @@ export class SessionService {
       });
     } catch (err) {
       this.logger.error('Failed to get jti', err);
-      throw new ServiceUnavailableException('Database temporarily unavailable');
+      throw new ServiceUnavailableException(
+        this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
   async rotateSession(
@@ -82,10 +98,18 @@ export class SessionService {
       });
     } catch (err) {
       this.logger.error('Failed to update session', err);
-      throw new ServiceUnavailableException('Database temporarily unavailable');
+      throw new ServiceUnavailableException(
+        this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
     if (object.count !== 1) {
-      throw new UnauthorizedException('Session expired or already rotated');
+      throw new UnauthorizedException(
+        this.i18n.t('auth.SESSION_EXPIRED_OR_ROTATED', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
   // updateSession()
@@ -107,7 +131,11 @@ export class SessionService {
       }
       // and this for err in the connection with postgresql ...
       this.logger.error('Failed to delete session', err);
-      throw new ServiceUnavailableException('Database temporarily unavailable');
+      throw new ServiceUnavailableException(
+        this.i18n.t('common.DATABASE_TEMPORARILY_UNAVAILABLE', {
+          lang: I18nContext.current()?.lang ?? 'en',
+        }),
+      );
     }
   }
 }

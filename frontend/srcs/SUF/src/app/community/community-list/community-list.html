@@ -1,0 +1,63 @@
+<div
+  [id]="listId() || null"
+  [class]="
+    layout() === 'slider'
+      ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3'
+      : layout() === 'grid'
+        ? 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
+        : 'w-full h-full overflow-x-hidden overflow-y-auto'
+  "
+>
+  @if (pageLoading() && communityData().length === 0) {
+    <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.loading' | translate }}</p>
+  } @else if (communityData().length === 0) {
+    @if (type() === 'search' && searchQuery().trim() !== '') {
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.noCommunities' | translate }}</p>
+    } @else if (type() === 'search') {
+      <p class="p-3 text-lg text-[var(--text-secondary)]">{{ 'community.searchPrompt' | translate }}</p>
+    } @else if (type() === 'recommended') {
+      <div
+        class="w-full rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-circle-check mb-2 block text-2xl"></i>
+        {{ 'community.allJoined' | translate }}
+      </div>
+    } @else {
+      <div
+        class="col-span-full rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"
+      >
+        <i class="fa-regular fa-face-meh mb-2 block text-2xl"></i>
+        {{ 'community.noCommunities' | translate }}
+      </div>
+    }
+  } @else {
+    @for (community of communityData(); track community.id) {
+      <app-community-card
+        [class]="
+          layout() === 'slider'
+            ? 'block w-[min(86vw,360px)] shrink-0 snap-start'
+            : layout() === 'popup'
+              ? 'm-1'
+              : ''
+        "
+        [community]="community"
+        [isOwner]="isOwner(community)"
+        [isMember]="isMember(community)"
+        [onJoin]="onJoin()"
+        [onLeave]="onLeave()"
+        [onOpen]="onOpen()"
+        [onEdit]="onEdit()"
+      ></app-community-card>
+    }
+    @if (hasMore() && layout() !== 'slider') {
+      <button
+        type="button"
+        class="col-span-full w-full rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)] disabled:opacity-60"
+        [disabled]="pageLoading()"
+        (click)="$event.stopPropagation(); onLoadMore()?.(true)"
+      >
+        {{ (pageLoading() ? 'community.loadingShort' : 'community.loadMore') | translate }}
+      </button>
+    }
+  }
+</div>

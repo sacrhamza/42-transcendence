@@ -1,0 +1,90 @@
+<article
+  class="h-full overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+>
+  <div class="p-4">
+    <div class="flex items-start gap-3">
+      @if (imageUrl(); as logoUrl) {
+        <img
+          class="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] object-cover"
+          [src]="logoUrl"
+          [alt]="'community.logoAlt' | translate: { name: community().name }"
+          (error)="failedImageUrl.set(logoUrl)"
+        >
+      } @else {
+        <span
+          class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-sm font-bold uppercase text-[var(--primary-color)]"
+          aria-hidden="true"
+        >
+          {{ community().name.slice(0, 2) }}
+        </span>
+      }
+      <div class="min-w-0 flex-1">
+        <h3 class="truncate font-bold text-[var(--text-primary)]">
+          {{ community().name }}
+        </h3>
+        <p class="mt-1 line-clamp-2 text-sm leading-5 text-[var(--text-secondary)]">
+          {{ community().description }}
+        </p>
+      </div>
+
+      @if (showEditButton() && isOwner()) {
+        <button
+          type="button"
+          [attr.aria-label]="'community.editButton' | translate"
+          [title]="'community.editButton' | translate"
+          class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-secondary)] hover:text-[var(--primary-color)]"
+          (click)="onEdit()(community())"
+        >
+          <i class="fa-solid fa-pen-to-square"></i>
+        </button>
+      }
+    </div>
+
+    <div class="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-color)] pt-3">
+      <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+        @if (showMemberCount()) {
+          <span>
+            <i class="fa-solid fa-users mr-1"></i>
+            {{ 'community.membersCount' | translate: { count: (community().member_count | number) } }}
+          </span>
+        }
+        @if (showPostCount()) {
+          <span>
+            <i class="fa-regular fa-message mr-1"></i>
+            {{ 'community.postsCount' | translate: { count: (community().post_count | number) } }}
+          </span>
+        }
+      </div>
+
+      @if (isMember()) {
+        <div class="flex shrink-0 items-center gap-2">
+          @if (!isOwner() && onLeave(); as leaveAction) {
+            <button
+              type="button"
+              class="rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition hover:border-[var(--warning-color)] hover:text-[var(--warning-color)]"
+              (click)="leaveAction(community())"
+            >
+              {{ 'community.leave' | translate }}
+            </button>
+          }
+          <button
+            type="button"
+            class="rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)]"
+            (click)="onOpen()(community())"
+          >
+            {{ 'community.open' | translate }}
+          </button>
+        </div>
+      } @else if (showJoinButton()) {
+        <button
+          type="button"
+          class="rounded-lg bg-[var(--primary-color)] px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          (click)="onJoin()(community())"
+        >
+          <i class="fa-solid fa-plus mr-1"></i>
+          {{ 'community.join' | translate }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

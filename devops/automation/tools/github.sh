@@ -19,8 +19,6 @@ send_to_all_channels() {
 }
 
 
-
-
 case "${BRANCH}" in
   'main') send_to_all_channels
           exit ;;

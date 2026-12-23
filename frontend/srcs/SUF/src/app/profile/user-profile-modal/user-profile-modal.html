@@ -1,0 +1,39 @@
+<div
+  class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 sm:p-6"
+  (click)="$event.stopPropagation(); closed.emit()"
+>
+  <section
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'user-profile-modal-title-' + userId()"
+    class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-5 text-[var(--text-primary)] shadow-2xl sm:p-7"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="closed.emit()"
+  >
+    <div class="mb-5 flex items-start justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
+          {{ 'profile.userCard.eyebrow' | translate }}
+        </p>
+        <h2 [id]="'user-profile-modal-title-' + userId()" class="mt-1 text-xl font-bold">
+          {{ 'profile.userCard.title' | translate }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        [attr.aria-label]="'profile.userCard.close' | translate"
+        class="rounded-lg p-2 text-[var(--text-secondary)] transition hover:bg-[var(--bg-secondary)]"
+        (click)="closed.emit()"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <app-user-profile-card
+      [userId]="userId()"
+      [isOnline]="isOnline()"
+      [showOpenFullProfile]="true"
+      (actionSelected)="closed.emit()"
+    />
+  </section>
+</div>

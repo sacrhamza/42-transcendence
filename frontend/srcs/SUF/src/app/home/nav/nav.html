@@ -2,15 +2,24 @@
 		<!-- Left side -->
 		<div class="flex items-center gap-2 lg:gap-4">
 			<a routerLink="/profile" class="flex items-center gap-2 min-w-0 cursor-pointer">
-				<img [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl" alt="Profile" class="w-10 h-10 rounded-full border border-[var(--border-color)] shrink-0" />
+				@if (userService.photoPreviewUrl() ?? userService.userData()?.photoUrl; as avatarUrl) {
+					<img [src]="avatarUrl" [alt]="'nav.profileAlt' | translate" class="w-10 h-10 rounded-full border border-[var(--border-color)] object-cover shrink-0" />
+				} @else {
+					<span
+						class="grid w-10 h-10 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm font-semibold text-[var(--text-secondary)] shrink-0"
+						aria-hidden="true"
+					>
+						{{ (userService.userData()?.username?.trim() || '?').slice(0, 1).toUpperCase() }}
+					</span>
+				}
 
-				<p class="text-sm truncate w-16">
-					{{userService.userData()?.username ?? 'UserUsername'}}
+				<p class="text-sm truncate w-16 lg:w-fit">
+					{{ userService.userData()?.username ?? ('nav.userFallback' | translate) }}
 				</p>
 			</a>
 			<!-- Logout button -->
 			<button 
-				(click)="logout()" class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'Logout'">
+				(click)="logout()" class=" text-[var(--warning-color)] hover:text-[var(--danger)] hover:text-xl" [attr.aria-label]="'nav.logout' | translate" [attr.title]="'nav.logout' | translate">
 				<i class="fa-solid fa-right-from-bracket"></i>
 			</button>
 			<!-- Desktop language switcher -->
@@ -26,9 +35,9 @@
 			<div class="flex items-center gap-4">
 				<app-theme-switcher></app-theme-switcher>
 				<a routerLink="/home" class="cursor-pointer">
-					<img src="assets/SUF.png" title="Stack Under Flow" alt="Stack Under Flow" class="w-18" />
+					<img src="/assets/SUF.png" [title]="'nav.logoTitle' | translate" [alt]="'nav.logoTitle' | translate" class="w-18" />
 				</a>
-				<button (click)="sidebar.toggleMobileSidebar()" title="Open menu" aria-label="Open menu"
+				<button (click)="sidebar.toggleMobileSidebar()" [attr.title]="'nav.openMenu' | translate" [attr.aria-label]="'nav.openMenu' | translate"
 					class=" lg:hidden p-2 text-xl pointer">
 					<i class="fa-solid fa-ellipsis-vertical"></i>
 				</button>

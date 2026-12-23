@@ -3,7 +3,7 @@
     <app-notify-message class="home-notification"></app-notify-message>
   </div>
   <div
-    class="w-[95%] lg:w-[80%] mx-auto border border-[var(--border-color)] mt-[var(--navbar-top-margin)] rounded-2xl overflow-hidden">
+    class="w-[95%] lg:w-[80%] mx-auto border border-[var(--border-color)] mt-[var(--navbar-top-margin)] rounded-2xl z-99 overflow-hidden">
     <app-nav></app-nav>
   </div>
 
@@ -23,4 +23,24 @@
     </main>
 
   </div>
+
+  <footer
+    class="w-[95%] lg:w-[80%] mx-auto my-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-6 py-4 text-sm text-[var(--text-muted)]"
+  >
+    <p>{{ 'legal.copyright' | translate }}</p>
+    <div class="flex flex-wrap items-center gap-6">
+      <a
+        routerLink="/terms"
+        class="font-medium text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        {{ 'legal.termsLink' | translate }}
+      </a>
+      <a
+        routerLink="/privacy"
+        class="font-medium text-[var(--primary-color)] hover:text-[var(--primary-hover)]"
+      >
+        {{ 'legal.privacyLink' | translate }}
+      </a>
+    </div>
+  </footer>
 </div>

@@ -1,0 +1,172 @@
+@if (state(); as current) {
+  @switch (current.status) {
+    @case ('loading') {
+      <main
+        class="grid h-[calc(100dvh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] place-items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] lg:ms-4 lg:h-[calc(100dvh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]"
+        aria-live="polite"
+      >
+        {{ 'community.profile.loading' | translate }}
+      </main>
+    }
+    @case ('loaded') {
+      <main
+        class="h-[calc(100dvh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:ms-4 lg:h-[calc(100dvh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]"
+      >
+        <header class="border-b border-[var(--border-color)]">
+          <div
+            class="relative h-36 bg-linear-to-br from-blue-800 via-indigo-600 to-cyan-500 sm:h-48 xl:h-56"
+          >
+            @if (bannerVersion()) {
+              <img
+                class="h-full w-full object-cover"
+                [src]="bannerUrl()"
+                alt=""
+                (error)="bannerVersion.set(bannerVersion() === '9.x' ? '10.x' : '')"
+              />
+            }
+            <button
+              type="button"
+              [attr.aria-label]="'community.profile.back' | translate"
+              class="absolute start-4 top-4 grid size-10 place-items-center rounded-full bg-slate-950/45 text-white backdrop-blur-sm hover:bg-slate-950/70 focus-visible:ring-2 focus-visible:ring-white"
+              (click)="backToCommunities()"
+            >
+              <svg
+                class="size-5 rtl:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M20 12H4m7-7-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div
+              class="absolute bottom-0 left-1/2 grid size-24 -translate-x-1/2 translate-y-1/2 place-items-center overflow-hidden rounded-full border-4 border-[var(--bg-primary)] bg-[var(--bg-secondary)] shadow-md sm:size-28"
+            >
+              @if (communityLogoUrl(); as logoUrl) {
+                <img
+                  class="absolute inset-0 size-full rounded-full object-cover"
+                  [src]="logoUrl"
+                  [alt]="'community.logoAlt' | translate: { name: current.community.name }"
+                  (error)="failedLogoUrl.set(logoUrl)"
+                />
+              } @else {
+                <span
+                  class="text-3xl font-bold uppercase text-[var(--primary-color)]"
+                  aria-hidden="true"
+                  >{{ current.community.name.slice(0, 2) }}</span
+                >
+              }
+            </div>
+          </div>
+          <div
+            class="flex flex-col gap-5 px-5 pt-16 pb-6 sm:flex-row sm:items-end sm:justify-between sm:px-7 sm:pt-18"
+          >
+            <div class="min-w-0 wrap-anywhere">
+              <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {{ current.community.name }}
+              </h1>
+              <p class="mt-1 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
+                {{ current.community.description }}
+              </p>
+            </div>
+            <dl class="flex shrink-0 self-end divide-x divide-[var(--border-color)] text-center">
+              <div class="flex flex-col-reverse pe-5">
+                <dt class="text-sm text-[var(--text-secondary)]">{{ 'community.profile.members' | translate }}</dt>
+                <dd class="text-xl font-bold tabular-nums">
+                  {{ current.community.member_count | number }}
+                </dd>
+              </div>
+              <div class="flex flex-col-reverse ps-5">
+                <dt class="text-sm text-[var(--text-secondary)]">{{ 'community.profile.posts' | translate }}</dt>
+                <dd class="text-xl font-bold tabular-nums">
+                  {{ current.community.post_count | number }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </header>
+        <section class="mx-auto max-w-3xl p-4 sm:p-7" [attr.aria-label]="'community.profile.createPostAria' | translate">
+          <form
+            class="rounded-3xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 shadow-sm transition focus-within:border-[var(--primary-color)] sm:p-5"
+            [formGroup]="postForm"
+            (ngSubmit)="submitPost()"
+          >
+            <input
+              class="w-full border-b border-[var(--border-color)] bg-transparent pb-3 text-lg font-bold"
+              type="text"
+              name="title"
+              maxlength="300"
+              [attr.aria-label]="'community.profile.titleAria' | translate"
+              [placeholder]="'community.profile.titlePlaceholder' | translate"
+              formControlName="title"
+            />
+            @if (postForm.controls.title.touched && postForm.controls.title.invalid) {
+              <p class="mt-2 text-sm text-[var(--text-secondary)]">
+                {{ 'community.profile.titleValidation' | translate }}
+              </p>
+            }
+            <textarea
+              class="mt-3 block min-h-20 w-full field-sizing-content bg-transparent leading-6"
+              name="body"
+              [attr.aria-label]="'community.profile.bodyAria' | translate"
+              [placeholder]="'community.profile.bodyPlaceholder' | translate"
+              rows="3"
+              maxlength="10000"
+              formControlName="body"
+            ></textarea>
+            @if (postForm.controls.body.touched && postForm.controls.body.invalid) {
+              <p class="mt-2 text-sm text-[var(--text-secondary)]">
+                {{ 'community.profile.bodyValidation' | translate }}
+              </p>
+            }
+            <button
+              type="submit"
+              class="ms-auto mt-3 flex items-center gap-2 rounded-full bg-[var(--primary-color)] px-5 py-2.5 text-sm font-bold text-white transition enabled:hover:bg-[var(--primary-hover)] focus-visible:ring-2 focus-visible:ring-[var(--primary-color)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              [disabled]="postForm.invalid || isCreatingPost() || postsLoadingMore()"
+            >
+              {{ (isCreatingPost() ? 'community.profile.posting' : 'community.profile.post') | translate }}
+              <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                aria-hidden="true"
+              >
+                <path d="M12 20V4m-7 7 7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+          <app-post-list
+            class="mt-6 block"
+            [posts]="posts()"
+            [loading]="postsLoading()"
+            [loadingMore]="postsLoadingMore()"
+            [hasMore]="postsHasMore()"
+            [loadError]="postsLoadError()"
+            [loadMoreDisabled]="isCreatingPost()"
+            (loadMore)="loadMorePosts()"
+          />
+        </section>
+      </main>
+    }
+    @case ('error') {
+      <main
+        class="grid h-[calc(100dvh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] place-items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:ms-4 lg:h-[calc(100dvh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))]"
+      >
+        <div class="text-center">
+          <p class="text-lg font-semibold">{{ 'community.profile.loadError' | translate }}</p>
+          <button
+            type="button"
+            class="mt-4 rounded-lg bg-[var(--primary-color)] px-4 py-2 font-semibold text-white"
+            (click)="backToCommunities()"
+          >
+            {{ 'community.profile.back' | translate }}
+          </button>
+        </div>
+      </main>
+    }
+  }
+}

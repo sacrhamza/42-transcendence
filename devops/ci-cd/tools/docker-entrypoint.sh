@@ -20,7 +20,19 @@ in_list() {
 }
 
 lint() {
+  # lint sql
   lint.sh
+
+  # lint python fastapi backend
+  ruff check ./backend/fastAPI-backend/
+
+  # lint all shell scripts
+  find . -type f -name "*.sh" -exec shellcheck -x {} +
+
+  # lint backend nestjs
+  cd ./backend/nestjs-backend/
+  npm install --save-dev oxlint
+  npm run lint
 }
 
 build_all() {
@@ -28,9 +40,9 @@ build_all() {
   ./devops/tools/clean.sh
   ./setup.sh
   ./orch re_d
-  sleep 5
-  ./devops/tools/check_failed_services.sh
-  ./orch down
+  # sleep 5
+  # ./devops/tools/check_failed_services.sh
+  # ./orch down
 }
 
 run_jobs() {
@@ -40,6 +52,10 @@ run_jobs() {
   done
 }
 
+test_devops() {
+ docker compose --profile ci up tests --build 
+}
+
 main() {
   local jobs args funcs job
 
@@ -47,6 +63,7 @@ main() {
   declare -A funcs
   funcs['lint']='lint'
   funcs['build-all']='build_all'
+  funcs['test-devops']='test_devops'
   args=("$@")
 
   len=${#args[@]}

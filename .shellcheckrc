@@ -1,0 +1,4 @@
+# Allow sourcing external files without failing if they don't exist
+external-sources=true
+disable=SC1091
+

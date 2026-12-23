@@ -1,0 +1,148 @@
+<div
+  class="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-3 sm:p-6"
+  (click)="close()"
+>
+  <section
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-community-title"
+    class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-5 shadow-2xl sm:p-7"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="mb-5 flex items-start justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[var(--primary-color)]">
+          {{ (community() ? 'community.modal.settingsEyebrow' : 'community.modal.createEyebrow') | translate }}
+        </p>
+        <h2 id="create-community-title" class="mt-1 text-xl font-bold text-[var(--text-primary)]">
+          {{ (community() ? 'community.modal.editTitle' : 'community.modal.createTitle') | translate }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        [attr.aria-label]="'community.modal.close' | translate"
+        class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]"
+        (click)="close()"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form
+      class="space-y-4"
+      [formGroup]="communityForm"
+      (ngSubmit)="submit()"
+    >
+      @let nameControl = communityForm.controls.name;
+      @let descriptionControl = communityForm.controls.description;
+
+      <div>
+        <label for="community-name" class="block text-sm font-medium text-[var(--text-primary)]">
+          {{ 'community.modal.nameLabel' | translate }}
+        </label>
+        <div class="community-field mt-1 flex items-center gap-2">
+          <input
+            id="community-name"
+            class="min-w-0 flex-1 bg-transparent focus:outline-none"
+            maxlength="100"
+            [placeholder]="'community.modal.namePlaceholder' | translate"
+            formControlName="name"
+            required
+          >
+          @if (nameControl.valid && (nameControl.dirty || nameControl.touched)) {
+            <i class="form-valid-icon fa-solid fa-circle-check shrink-0" [attr.aria-label]="'community.modal.validName' | translate"></i>
+          } @else if (nameControl.invalid && (nameControl.dirty || nameControl.touched)) {
+            <i class="form-invalid-icon fa-solid fa-circle-xmark shrink-0" [attr.aria-label]="'community.modal.invalidName' | translate"></i>
+          }
+        </div>
+        @if (nameControl.invalid && (nameControl.dirty || nameControl.touched)) {
+          <p class="form-validation-error mt-1.5 text-sm" role="alert">
+            @if (nameControl.hasError('required')) {
+              {{ 'community.modal.nameRequired' | translate }}
+            } @else if (nameControl.hasError('minlength')) {
+              {{ 'community.modal.nameMinLength' | translate: { min: 3 } }}
+            } @else if (nameControl.hasError('maxlength')) {
+              {{ 'community.modal.nameMaxLength' | translate: { max: 100 } }}
+            } @else if (nameControl.hasError('pattern')) {
+              {{ 'community.modal.namePattern' | translate }}
+            }
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="community-description" class="block text-sm font-medium text-[var(--text-primary)]">
+          {{ 'community.modal.descriptionLabel' | translate }}
+        </label>
+        <div class="community-field mt-1 flex items-start gap-2">
+          <textarea
+            id="community-description"
+            class="min-h-24 min-w-0 flex-1 resize-y bg-transparent focus:outline-none"
+            maxlength="2000"
+            [placeholder]="'community.modal.descriptionPlaceholder' | translate"
+            formControlName="description"
+            required
+          ></textarea>
+          @if (descriptionControl.valid && (descriptionControl.dirty || descriptionControl.touched)) {
+            <i class="form-valid-icon fa-solid fa-circle-check mt-1 shrink-0" [attr.aria-label]="'community.modal.validDescription' | translate"></i>
+          } @else if (descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)) {
+            <i class="form-invalid-icon fa-solid fa-circle-xmark mt-1 shrink-0" [attr.aria-label]="'community.modal.invalidDescription' | translate"></i>
+          }
+        </div>
+        @if (descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)) {
+          <p class="form-validation-error mt-1.5 text-sm" role="alert">
+            @if (descriptionControl.hasError('required') || descriptionControl.hasError('pattern')) {
+              {{ 'community.modal.descriptionRequired' | translate }}
+            } @else if (descriptionControl.hasError('maxlength')) {
+              {{ 'community.modal.descriptionMaxLength' | translate: { max: 2000 } }}
+            }
+          </p>
+        }
+      </div>
+
+      <div class="space-y-4">
+        <label class="block text-sm font-medium text-[var(--text-primary)]">
+          {{ 'community.modal.logoLabel' | translate }}
+          <span
+            class="upload-tile logo-tile mt-2"
+            [class.has-image]="!!image()"
+            [style.background-image]="image() ? 'url(' + image() + ')' : null"
+          >
+            <span class="upload-prompt">
+              <i class="fa-solid fa-plus"></i>
+              <span>{{ (image() ? 'community.modal.changeLogo' : 'community.modal.addLogo') | translate }}</span>
+            </span>
+            <input
+              class="upload-input"
+              type="file"
+              accept="image/*"
+              [attr.aria-label]="'community.modal.chooseLogoAria' | translate"
+              (change)="pick($event, 'image')"
+            >
+          </span>
+        </label>
+      </div>
+
+      @if (error()) {
+        <p role="alert" class="text-sm text-red-500">{{ error() }}</p>
+      }
+
+      <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          class="rounded-lg border border-[var(--border-color)] px-4 py-2.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+          (click)="close()"
+        >
+          {{ 'community.modal.cancel' | translate }}
+        </button>
+        <button
+          type="submit"
+          [disabled]="communityForm.invalid"
+          class="form-submit rounded-lg bg-[var(--primary-color)] px-4 py-2.5 font-semibold text-white hover:opacity-90"
+        >
+          {{ (community() ? 'community.modal.saveChanges' : 'community.modal.createSubmit') | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

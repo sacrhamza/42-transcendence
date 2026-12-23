@@ -1,8 +1,100 @@
 <div class="flex w-full lg:w-[calc(100%-1rem)] mx-0 lg:mx-4 border h-[calc(100vh-var(--navbar-height-sm)-var(--navbar-top-margin)-var(--content-top-margin))] lg:h-[calc(100vh-var(--navbar-height-lg)-var(--navbar-top-margin)-var(--content-top-margin))] border-[var(--border-color)] rounded-2xl overflow-hidden">
-    <div class="shrink-0 w-[30%] h-full border-r border-[var(--border-color)] overflow-x-hidden overflow-y-auto">
-        <app-friends-list view="messages"></app-friends-list>
+  <div class="flex shrink-0 w-[34%] lg:w-[30%] h-full flex-col border-r border-[var(--border-color)] overflow-hidden">
+    <div class="flex shrink-0 items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2.5">
+      <h2 class="truncate text-sm font-semibold text-[var(--text-primary)]">
+        {{ (showFriendsPicker() ? 'messages.newChatTitle' : 'sidebar.messages') | translate }}
+      </h2>
+      <button
+        type="button"
+        class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[var(--border-color)] text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)]"
+        [title]="(showFriendsPicker() ? 'messages.backToConversations' : 'messages.newChat') | translate"
+        [attr.aria-label]="(showFriendsPicker() ? 'messages.backToConversations' : 'messages.newChat') | translate"
+        (click)="toggleFriendsPicker()"
+      >
+        <i class="fa-solid" [class.fa-xmark]="showFriendsPicker()" [class.fa-pen-to-square]="!showFriendsPicker()" aria-hidden="true"></i>
+      </button>
     </div>
-    <div class="flex-1 h-full">
-        <app-chat class="flex-1"></app-chat>
+
+    <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      @if (showFriendsPicker()) {
+        <div class="p-3 space-y-1">
+          @if (friendsPickerLoading()) {
+            <p class="p-3 text-sm text-[var(--text-secondary)]">
+              {{ 'messages.loadingFriends' | translate }}
+            </p>
+          } @else {
+            @for (friend of pickerFriends(); track friend.id) {
+              @let friendOnline = chatService.isUserOnline(friend.id);
+              <button
+                type="button"
+                class="flex w-full items-center gap-2.5 rounded-lg border border-[var(--border-color)] p-2.5 text-start transition hover:bg-[var(--bg-secondary)]"
+                (click)="startChatWithFriend(friend)"
+              >
+                <div class="relative shrink-0">
+                  @if (resolveFriendAvatar(friend.profile_image); as avatarUrl) {
+                    <img
+                      [src]="avatarUrl"
+                      [alt]="friend.username"
+                      class="h-9 w-9 rounded-full border border-[var(--border-color)] object-cover"
+                    />
+                  } @else {
+                    <span
+                      class="grid h-9 w-9 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-sm font-semibold text-[var(--text-secondary)]"
+                      aria-hidden="true"
+                    >
+                      {{ (friend.username.trim() || '?').slice(0, 1).toUpperCase() }}
+                    </span>
+                  }
+                  @if (friendOnline !== null) {
+                    <span
+                      class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-primary)]"
+                      [class.bg-emerald-500]="friendOnline"
+                      [class.bg-slate-400]="!friendOnline"
+                      [title]="(friendOnline ? 'friends.online' : 'friends.offline') | translate"
+                    ></span>
+                  }
+                </div>
+                <span class="min-w-0 flex-1 truncate text-sm font-medium text-[var(--text-primary)]">
+                  {{ friend.username }}
+                </span>
+              </button>
+            } @empty {
+              <div
+                class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]"
+              >
+                <i class="fa-regular fa-face-meh mb-2 block text-2xl" aria-hidden="true"></i>
+                {{ 'friends.noFriends' | translate }}
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <app-friends-list
+          view="messages"
+          [conversations]="conversations()"
+          [conversationsLoading]="conversationsLoading()"
+          [selectedConversationId]="selectedConversation()?.conversationId ?? null"
+          (selectConversation)="selectConversation($event)"
+        ></app-friends-list>
+      }
     </div>
+  </div>
+  <div class="flex-1 min-w-0 h-full">
+    <app-chat
+      class="block h-full w-full"
+      [conversation]="selectedConversation()"
+      [messages]="messages()"
+      [loading]="messagesLoading()"
+      [loadingMore]="loadingMore()"
+      [hasMore]="hasMore()"
+      [loadError]="loadError()"
+      [sending]="sending()"
+      [sendSuccessTick]="sendSuccessTick()"
+      [participantOnline]="activeParticipantOnline()"
+      [currentUserId]="currentUserId()"
+      (loadMore)="loadOlderMessages()"
+      (sendMessage)="onSendMessage($event)"
+      (retry)="retryHistory()"
+    ></app-chat>
+  </div>
 </div>

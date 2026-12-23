@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-// import { Strategy } from 'passport-42';
 import { SecretsService } from '../../Secrets/secrets.service.js';
 
 import { createRequire } from 'node:module';
@@ -28,7 +27,7 @@ interface FortyTwoProfile {
 
 @Injectable()
 export class fortytowstrategy extends PassportStrategy(Strategy, '42') {
-  constructor(private readonly secretservice: SecretsService) {
+  constructor(secretservice: SecretsService) {
     super({
       clientID: secretservice.intra_uid,
       clientSecret: secretservice.intra_secret,

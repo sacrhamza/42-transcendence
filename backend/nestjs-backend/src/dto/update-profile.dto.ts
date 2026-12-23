@@ -5,28 +5,40 @@ import {
   MaxLength,
   Matches,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
+import { Transform } from 'class-transformer';
+import { USERNAME_REGEX } from '../common/constants/username-validation.js';
 
 export class UpdateProfileDto {
-  @Matches(/^[a-zA-Z]+_?[A-Za-z0-9]+$/, {
-    message: 'Invalid username format',
+  @Transform(function (params) {
+    const value = params.value;
+
+    if (typeof value === 'string') {
+      return value.toLowerCase();
+    }
+
+    return value;
   })
-  @MaxLength(50, {
-    message: 'Username must be at most 50 characters',
+  @Matches(USERNAME_REGEX, {
+    message: i18nValidationMessage('validation.INVALID_USERNAME_FORMAT'),
+  })
+  @MaxLength(75, {
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'USERNAME' }),
   })
   @MinLength(2, {
-    message: 'Username must be at least 2 characters',
+    message: i18nValidationMessage('validation.MIN_LENGTH', { field: 'USERNAME' }),
   })
   @IsString({
-    message: 'Username must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'USERNAME' }),
   })
   @IsOptional()
   username?: string;
 
   @MaxLength(500, {
-    message: 'Bio must be at most 500 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'BIO' }),
   })
   @IsString({
-    message: 'Bio must be a string',
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'BIO' }),
   })
   @IsOptional()
   bio?: string;

@@ -36,6 +36,8 @@ export class LanguageService {
 
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('language', lang);
+      const secure = this.document.location.protocol === 'https:' ? '; Secure' : '';
+      this.document.cookie = `lang=${lang}; Path=/; SameSite=Lax${secure}`;
     }
   }
 }

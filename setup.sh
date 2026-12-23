@@ -46,7 +46,7 @@ create_web_config_dirs() {
 
 
 setup_dot_env() {
-  cp ./env.example .env
+  cp ./.env.example .env
 }
 
 
@@ -57,7 +57,10 @@ setup_service_creds() {
   openssl rand -hex 32 > ./secrets/postgresql/postgres_password
 
   setup_dot_env
-  source .env
+  if [ -r .env ]
+  then
+    source .env
+  fi
 
   create_web_config_dirs
 
@@ -92,7 +95,7 @@ create_necessary_dirs() {
   chmod 777 ./logs/postgres/
 
   # data dir
-  mkdir -p data/{frontend,imgs/avatars,prometheus-tsdb,elastic-db}
+  mkdir -p data/{frontend,imgs/{avatars,communities/icons},postgres-db,prometheus-tsdb,redis-db,elastic-data}
 
 }
 
@@ -112,16 +115,17 @@ main() {
   if [[ "$1" == '--foreign' ]]
   then
     setup_foreign_creds 
-  elif [[ "$1" == '--local' ]]
-  then
-    setup_service_creds
-    create_necessary_dirs
   else
-    create_necessary_dirs
-    setup_service_creds
-    chmod 777 -R data logs secrets web-config
-    chmod 600 ./secrets/elastic/elastic_password
-    setup_foreign_creds 
+      setup_service_creds
+      create_necessary_dirs
+      chmod 777 -R data logs secrets web-config
+      chmod 600 ./secrets/elastic/elastic_password
+      chown 1000:1000 ./secrets/elastic/elastic_password
+    if [[ "$1" != '--local' ]]
+    then
+      setup_foreign_creds 
+    fi
+
   fi
 }
 

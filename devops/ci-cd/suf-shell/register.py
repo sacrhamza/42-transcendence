@@ -16,11 +16,11 @@ def register(user: User | None = None,
     url = f'{base_url}/{route}'
 
     request_base: Base = Base(data={'email': user.mail, 'password': user.password, 'username': user.username})
-    request: RequestData = RequestData(request_base, url=url, method='post')
+    request: RequestData = RequestData(base=request_base, url=url, method='post')
 
     expect_base: Base = Base(
             data = {
-                    'message': 'check your email'
+                    'message': 'Check your email'
                 },
             headers = {
                     'Content-Type': 'application/json; charset=utf-8'
@@ -30,4 +30,3 @@ def register(user: User | None = None,
     res = Orchestrator.run(Test(request_data=request, expect=expected))
 
     return (res, user)
-

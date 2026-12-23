@@ -4,7 +4,9 @@
 # . /run/secrets/suf_user
 #
 # export PGUSER=$SUF_USER PGPASSWORD=$SUF_PASSWORD
-export PGUSER=$(cat /run/secrets/postgres_user)
-export PGPASSWORD=$(cat /run/secrets/postgres_password)
+export PGUSER
+PGUSER=$(cat /run/secrets/postgres_user)
+export PGPASSWORD
+PGPASSWORD=$(cat /run/secrets/postgres_password)
 
 sh

@@ -10,13 +10,17 @@
     "usernameRequired": "Username is required.",
     "usernameMinLength": "Username must be at least {{min}} characters long.",
     "usernameMaxLength": "Username must be no more than {{max}} characters long.",
-    "usernamePattern": "Use at least one letter and only letters, numbers, -, _, ., or @.",
+    "usernamePattern": "Start with letters, optionally followed by a single - or _, and end with letters or numbers.",
+    "passwordContainsUsername": "Password cannot contain your username.",
     "confirmPasswordPlaceholder": "Re-type your password",
     "validConfirmPassword": "Passwords match",
     "invalidConfirmPassword": "Passwords do not match",
     "confirmPasswordRequired": "Please re-type your password.",
     "passwordMismatch": "Passwords do not match.",
-    "submit": "Create account"
+    "submit": "Create account",
+    "notifications": {
+      "registerFailed": "An error occurred while registering."
+    }
   },
   "login": {
     "title": "Log in",
@@ -37,6 +41,7 @@
     "passwordRequired": "Password is required.",
     "passwordMinLength": "Password must be at least {{min}} characters long.",
     "passwordMaxLength": "Password must be no more than {{max}} characters long.",
+    "passwordNoWhitespace": "Password cannot contain spaces.",
     "passwordUppercase": "Password must include an uppercase letter.",
     "passwordLowercase": "Password must include a lowercase letter.",
     "passwordNumber": "Password must include a number.",
@@ -47,28 +52,93 @@
     "legalPrefix": "By continuing, you agree to our",
     "terms": "Terms",
     "legalJoin": "and",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "notifications": {
+      "loginFailed": "An error occurred while logging in.",
+      "fillForm": "Please fill in all fields correctly."
+    }
   },
   "forgetPass": {
     "title": "Forgot your password?",
     "description": "Enter the email address associated with your account and we'll help you reset your password.",
     "submit": "Send reset link",
     "login": "Log in",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "notifications": {
+      "requestFailed": "An error occurred while requesting a password reset."
+    }
   },
   "resetPass": {
     "title": "Reset your password",
     "description": "Choose a new password for your account.",
     "submit": "Reset password",
     "login": "Log in",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "notifications": {
+      "resetFailed": "An error occurred while resetting the password."
+    }
+  },
+  "verifyEmail": {
+    "notifications": {
+      "verifyFailed": "Email verification failed."
+    }
   },
   "sidebar": {
     "home": "Home",
     "community": "Community",
     "friends": "Friends",
     "messages": "Messages",
-    "profile": "Profile"
+    "profile": "Profile",
+    "closeMenu": "Close menu"
+  },
+  "nav": {
+    "profileAlt": "Profile",
+    "logout": "Logout",
+    "openMenu": "Open menu",
+    "logoTitle": "Stack Under Flow",
+    "logoutSuccess": "Logged out successfully",
+    "logoutFailed": "Logout failed",
+    "userFallback": "User"
+  },
+  "themeSwitcher": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "languageSwitcher": {
+    "label": "Select language",
+    "english": "English",
+    "french": "French",
+    "arabic": "Arabic"
+  },
+  "friends": {
+    "searchPlaceholder": "Search friends...",
+    "incomingRequests": "Incoming friend requests",
+    "outgoingRequests": "Outgoing friend requests",
+    "noUsersFound": "No users found.",
+    "noFriends": "No friends yet.",
+    "noIncomingRequests": "No incoming friend requests.",
+    "noOutgoingRequests": "No outgoing friend requests.",
+    "profileImage": "Profile",
+    "lastMessagePreview": "Last message preview...",
+    "message": "Message",
+    "acceptRequest": "Accept request",
+    "declineRequest": "Decline request",
+    "removeFriend": "Remove friend",
+    "addFriend": "Add friend",
+    "online": "Online",
+    "offline": "Offline",
+    "notifications": {
+      "fetchIncomingFailed": "Failed to fetch incoming friend requests",
+      "fetchOutgoingFailed": "Failed to fetch outgoing friend requests",
+      "fetchFriendsFailed": "Failed to fetch friends",
+      "searchFailed": "Failed to search users",
+      "sendFailed": "Failed to send friend request",
+      "friendRemoved": "Friend removed",
+      "removeFailed": "Failed to remove friend",
+      "acceptFailed": "Failed to accept friend request",
+      "declined": "Friend request declined",
+      "declineFailed": "Failed to decline friend request"
+    }
   },
   "profile": {
     "title": "Profile settings",
@@ -80,7 +150,8 @@
       "chooseImage": "Choose image",
       "chooseAria": "Choose a profile photo",
       "required": "Choose a profile image.",
-      "imageOnly": "The selected file must be an image.",
+      "imageOnly": "The selected file must be a JPEG, PNG, or WebP image.",
+      "maxSize": "The selected image must be at most 2 MB.",
       "update": "Update profile picture"
     },
     "details": {
@@ -106,17 +177,45 @@
       "confirmLabel": "Type DELETE to confirm",
       "submit": "Delete account"
     },
+    "notifications": {
+      "photoUpdated": "Profile picture updated successfully.",
+      "photoUpdateFailed": "Failed to update profile picture.",
+      "profileUpdated": "Profile updated successfully.",
+      "profileUpdateFailed": "Failed to update profile.",
+      "passwordUpdated": "Password changed successfully.",
+      "passwordUpdateFailed": "Failed to change password.",
+      "accountDeleted": "Account deleted successfully.",
+      "accountDeleteFailed": "Failed to delete account.",
+      "fetchFailed": "Failed to fetch user profile."
+    },
+    "userCard": {
+      "eyebrow": "Member profile",
+      "title": "User Profile",
+      "loading": "Loading profile…",
+      "loadError": "Unable to load this user profile.",
+      "retry": "Retry",
+      "noBio": "No bio provided yet.",
+      "role42": "42 Student",
+      "roleNormal": "SUF Member",
+      "message": "Send message",
+      "viewFullProfile": "Open profile",
+      "viewProfile": "View profile",
+      "editOwnProfile": "Edit my profile",
+      "back": "Back",
+      "close": "Close"
+    },
     "validation": {
       "usernameRequired": "Username is required.",
       "usernameMinLength": "Username must be at least {{min}} characters long.",
       "usernameMaxLength": "Username must be no more than {{max}} characters long.",
-      "usernamePattern": "Use at least one letter and only letters, numbers, -, _, ., or @.",
+      "usernamePattern": "Start with letters, optionally followed by a single - or _, and end with letters or numbers.",
       "bioMinLength": "Bio must be at least {{min}} characters long.",
       "bioMaxLength": "Bio must be no more than {{max}} characters long.",
       "currentPasswordRequired": "Current password is required.",
       "newPasswordRequired": "New password is required.",
       "passwordMinLength": "Password must be at least {{min}} characters long.",
       "passwordMaxLength": "Password must be no more than {{max}} characters long.",
+      "passwordNoWhitespace": "Password cannot contain spaces.",
       "passwordUppercase": "Password must include an uppercase letter.",
       "passwordLowercase": "Password must include a lowercase letter.",
       "passwordNumber": "Password must include a number.",
@@ -125,5 +224,389 @@
       "passwordMismatch": "Passwords do not match.",
       "deleteConfirmation": "Type DELETE exactly to confirm."
     }
+  },
+  "home": {
+    "title": "Latest Posts",
+    "subtitle": "Recent posts from other members in your communities",
+    "refresh": "Refresh",
+    "communities": "Communities",
+    "searchPlaceholder": "Search posts...",
+    "emptySearch": "No posts match your search.",
+    "emptyFeed": "No posts from other members yet. Join more communities or open a community page to view your own posts.",
+    "browseCommunities": "Browse communities",
+    "loadFailed": "Failed to load feed"
+  },
+  "community": {
+    "searchPlaceholder": "Search communities...",
+    "createButton": "Create community",
+    "recommendedEyebrow": "Discover communities you haven't joined yet",
+    "recommendedTitle": "Recommended Communities",
+    "scrollLeft": "Scroll recommendations left",
+    "scrollRight": "Scroll recommendations right",
+    "yourSpace": "Your space",
+    "title": "Communities",
+    "subscribedTab": "Subscribed",
+    "mineTab": "My Communities",
+    "loading": "Loading communities...",
+    "loadingShort": "Loading...",
+    "loadMore": "Load More",
+    "noCommunities": "No communities found.",
+    "searchPrompt": "Search for a community.",
+    "allJoined": "You've joined all available communities.",
+    "logoAlt": "{{name}} logo",
+    "editButton": "Edit community",
+    "membersCount": "{{count}} members",
+    "postsCount": "{{count}} posts",
+    "open": "Open",
+    "leave": "Leave",
+    "join": "Join",
+    "modal": {
+      "settingsEyebrow": "Community settings",
+      "createEyebrow": "Make it yours",
+      "editTitle": "Edit community",
+      "createTitle": "Create community",
+      "close": "Close",
+      "nameLabel": "Community name",
+      "namePlaceholder": "e.g. Creative_minds",
+      "validName": "Valid community name",
+      "invalidName": "Invalid community name",
+      "nameRequired": "Community name is required.",
+      "nameMinLength": "Community name must be at least {{min}} characters long.",
+      "nameMaxLength": "Community name must be no more than {{max}} characters long.",
+      "namePattern": "Start with a letter or digit and use only letters, digits, or underscores.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What brings your community together?",
+      "validDescription": "Valid description",
+      "invalidDescription": "Invalid description",
+      "descriptionRequired": "Description is required.",
+      "descriptionMaxLength": "Description must be no more than {{max}} characters long.",
+      "logoLabel": "Community logo",
+      "changeLogo": "Change logo",
+      "addLogo": "Add logo",
+      "chooseLogoAria": "Choose community logo",
+      "invalidImage": "Choose a valid image file.",
+      "missingFields": "Add a name and description to continue.",
+      "cancel": "Cancel",
+      "saveChanges": "Save Changes",
+      "createSubmit": "Create Community"
+    },
+    "profile": {
+      "loading": "Loading community…",
+      "back": "Back to communities",
+      "members": "Members",
+      "posts": "Posts",
+      "createPostAria": "Create a post",
+      "titlePlaceholder": "Post title",
+      "titleAria": "Post title",
+      "titleValidation": "The title must be between 3 and 300 characters.",
+      "bodyPlaceholder": "What's on your mind?",
+      "bodyAria": "Post body",
+      "bodyValidation": "The post must be between 3 and 10,000 characters.",
+      "posting": "Posting…",
+      "post": "Post",
+      "loadError": "Unable to load this community."
+    },
+    "notifications": {
+      "fetchFailed": "Failed to fetch communities",
+      "searchFailed": "Failed to search communities",
+      "popularFailed": "Failed to fetch popular communities",
+      "joinFailed": "Failed to join community",
+      "left": "Left community",
+      "leaveFailed": "Failed to leave community",
+      "createFailed": "Failed to create community",
+      "updateFailed": "Failed to update community",
+      "invalid": "Invalid community",
+      "fetchOneFailed": "Failed to fetch community",
+      "postCreated": "Post created successfully",
+      "postCreateFailed": "Failed to create post",
+      "postsFetchFailed": "Failed to fetch posts"
+    }
+  },
+  "posts": {
+    "loading": "Loading posts…",
+    "loadError": "Posts could not be loaded.",
+    "loadMoreError": "More posts could not be loaded.",
+    "retry": "Retry",
+    "empty": "No posts yet.",
+    "loadMore": "Load more posts",
+    "voteScore": "Vote score: {{score}}",
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "commentsCount": "Comments: {{count}}",
+    "voteFailed": "Failed to update vote",
+    "comments": {
+      "title": "Comments",
+      "close": "Close comments",
+      "writeLabel": "Write a comment",
+      "placeholder": "Write a comment...",
+      "required": "Comment cannot be empty.",
+      "maxLength": "Comment must be no more than {{max}} characters long.",
+      "validation": "Enter a comment with up to 5,000 characters.",
+      "submitting": "Submitting…",
+      "submit": "Comment",
+      "loading": "Loading comments…",
+      "loadError": "Comments could not be loaded. Try again.",
+      "loadMoreError": "More comments could not be loaded.",
+      "retry": "Retry",
+      "empty": "No comments yet.",
+      "loadMore": "Load more comments",
+      "voteScore": "Comment vote score: {{score}}",
+      "upvote": "Upvote comment",
+      "downvote": "Downvote comment",
+      "added": "Comment added",
+      "addFailed": "Failed to add comment",
+      "fetchFailed": "Failed to fetch comments",
+      "voteFailed": "Failed to update comment vote"
+    },
+    "time": {
+      "justNow": "just now",
+      "minuteAgo": "a minute ago",
+      "minutesAgo": "{{count}} minutes ago",
+      "hourAgo": "an hour ago",
+      "hoursAgo": "{{count}} hours ago",
+      "dayAgo": "a day ago",
+      "daysAgo": "{{count}} days ago",
+      "monthAgo": "a month ago",
+      "monthsAgo": "{{count}} months ago",
+      "yearAgo": "a year ago",
+      "yearsAgo": "{{count}} years ago"
+    }
+  },
+  "legal": {
+    "eyebrow": "SUF / LEGAL",
+    "lastUpdated": "Last updated: December 12, 2026",
+    "backHome": "Back to home",
+    "termsLink": "Terms of Service",
+    "privacyLink": "Privacy Policy",
+    "copyright": "© 2026 SUF. All rights reserved."
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "introLead": "These Terms explain the rules and conditions that apply when you access and use the SUF platform.",
+    "s1": {
+      "imgAlt": "Welcome to SUF",
+      "tag": "01 — OVERVIEW",
+      "title": "Introduction",
+      "p1": "Welcome to SUF!",
+      "p2": "These Terms of Service (\"Terms\") govern your access to and use of the SUF platform.",
+      "p3": "SUF is a social platform where users can create posts, participate in communities, comment, vote, send private messages, and interact with other users.",
+      "p4": "By creating an account or using SUF, you agree to these Terms. If you do not agree with these Terms, you should not use the platform."
+    },
+    "s2": {
+      "imgAlt": "User accounts",
+      "tag": "02 — ACCOUNTS",
+      "title": "Eligibility and Accounts",
+      "p1": "To use SUF, you must create an account and provide the required registration information.",
+      "listIntro": "When creating an account, you agree to:",
+      "li1": "Provide accurate registration information.",
+      "li2": "Keep your account credentials secure.",
+      "li3": "Not impersonate another person or user.",
+      "li4": "Not create accounts for fraudulent or abusive purposes.",
+      "li5": "Take responsibility for activities performed through your account.",
+      "p2": "You are responsible for maintaining the confidentiality of your account credentials."
+    },
+    "s3": {
+      "imgAlt": "User-generated content",
+      "tag": "03 — CONTENT",
+      "title": "User Content",
+      "listIntro": "SUF allows users to create and share content, including:",
+      "li1": "Text posts, images, and videos.",
+      "li2": "Comments and replies.",
+      "li3": "Community content.",
+      "li4": "Upvotes and downvotes.",
+      "li5": "Private messages.",
+      "p1": "You retain ownership of the content you create and publish on SUF.",
+      "p2": "By submitting content to SUF, you grant the platform a non-exclusive, worldwide, royalty-free license to host, store, display, reproduce, and distribute that content as necessary to operate and provide the platform's services.",
+      "p3": "You are responsible for the content you publish and the consequences of sharing it."
+    },
+    "s4": {
+      "imgAlt": "Public content and visibility",
+      "tag": "04 — VISIBILITY",
+      "title": "Public Content and Visibility",
+      "p1": "SUF is a social platform where user profiles and activities are public by default.",
+      "listIntro": "You acknowledge that:",
+      "li1": "Your username and profile picture may be visible to other users.",
+      "li2": "Your posts and comments may be publicly accessible.",
+      "li3": "Your voting activity may be visible.",
+      "li4": "Your community participation may be visible.",
+      "p2": "Do not publish information that you do not want other users to see.",
+      "p3": "Private messages are intended for communication between their participants. However, you should not assume that any digital communication is completely confidential."
+    },
+    "s5": {
+      "imgAlt": "Acceptable use",
+      "tag": "05 — RULES",
+      "title": "Acceptable Use",
+      "listIntro": "When using SUF, you agree not to:",
+      "li1": "Harass, threaten, or abuse other users.",
+      "li2": "Publish illegal or harmful content.",
+      "li3": "Share content that infringes another person's intellectual property rights.",
+      "li4": "Impersonate individuals or organizations.",
+      "li5": "Spam or manipulate voting systems.",
+      "li6": "Attempt to gain unauthorized access to accounts or platform systems.",
+      "li7": "Distribute malware or malicious links.",
+      "li8": "Interfere with the normal operation of SUF.",
+      "li9": "Use the platform for fraudulent or deceptive activities.",
+      "p1": "We reserve the right to take appropriate action when these rules are violated."
+    },
+    "s6": {
+      "imgAlt": "Communities and interactions",
+      "tag": "06 — COMMUNITIES",
+      "title": "Communities and Interactions",
+      "p1": "Users may create or participate in communities and interact through posts, comments, votes, and private messages.",
+      "p2": "Users are expected to respect other members and participate responsibly.",
+      "p3": "Community creators may be responsible for managing their communities, but their actions must remain consistent with these Terms."
+    },
+    "s7": {
+      "imgAlt": "Content moderation",
+      "tag": "07 — MODERATION",
+      "title": "Moderation and Enforcement",
+      "p1": "SUF reserves the right to review content and take action when necessary to protect the platform and its users.",
+      "listIntro": "Possible actions include:",
+      "li1": "Removing content that violates these Terms.",
+      "li2": "Restricting access to certain platform features.",
+      "li3": "Suspending accounts.",
+      "li4": "Deactivating accounts.",
+      "p2": "We may take these actions when we reasonably believe that a user has violated these Terms or poses a risk to the platform or its users."
+    },
+    "s8": {
+      "imgAlt": "Account deactivation",
+      "tag": "08 — ACCOUNT STATUS",
+      "title": "Account Deactivation",
+      "p1": "Users may deactivate their accounts.",
+      "listIntro": "When an account is deactivated:",
+      "li1": "The account becomes inactive.",
+      "li2": "Associated account information is retained.",
+      "li3": "Previously published content may remain available.",
+      "li4": "Related information may continue to be stored.",
+      "p2": "Deactivation does not automatically result in the permanent deletion of personal information or previously published content."
+    },
+    "s9": {
+      "tag": "09 — INTELLECTUAL PROPERTY",
+      "title": "Intellectual Property",
+      "p1": "SUF's platform, branding, design, logos, and original materials are protected by applicable intellectual property laws.",
+      "p2": "You may not copy, reproduce, distribute, or use SUF's intellectual property without appropriate authorization.",
+      "p3": "Content published by users remains subject to the ownership and rights of its respective creators."
+    },
+    "s10": {
+      "tag": "10 — INTEGRATIONS",
+      "title": "Third-Party Services",
+      "p1": "SUF integrates with the 42 School API.",
+      "p2": "Your use of services provided by third parties may also be subject to their respective terms and policies.",
+      "p3": "SUF is not responsible for the availability or operation of external services."
+    },
+    "s11": {
+      "tag": "11 — DISCLAIMER",
+      "title": "Disclaimer of Warranties",
+      "p1": "SUF is provided on an \"as is\" and \"as available\" basis.",
+      "listIntro": "We do not guarantee that:",
+      "li1": "The platform will always be available.",
+      "li2": "The platform will operate without interruptions or errors.",
+      "li3": "User-generated content will always be accurate or reliable.",
+      "li4": "The platform will be free from security vulnerabilities.",
+      "p2": "To the extent permitted by applicable law, we disclaim warranties that cannot legally be guaranteed."
+    },
+    "s12": {
+      "tag": "12 — LIABILITY",
+      "title": "Limitation of Liability",
+      "p1": "To the extent permitted by applicable law, SUF and its operators shall not be liable for indirect, incidental, special, or consequential damages arising from the use of the platform.",
+      "p2": "Nothing in these Terms excludes liability that cannot legally be excluded under applicable law."
+    },
+    "s13": {
+      "tag": "13 — UPDATES",
+      "title": "Changes to These Terms",
+      "p1": "We may update these Terms when necessary to reflect changes to the platform, its functionality, or applicable requirements.",
+      "p2": "Updated Terms will be published on this page with a revised update date.",
+      "p3": "Continued use of SUF after changes become effective constitutes acceptance of the updated Terms, to the extent permitted by applicable law."
+    },
+    "s14": {
+      "tag": "14 — TERMINATION",
+      "title": "Suspension and Termination",
+      "p1": "We reserve the right to suspend or restrict access to SUF when users violate these Terms or engage in activities that threaten the platform or its users.",
+      "p2": "Users may stop using SUF at any time.",
+      "p3": "Account deactivation and data retention are governed by Section 8 of these Terms and our Privacy Policy."
+    },
+    "s15": {
+      "tag": "15 — LEGAL",
+      "title": "Governing Law",
+      "p1": "These Terms shall be interpreted in accordance with applicable laws.",
+      "p2": "Any disputes arising from the use of SUF shall be handled by the competent authorities or courts under applicable law."
+    },
+    "s16": {
+      "tag": "16 — CONTACT",
+      "title": "Questions about these Terms?",
+      "p1": "If you have questions or concerns regarding these Terms of Service, you can contact us at:"
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "introLead": "Your privacy matters to us. Learn how SUF collects, uses, and protects your personal information when you use our platform.",
+    "s1": {
+      "imgAlt": "Welcome to SUF",
+      "tag": "01 — OVERVIEW",
+      "title": "Introduction",
+      "p1": "Welcome to SUF. Your privacy is important to us. This Privacy Policy explains how SUF collects, uses, stores, and protects your personal information when you use our platform.",
+      "p2": "SUF is a social platform where users can create posts, participate in communities, comment, vote, and interact with other users.",
+      "p3": "By using SUF, you acknowledge that you have read this Privacy Policy."
+    },
+    "s2": {
+      "imgAlt": "Information collection",
+      "tag": "02 — DATA COLLECTION",
+      "title": "Information We Collect",
+      "accountTitle": "Account Information",
+      "accountIntro": "When you create an account or use SUF, we may collect:",
+      "accountLi1": "Username.",
+      "accountLi2": "Email address.",
+      "accountLi3": "Password (stored in hashed form).",
+      "accountLi4": "Profile picture.",
+      "ugcTitle": "User-Generated Content",
+      "ugcIntro": "We also store content and interactions created through the platform, including:",
+      "ugcLi1": "Posts, including text, images, and videos.",
+      "ugcLi2": "Comments and replies.",
+      "ugcLi3": "Upvotes and downvotes.",
+      "ugcLi4": "Communities created or joined.",
+      "ugcLi5": "Private messages and other interactions."
+    },
+    "s3": {
+      "imgAlt": "Use of information",
+      "tag": "03 — DATA USAGE",
+      "title": "How We Use Your Information",
+      "listIntro": "We use collected information to:",
+      "li1": "Create and manage user accounts.",
+      "li2": "Authenticate users and maintain sessions.",
+      "li3": "Enable users to publish and interact with content.",
+      "li4": "Display profiles, posts, comments, and communities.",
+      "li5": "Maintain and improve platform functionality.",
+      "li6": "Protect the platform against unauthorized access."
+    },
+    "contact": {
+      "title": "Questions about your privacy?",
+      "p1": "If you have questions or concerns about this Privacy Policy, contact us at:"
+    }
+  },
+  "messages": {
+    "loadingConversations": "Loading conversations…",
+    "noConversations": "No conversations yet.",
+    "noMessagesYet": "No messages yet",
+    "unknownUser": "Unknown user",
+    "deletedUser": "Deleted account",
+    "deletedParticipantNotice": "This account has been deleted. You can no longer send messages to this user.",
+    "newChat": "New message",
+    "newChatTitle": "Start a conversation",
+    "backToConversations": "Back to conversations",
+    "loadingFriends": "Loading friends…",
+    "selectConversation": "Click on a conversation to start viewing messages.",
+    "loadingMessages": "Loading messages…",
+    "loadingOlder": "Loading older messages…",
+    "loadConversationsFailed": "Failed to load conversations",
+    "loadMessagesFailed": "Failed to load messages.",
+    "emptyConversation": "No messages yet. Say hello!",
+    "inputPlaceholder": "Type a message...",
+    "send": "Send message",
+    "sendFailed": "Failed to send message",
+    "connectionFailed": "Chat connection failed",
+    "sessionExpired": "Session expired",
+    "chatError": "Chat error",
+    "notConnected": "Chat is not connected",
+    "sendTimedOut": "Message acknowledgement timed out"
   }
 }

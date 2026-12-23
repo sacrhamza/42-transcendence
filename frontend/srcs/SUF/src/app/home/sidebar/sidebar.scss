@@ -24,7 +24,7 @@
     pointer-events: none;
 }
 
-a:hover .sidebar-label::after,
+a:hover .sidebar-label::after, li > div:hover app-lang-switcher::after,
 a:focus-visible .sidebar-label::after {
     opacity: 1;
     visibility: visible;

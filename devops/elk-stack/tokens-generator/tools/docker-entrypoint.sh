@@ -5,7 +5,6 @@
 # if not, the script exit fail
 
 set -ue -o pipefail
-set -x
 
 die() {
   echo "$@" 1>&2

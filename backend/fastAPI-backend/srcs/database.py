@@ -3,10 +3,6 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# DATABASE_URL = os.getenv("POSTGRES_URL")
-# if DATABASE_URL is None:
-#     raise RuntimeError("couldn't get database url")
-
 
 def get_secret(secret_name: str) -> str:
     """Reads a Docker secret from /run/secrets/, if it fails it searches for the environment variable."""
@@ -40,6 +36,6 @@ Base = declarative_base()
 def get_db():
     db = SessionLocal()
     try:
-        yield db    # keeps the session wokring
+        yield db
     finally:
-        db.close()  # kadoz hna fach katsali dakchi li bghiti tdir, awla katra chi exception
+        db.close()

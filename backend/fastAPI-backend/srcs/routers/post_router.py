@@ -4,10 +4,10 @@ from crud.post_crud import (
     create_discussion_post,
     delete_discussion_post,
     get_community_posts,
+    get_latest_posts,
     get_post_by_id,
     update_discussion_post,
 )
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
 from schemas.post_schema import (
@@ -16,6 +16,8 @@ from schemas.post_schema import (
     DiscussionPostUpdate,
 )
 from sqlalchemy.orm import Session
+
+from database import get_db
 
 router = APIRouter(prefix="/api", tags=["Posts"])
 
@@ -46,6 +48,7 @@ def create_post_endpoint(
 )
 def list_community_posts_endpoint(
     community_id: int,
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -54,6 +57,24 @@ def list_community_posts_endpoint(
     return get_community_posts(
         db,
         community_id=community_id,
+        current_user_id=current_user_id,
+        skip=skip,
+        limit=limit,
+        search=search,
+    )
+
+
+@router.get("/posts/latest", response_model=list[DiscussionPostResponse])
+def list_latest_posts_endpoint(
+    current_user_id: CurrentUserId,
+    db: Annotated[Session, Depends(get_db)],
+    skip: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    search: str | None = None,
+):
+    return get_latest_posts(
+        db,
+        current_user_id=current_user_id,
         skip=skip,
         limit=limit,
         search=search,
@@ -63,9 +84,14 @@ def list_community_posts_endpoint(
 @router.get("/posts/{post_id}", response_model=DiscussionPostResponse)
 def get_post_endpoint(
     post_id: int,
+    current_user_id: CurrentUserId,
     db: Annotated[Session, Depends(get_db)],
 ):
-    return get_post_by_id(db, post_id)
+    return get_post_by_id(
+        db,
+        post_id=post_id,
+        current_user_id=current_user_id,
+    )
 
 
 @router.patch("/posts/{post_id}", response_model=DiscussionPostResponse)

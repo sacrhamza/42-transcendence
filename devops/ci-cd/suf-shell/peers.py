@@ -24,7 +24,7 @@ def add_peer(user1: User, user2: User, baseurl: str = 'http://localhost:8080', c
                     "recipient_id": user2.id
                 }
             )
-    request: RequestData = RequestData(request_base, url=url, method='post',
+    request: RequestData = RequestData(url=url, method='post',
                         cookies={'access_token': user1.cookies['access_token']})
 
     expect_base: Base = Base(
@@ -33,7 +33,7 @@ def add_peer(user1: User, user2: User, baseurl: str = 'http://localhost:8080', c
                     'Content-Type': 'application/json'
                 }
         )
-    expected: Expect = Expect(expect_base, code=code, valid=True)
+    expected: Expect = Expect(expect_base, code=code)
     res = Orchestrator.run(Test(request_data=request, expect=expected))
     return (res)
     print(res)
@@ -45,7 +45,7 @@ def add_peer(user1: User, user2: User, baseurl: str = 'http://localhost:8080', c
 def get_incoming(user: client, baseurl: str = BASE_URL,
                  code: int = 200, data: dict[str, Any] | str = ""):
     url = f'{baseurl}/api/friends/requests/incoming'
-    request = RequestData(Base(), url=url, method='get',
+    request = RequestData(url=url, method='get',
                           cookies={'access_token': user.cookies['access_token']})
     expected = Expect(Base(data=data), code=code, valid=True)
     return Orchestrator.run(Test(request_data=request, expect=expected))
@@ -54,7 +54,7 @@ def get_incoming(user: client, baseurl: str = BASE_URL,
 def get_outgoing(user: client, baseurl: str = BASE_URL,
                  code: int = 200, data: dict[str, Any] | str = ""):
     url = f'{baseurl}/api/friends/requests/outgoing'
-    request = RequestData(Base(), url=url, method='get',
+    request = RequestData(url=url, method='get',
                           cookies={'access_token': user.cookies['access_token']})
     expected = Expect(Base(data=data), code=code, valid=True)
     return Orchestrator.run(Test(request_data=request, expect=expected))
@@ -63,7 +63,7 @@ def get_outgoing(user: client, baseurl: str = BASE_URL,
 def accept_peer(user: client, sender: client, baseurl: str = BASE_URL,
                  code: int = 201, data: dict[str, Any] | str = ""):
      url = f'{baseurl}/api/friends/requests/{sender.id}/accept'
-     request = RequestData(Base(), url=url, method='post',
+     request = RequestData(url=url, method='post',
                            cookies={'access_token': user.cookies['access_token']})
      expected = Expect(Base(data=data), code=code, valid=True)
      return Orchestrator.run(Test(request_data=request, expect=expected))

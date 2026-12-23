@@ -8,7 +8,9 @@ import {
   Matches,
   IsByteLength,
 } from 'class-validator';
+import { i18nValidationMessage } from 'nestjs-i18n';
 import { Transform } from 'class-transformer';
+import { USERNAME_REGEX } from '../common/constants/username-validation.js';
 
 export class RegisterDto {
   @Transform(function (params) {
@@ -20,18 +22,21 @@ export class RegisterDto {
 
     return value;
   })
-  @Matches(/^[a-zA-Z][a-zA-Z0-9_-]*$/, {
-    message:
-      'Username must start with a letter and contain only letters, numbers, underscores, or hyphens',
+  @Matches(USERNAME_REGEX, {
+    message: i18nValidationMessage('validation.INVALID_USERNAME_FORMAT'),
   })
   @MaxLength(75, {
-    message: 'Username must be at most 75 characters',
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'USERNAME' }),
   })
   @MinLength(2, {
-    message: 'Username must be at least 2 characters',
+    message: i18nValidationMessage('validation.MIN_LENGTH', { field: 'USERNAME' }),
   })
-  @IsString({ message: 'Username must be a string' })
-  @IsNotEmpty({ message: 'Username is required' })
+  @IsString({
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'USERNAME' }),
+  })
+  @IsNotEmpty({
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'USERNAME' }),
+  })
   username: string;
 
   @Transform(function (params) {
@@ -43,10 +48,16 @@ export class RegisterDto {
 
     return value;
   })
-  @IsEmail({}, { message: 'Email must be a valid email address' })
-  @MaxLength(50, { message: 'Email must be at most 50 characters' })
-  @IsString({ message: 'Email must be a string' })
-  @IsNotEmpty({ message: 'Email is required' })
+  @IsEmail({}, { message: i18nValidationMessage('validation.INVALID_EMAIL') })
+  @MaxLength(50, {
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'EMAIL' }),
+  })
+  @IsString({
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'EMAIL' }),
+  })
+  @IsNotEmpty({
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'EMAIL' }),
+  })
   email: string;
 
   @IsStrongPassword(
@@ -58,18 +69,23 @@ export class RegisterDto {
       minSymbols: 1,
     },
     {
-      message:
-        'Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol',
+      message: i18nValidationMessage('validation.STRONG_PASSWORD'),
     },
   )
   @Matches(/^\S+$/, {
-    message: 'Password must not contain whitespace',
+    message: i18nValidationMessage('validation.PASSWORD_NO_WHITESPACE'),
   })
-  @MaxLength(72, { message: 'Password must be at most 72 characters' })
+  @MaxLength(72, {
+    message: i18nValidationMessage('validation.MAX_LENGTH', { field: 'PASSWORD' }),
+  })
   @IsByteLength(8, 72, {
-    message: 'Password must be between 8 and 72 bytes',
+    message: i18nValidationMessage('validation.PASSWORD_BYTE_LENGTH'),
   })
-  @IsString({ message: 'Password must be a string' })
-  @IsNotEmpty({ message: 'Password is required' })
+  @IsString({
+    message: i18nValidationMessage('validation.IS_STRING', { field: 'PASSWORD' }),
+  })
+  @IsNotEmpty({
+    message: i18nValidationMessage('validation.REQUIRED', { field: 'PASSWORD' }),
+  })
   password: string;
 }
