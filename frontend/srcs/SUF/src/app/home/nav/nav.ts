@@ -6,6 +6,7 @@ import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
 import { SidebarService } from '../../services/sidebar-service';
 import { UserService } from '../../services/user-service';
 import { Auth } from '../../services/auth';
+import { ChatService } from '../../services/chat-service';
 import { NotificationService } from '../../services/notification';
 
 @Component({
@@ -20,9 +21,11 @@ export class Nav {
   readonly auth = inject(Auth);
   readonly router = inject(Router);
   readonly notificationService = inject(NotificationService);
+  private readonly chatService = inject(ChatService);
   private readonly translate = inject(TranslateService);
 
   logout(): void {
+    this.chatService.disconnect();
     this.auth.logout().subscribe({
       next: async (response) => {
         this.userService.clearUser();

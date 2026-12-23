@@ -1,11 +1,14 @@
 import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FriendCard } from './friend-card/friend-card';
 import { FriendRequestResponse, FriendsService, PeerResponse } from '../../services/friends-service';
+import { ChatService } from '../../services/chat-service';
 import type { ConversationResponse } from '../../services/chat-service';
 import { UserService } from '../../services/user-service';
 import { NotificationService } from '../../services/notification';
-import { Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, Subscription } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+
+const SEARCH_USERNAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_-]{0,74}$/;
 
 @Component({
   imports: [FriendCard, TranslatePipe],
@@ -25,16 +28,22 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   readonly userService = inject(UserService);
   readonly notificationService = inject(NotificationService);
   readonly friendsService = inject(FriendsService);
+  readonly chatService = inject(ChatService);
   private readonly translate = inject(TranslateService);
   readonly searchLoading = signal(false);
   readonly listLoading = signal(false);
   private initialized = false;
+  private readonly searchInput$ = new Subject<string>();
+  private searchInputSubscription?: Subscription;
   private searchSubscription?: Subscription;
   private listSubscription?: Subscription;
 
   ngOnInit(): void {
     if (this.type === 'search') {
-      this.searchUsers();
+      this.searchInputSubscription = this.searchInput$
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe((query) => this.executeUserSearch(query));
+      this.queueSearch();
     } else if (!(this.view === 'messages' && this.conversations !== null)) {
       this.loadList();
     }
@@ -43,7 +52,7 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.initialized && changes['searchQuery'] && this.type === 'search') {
-      this.searchUsers();
+      this.queueSearch();
     }
     if (
       this.initialized &&
@@ -56,13 +65,14 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.searchInputSubscription?.unsubscribe();
     this.searchSubscription?.unsubscribe();
     this.listSubscription?.unsubscribe();
   }
 
   refreshList(): void {
     if (this.type === 'search') {
-      this.searchUsers();
+      this.executeUserSearch(this.searchQuery.trim());
       return;
     }
     this.loadList();
@@ -132,10 +142,23 @@ export class FriendsList implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private searchUsers(): void {
+  private queueSearch(): void {
     const query = this.searchQuery.trim();
     this.searchSubscription?.unsubscribe();
-    if (!query) {
+    if (!query || !SEARCH_USERNAME_PATTERN.test(query)) {
+      this.friends.set([]);
+      this.searchLoading.set(false);
+      this.searchInput$.next('');
+      return;
+    }
+
+    this.searchLoading.set(true);
+    this.searchInput$.next(query);
+  }
+
+  private executeUserSearch(query: string): void {
+    this.searchSubscription?.unsubscribe();
+    if (!query || !SEARCH_USERNAME_PATTERN.test(query)) {
       this.friends.set([]);
       this.searchLoading.set(false);
       return;

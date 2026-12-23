@@ -16,6 +16,7 @@ export interface DiscussionPost {
   upvotes: number;
   downvotes: number;
   score: number;
+  comment_count: number;
   user_vote?: boolean | null;
   author: UserSummary;
 }

@@ -10,11 +10,9 @@ export class SidebarService {
 
     openMobileSidebar(): void {
         this.isMobileSidebarOpen.set(true);
-        console.log('Mobile sidebar opened');
     }
 
     closeMobileSidebar(): void {
         this.isMobileSidebarOpen.set(false);
-        console.log('Mobile sidebar closed');
     }
 }

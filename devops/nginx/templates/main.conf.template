@@ -36,6 +36,11 @@ server {
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
   }
 
+  location ~ "^/api/communities(?:/[0-9]+)?$" {
+    client_max_body_size 3M;
+    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
+  }
+
   location ~ "^/api/(friends|communities|posts|votes|comments|ugc)" {
    proxy_pass 'http://fastapi-backend:${FASTAPI_PORT}';
   }
@@ -44,6 +49,8 @@ server {
     proxy_pass 'http://nestjs-backend:${NESTJS_PORT}';
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_http_version 1.1;
   }
 
 # NOTE: here add grafana and prometheus and kibana 

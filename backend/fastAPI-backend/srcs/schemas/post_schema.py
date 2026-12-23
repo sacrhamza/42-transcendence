@@ -71,5 +71,6 @@ class DiscussionPostResponse(BaseModel):
     upvotes: int
     downvotes: int
     score: int
+    comment_count: int
     user_vote: bool | None
     author: PostAuthor

@@ -2,7 +2,16 @@
 		<!-- Left side -->
 		<div class="flex items-center gap-2 lg:gap-4">
 			<a routerLink="/profile" class="flex items-center gap-2 min-w-0 cursor-pointer">
-				<img [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl" [alt]="'nav.profileAlt' | translate" class="w-10 h-10 rounded-full border border-[var(--border-color)] shrink-0" />
+				@if (userService.photoPreviewUrl() ?? userService.userData()?.photoUrl; as avatarUrl) {
+					<img [src]="avatarUrl" [alt]="'nav.profileAlt' | translate" class="w-10 h-10 rounded-full border border-[var(--border-color)] object-cover shrink-0" />
+				} @else {
+					<span
+						class="grid w-10 h-10 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-primary)] text-sm font-semibold text-[var(--text-secondary)] shrink-0"
+						aria-hidden="true"
+					>
+						{{ (userService.userData()?.username?.trim() || '?').slice(0, 1).toUpperCase() }}
+					</span>
+				}
 
 				<p class="text-sm truncate w-16 lg:w-fit">
 					{{userService.userData()?.username ?? 'UserUsername'}}

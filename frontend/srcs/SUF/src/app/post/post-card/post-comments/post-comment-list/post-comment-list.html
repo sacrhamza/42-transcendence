@@ -3,6 +3,8 @@
   [formGroup]="commentForm"
   (ngSubmit)="submitComment()"
 >
+  @let bodyControl = commentForm.controls.body;
+
   <label class="sr-only" [for]="'comment-body-' + postId()">
     {{ 'posts.comments.writeLabel' | translate }}
   </label>
@@ -14,9 +16,15 @@
     [placeholder]="'posts.comments.placeholder' | translate"
     rows="3"
   ></textarea>
-  @if (commentForm.controls.body.touched && commentForm.controls.body.invalid) {
-    <p class="mt-1 text-sm text-[var(--text-secondary)]">
-      {{ 'posts.comments.validation' | translate }}
+  @if (bodyControl.invalid && (bodyControl.dirty || bodyControl.touched)) {
+    <p class="mt-1 text-sm text-[var(--warning-color)]" role="alert">
+      @if (bodyControl.hasError('required') || bodyControl.hasError('pattern')) {
+        {{ 'posts.comments.required' | translate }}
+      } @else if (bodyControl.hasError('maxlength')) {
+        {{ 'posts.comments.maxLength' | translate: { max: 5000 } }}
+      } @else {
+        {{ 'posts.comments.validation' | translate }}
+      }
     </p>
   }
   <button

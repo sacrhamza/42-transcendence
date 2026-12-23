@@ -7,6 +7,7 @@ import { imageFileValidator } from '../validators/image-file.validator';
 import { passwordMatchValidator } from '../validators/password-match.validator';
 import { passwordRulesValidator } from '../validators/password.validator';
 import { ChangePasswordRequest, UpdateProfileRequest, UserService } from '../services/user-service';
+import { ChatService } from '../services/chat-service';
 import { NotificationService } from '../services/notification';
 import { effect } from '@angular/core';
 
@@ -20,6 +21,7 @@ export class Profile implements OnDestroy {
   readonly notification = inject(NotificationService);
   readonly translate = inject(TranslateService);
   readonly userService = inject(UserService);
+  private readonly chatService = inject(ChatService);
   readonly router = inject(Router);
 
   readonly photoForm = new FormGroup({
@@ -96,7 +98,6 @@ export class Profile implements OnDestroy {
     }
 
     this.userService.photoPreviewUrl.set(null);
-    this.userService.photoPreviewUrl.set(null);
 
     if (file && file.type.startsWith('image/')) {
       this.userService.photoPreviewObjectUrl.set(URL.createObjectURL(file));
@@ -117,7 +118,14 @@ export class Profile implements OnDestroy {
         this.userService.uploadAvatar(file).subscribe({
           next: (response: any) => {
             this.notification.showSuccess(this.translate.instant('profile.notifications.photoUpdated'));
+            if (this.userService.photoPreviewObjectUrl()) {
+              URL.revokeObjectURL(this.userService.photoPreviewObjectUrl()!);
+              this.userService.photoPreviewObjectUrl.set(null);
+            }
             this.userService.photoPreviewUrl.set(response.profileImage);
+            this.userService.userData.update((user) =>
+              user ? { ...user, photoUrl: response.profileImage } : null,
+            );
           },
           error: (error: any) => {
             this.notification.showError(
@@ -191,6 +199,8 @@ export class Profile implements OnDestroy {
     if (this.deleteAccountForm.valid) {
       this.userService.deleteAccount().subscribe({
         next: async () => {
+          this.chatService.disconnect();
+          this.userService.clearUser();
           await this.router.navigate(['/login']);
           this.notification.showSuccess(this.translate.instant('profile.notifications.accountDeleted'));
         },

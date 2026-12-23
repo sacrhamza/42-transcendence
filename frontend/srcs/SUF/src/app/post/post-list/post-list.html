@@ -17,7 +17,7 @@
     </div>
   } @else {
     @for (post of posts(); track post.id) {
-      <app-post-card class="mt-5 block" [post]="post" />
+      <app-post-card class="mt-5 block" [post]="post" [commentCount]="post.comment_count" />
     } @empty {
       <div
         class="mt-5 rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center text-sm text-[var(--text-secondary)]"

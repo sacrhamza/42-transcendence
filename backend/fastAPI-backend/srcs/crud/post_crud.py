@@ -7,7 +7,7 @@ from fastapi import HTTPException, status
 from models.community_model import Community, CommunityMember
 from models.post_model import Comment, DiscussionPost, Ugc, Vote
 from models.user_model import User
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 
@@ -24,8 +24,22 @@ class PostDict(TypedDict):
     upvotes: int
     downvotes: int
     score: int
+    comment_count: int
     user_vote: bool | None
     author: OwnerDict
+
+
+def _fetch_comment_counts(db: Session, post_ids: list[int]) -> dict[int, int]:
+    """Return total comment counts keyed by discussion post ID."""
+    if not post_ids:
+        return {}
+
+    stmt = (
+        select(Comment.fk_post_id, func.count(Comment.id))
+        .where(Comment.fk_post_id.in_(post_ids))
+        .group_by(Comment.fk_post_id)
+    )
+    return {post_id: int(count) for post_id, count in db.execute(stmt).all()}
 
 
 def _format_post(
@@ -35,6 +49,7 @@ def _format_post(
     author: OwnerDict,
     upvotes: int = 0,
     downvotes: int = 0,
+    comment_count: int = 0,
     user_vote: bool | None = None,
 ) -> PostDict:
     return {
@@ -50,6 +65,7 @@ def _format_post(
         "upvotes": upvotes,
         "downvotes": downvotes,
         "score": upvotes - downvotes,
+        "comment_count": comment_count,
         "user_vote": user_vote,
         "author": author,
     }
@@ -64,9 +80,11 @@ def _format_posts_page(
     if not rows:
         return []
 
+    post_ids = [post.id for post, _, _ in rows]
     ugc_ids = [ugc.id for _, ugc, _ in rows]
     authors = fetch_owners(db, list({ugc.fk_owner_id for _, ugc, _ in rows}))
     vote_counts = fetch_vote_counts(db, ugc_ids)
+    comment_counts = _fetch_comment_counts(db, post_ids)
     user_votes = fetch_user_votes(db, current_user_id, ugc_ids)
     return [
         _format_post(
@@ -75,6 +93,7 @@ def _format_posts_page(
             community_name,
             authors[ugc.fk_owner_id],
             *vote_counts.get(ugc.id, (0, 0)),
+            comment_count=comment_counts.get(post.id, 0),
             user_vote=user_votes.get(ugc.id),
         )
         for post, ugc, community_name in rows

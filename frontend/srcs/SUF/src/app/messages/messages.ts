@@ -1,15 +1,18 @@
-import { Component, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { resolveAvatarUrl } from '../core/utils/image-url';
 import { FriendsList } from '../friends/friends-list/friends-list';
 import {
+  ChatAckTimeoutError,
   ChatMessageItem,
   ChatParticipant,
   ChatService,
   ConversationResponse,
   SocketChatMessage,
 } from '../services/chat-service';
+import { FriendsService, PeerResponse } from '../services/friends-service';
 import { NotificationService } from '../services/notification';
 import { UserService } from '../services/user-service';
 import { Chat } from './chat/chat';
@@ -23,6 +26,18 @@ function isChatParticipant(value: unknown): value is ChatParticipant {
   return typeof candidate['id'] === 'string' && candidate['id'].length > 0;
 }
 
+function compareMessageOrder(a: ChatMessageItem, b: ChatMessageItem): number {
+  const timeCmp = a.createdAt.localeCompare(b.createdAt);
+  if (timeCmp !== 0) return timeCmp;
+  try {
+    const idA = BigInt(a.id);
+    const idB = BigInt(b.id);
+    return idA < idB ? -1 : idA > idB ? 1 : 0;
+  } catch {
+    return a.id.localeCompare(b.id);
+  }
+}
+
 function mergeUniqueMessages(
   current: ChatMessageItem[],
   incoming: ChatMessageItem[],
@@ -31,17 +46,18 @@ function mergeUniqueMessages(
   for (const msg of [...current, ...incoming]) {
     byId.set(msg.id, msg);
   }
-  return [...byId.values()];
+  return [...byId.values()].sort(compareMessageOrder);
 }
 
 @Component({
-  imports: [Chat, FriendsList],
+  imports: [Chat, FriendsList, TranslatePipe],
   selector: 'app-messages',
   styleUrl: './messages.scss',
   templateUrl: './messages.html',
 })
 export class Messages implements OnInit, OnDestroy {
-  private readonly chatService = inject(ChatService);
+  readonly chatService = inject(ChatService);
+  private readonly friendsService = inject(FriendsService);
   private readonly userService = inject(UserService);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
@@ -57,13 +73,24 @@ export class Messages implements OnInit, OnDestroy {
   readonly hasMore = signal(false);
   readonly loadError = signal(false);
   readonly sending = signal(false);
+  readonly sendSuccessTick = signal(0);
+
+  readonly showFriendsPicker = signal(false);
+  readonly friendsPickerLoading = signal(false);
+  readonly pickerFriends = signal<PeerResponse[]>([]);
 
   readonly currentUserId = () => this.userService.userData()?.id ?? null;
+  readonly activeParticipantOnline = computed<boolean | null>(() => {
+    const participant = this.selectedConversation()?.participant;
+    if (!participant || participant.deleted) return null;
+    return this.chatService.isUserOnline(participant.id);
+  });
 
   private nextCursor: string | null = null;
   private pendingParticipant: ChatParticipant | null = null;
   private conversationsSubscription?: Subscription;
   private historySubscription?: Subscription;
+  private friendsSubscription?: Subscription;
 
   ngOnInit(): void {
     const stateParticipant = (history.state as Record<string, unknown> | null)?.[
@@ -80,6 +107,10 @@ export class Messages implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((message) => this.handleIncomingMessage(message));
 
+    this.chatService.reconnected$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.reconcileAfterReconnect());
+
     this.chatService.socketError$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((message) => this.notificationService.showError(message));
@@ -88,15 +119,56 @@ export class Messages implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.conversationsSubscription?.unsubscribe();
     this.historySubscription?.unsubscribe();
-    this.chatService.disconnect();
+    this.friendsSubscription?.unsubscribe();
+    this.chatService.setActiveConversation(null);
+  }
+
+  toggleFriendsPicker(): void {
+    const opening = !this.showFriendsPicker();
+    this.showFriendsPicker.set(opening);
+    if (!opening) return;
+
+    this.friendsSubscription?.unsubscribe();
+    this.friendsPickerLoading.set(true);
+    this.friendsSubscription = this.friendsService.getFriends().subscribe({
+      next: (friends) => {
+        this.pickerFriends.set(friends);
+        this.friendsPickerLoading.set(false);
+      },
+      error: (error) => {
+        this.friendsPickerLoading.set(false);
+        this.notificationService.showError(
+          error.error?.detail || this.translate.instant('friends.notifications.fetchFriendsFailed'),
+        );
+      },
+    });
+  }
+
+  startChatWithFriend(friend: PeerResponse): void {
+    this.showFriendsPicker.set(false);
+    this.pendingParticipant = {
+      id: String(friend.id),
+      username: friend.username,
+      profileImage: friend.profile_image,
+      deleted: false,
+    };
+    this.openPendingConversation(this.conversations());
+  }
+
+  resolveFriendAvatar(image: string): string | null {
+    return resolveAvatarUrl(image);
   }
 
   selectConversation(conversation: ConversationResponse): void {
     if (this.selectedConversation()?.conversationId === conversation.conversationId) {
+      this.chatService.markConversationRead(conversation.conversationId);
       return;
     }
 
     this.selectedConversation.set(conversation);
+    this.chatService.setActiveConversation(
+      this.isDraftConversation(conversation) ? null : conversation.conversationId,
+    );
     this.messages.set([]);
     this.nextCursor = null;
     this.hasMore.set(false);
@@ -137,11 +209,15 @@ export class Messages implements OnInit, OnDestroy {
     this.sending.set(true);
     try {
       const saved = await this.chatService.sendMessage(active.participant.id, content);
+      this.sendSuccessTick.update((count) => count + 1);
       if (this.isDraftConversation(active)) {
         this.promoteDraftConversation(active, saved);
       }
       this.handleIncomingMessage(saved);
     } catch (error) {
+      if (error instanceof ChatAckTimeoutError) {
+        this.reconcileAfterTimeout(active);
+      }
       const message =
         error instanceof Error && error.message
           ? error.message
@@ -150,6 +226,24 @@ export class Messages implements OnInit, OnDestroy {
     } finally {
       this.sending.set(false);
     }
+  }
+
+  private reconcileAfterReconnect(): void {
+    this.loadConversations();
+    const active = this.selectedConversation();
+    if (active && !this.isDraftConversation(active)) {
+      this.fetchHistory(active.conversationId, false, true);
+    }
+  }
+
+  private reconcileAfterTimeout(active: ConversationResponse): void {
+    if (this.isDraftConversation(active)) {
+      this.pendingParticipant = active.participant;
+      this.loadConversations();
+      return;
+    }
+    this.loadConversations();
+    this.fetchHistory(active.conversationId, false, true);
   }
 
   private loadConversations(): void {
@@ -161,6 +255,13 @@ export class Messages implements OnInit, OnDestroy {
         this.conversations.set(list);
         this.conversationsLoading.set(false);
         this.openPendingConversation(list);
+        const active = this.selectedConversation();
+        if (active && !this.isDraftConversation(active)) {
+          const refreshed = list.find((conv) => conv.conversationId === active.conversationId);
+          if (refreshed) {
+            this.selectedConversation.set(refreshed);
+          }
+        }
       },
       error: (error) => {
         this.conversationsLoading.set(false);
@@ -172,12 +273,16 @@ export class Messages implements OnInit, OnDestroy {
     });
   }
 
-  private fetchHistory(conversationId: string, appendOlder: boolean): void {
+  private fetchHistory(
+    conversationId: string,
+    appendOlder: boolean,
+    preserveExisting = false,
+  ): void {
     this.historySubscription?.unsubscribe();
 
     if (appendOlder) {
       this.loadingMore.set(true);
-    } else {
+    } else if (!preserveExisting) {
       this.messagesLoading.set(true);
     }
     this.loadError.set(false);
@@ -192,10 +297,14 @@ export class Messages implements OnInit, OnDestroy {
           // Backend returns newest ID first; reverse for chronological top-to-bottom display.
           const orderedPage = [...response.messages].reverse();
           this.messages.update((current) =>
-            appendOlder ? mergeUniqueMessages(orderedPage, current) : orderedPage,
+            appendOlder || preserveExisting
+              ? mergeUniqueMessages(current, orderedPage)
+              : orderedPage,
           );
-          this.nextCursor = response.nextCursor;
-          this.hasMore.set(response.hasMore);
+          if (!preserveExisting) {
+            this.nextCursor = response.nextCursor;
+            this.hasMore.set(response.hasMore);
+          }
           this.messagesLoading.set(false);
           this.loadingMore.set(false);
         },
@@ -285,6 +394,7 @@ export class Messages implements OnInit, OnDestroy {
       },
     };
     this.selectedConversation.set(promoted);
+    this.chatService.setActiveConversation(promoted.conversationId);
     this.conversations.update((list) => [
       promoted,
       ...list.filter((conv) => conv.conversationId !== promoted.conversationId),

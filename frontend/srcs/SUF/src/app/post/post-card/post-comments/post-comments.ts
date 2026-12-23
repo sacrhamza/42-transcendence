@@ -10,8 +10,13 @@ export class PostComments {
   readonly postId = input.required<number>();
   readonly closed = output<void>();
   readonly commentsCountChange = output<number>();
+  readonly commentCreated = output<void>();
 
   onCommentsCountChange(count: number): void {
     this.commentsCountChange.emit(count);
+  }
+
+  onCommentCreated(): void {
+    this.commentCreated.emit();
   }
 }

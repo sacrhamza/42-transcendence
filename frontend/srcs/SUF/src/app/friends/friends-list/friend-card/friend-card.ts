@@ -22,6 +22,8 @@ export class FriendCard {
   @Input() date = 'DD/MM/YYYY';
   @Input() profileImage = '';
   @Input() isFriend = false;
+  @Input() isOnline: boolean | null = null;
+  @Input() hasUnread = false;
   @Input() showMessageAction = false;
   @Input() showLastMessage = false;
   @Input() lastMessage = '';
