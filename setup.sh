@@ -46,7 +46,7 @@ create_web_config_dirs() {
 
 
 setup_dot_env() {
-  cp ./env.example .env
+  cp ./.env.example .env
 }
 
 
