@@ -1,5 +1,8 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
+const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
 export function imageFileValidator(control: AbstractControl): ValidationErrors | null {
   const file = control.value;
 
@@ -11,5 +14,13 @@ export function imageFileValidator(control: AbstractControl): ValidationErrors |
     return { imageOnly: true };
   }
 
-  return file.type.startsWith('image/') ? null : { imageOnly: true };
+  if (!ALLOWED_AVATAR_MIME_TYPES.has(file.type)) {
+    return { imageOnly: true };
+  }
+
+  if ('size' in file && typeof file.size === 'number' && file.size > MAX_AVATAR_BYTES) {
+    return { maxSize: true };
+  }
+
+  return null;
 }

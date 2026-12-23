@@ -37,7 +37,7 @@
         <input
           id="profile-photo"
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           [attr.aria-label]="'profile.photo.chooseAria' | translate"
           (change)="onPhotoSelected($event)"
           required
@@ -50,6 +50,8 @@
             {{ 'profile.photo.required' | translate }}
           } @else if (photoForm.controls.photo.hasError('imageOnly')) {
             {{ 'profile.photo.imageOnly' | translate }}
+          } @else if (photoForm.controls.photo.hasError('maxSize')) {
+            {{ 'profile.photo.maxSize' | translate }}
           }
         </p>
       }
@@ -109,7 +111,7 @@
             [placeholder]="userService.userData()?.bio ?? ''"
             formControlName="bio"
             minlength="5"
-            maxlength="150"
+            maxlength="100"
             rows="1"
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
           ></textarea>
@@ -193,9 +195,11 @@
               <span class="text-sm text-[var(--warning-color)]" role="alert">
                 @if (newPasswordControl.hasError('required')) {
                   {{ 'profile.validation.newPasswordRequired' | translate }}
+                } @else if (newPasswordControl.hasError('whitespace')) {
+                  {{ 'profile.validation.passwordNoWhitespace' | translate }}
                 } @else if (newPasswordControl.hasError('minlength')) {
                   {{ 'profile.validation.passwordMinLength' | translate: { min: 8 } }}
-                } @else if (newPasswordControl.hasError('maxlength')) {
+                } @else if (newPasswordControl.hasError('maxlength') || newPasswordControl.hasError('maxBytes')) {
                   {{ 'profile.validation.passwordMaxLength' | translate: { max: 30 } }}
                 } @else if (newPasswordControl.hasError('uppercase')) {
                   {{ 'profile.validation.passwordUppercase' | translate }}

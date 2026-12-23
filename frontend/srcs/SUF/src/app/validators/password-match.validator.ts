@@ -10,3 +10,16 @@ export function passwordMatchValidator(control: AbstractControl): ValidationErro
 
   return { passwordMismatch: true };
 }
+
+export function usernameInPasswordValidator(control: AbstractControl): ValidationErrors | null {
+  const username: string = control.get('username')?.value || '';
+  const password: string = control.get('password')?.value || '';
+
+  if (!username || !password) {
+    return null;
+  }
+
+  return password.toLocaleLowerCase().includes(username.toLocaleLowerCase())
+    ? { passwordContainsUsername: true }
+    : null;
+}
