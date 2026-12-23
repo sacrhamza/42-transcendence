@@ -30,7 +30,9 @@ lint() {
   find . -type f -name "*.sh" -exec shellcheck -x {} +
 
   # lint backend nestjs
-  cd ./backend/nestjs-backend/ && npm run lint
+  cd ./backend/nestjs-backend/
+  npm install --save-dev oxlint-tsgolint
+  npm run lint
 }
 
 build_all() {
