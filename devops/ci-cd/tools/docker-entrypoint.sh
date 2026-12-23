@@ -31,7 +31,7 @@ lint() {
 
   # lint backend nestjs
   cd ./backend/nestjs-backend/
-  npm install --save-dev oxlint-tsgolint
+  npm install --save-dev oxlint
   npm run lint
 }
 
