@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
-import { passwordMatchValidator } from '../../validators/password-match.validator';
+import { passwordMatchValidator, usernameInPasswordValidator } from '../../validators/password-match.validator';
 import { passwordRulesValidator } from '../../validators/password.validator';
 import { Auth, RegisterRequest } from '../../services/auth';
 import { NotifyMessage } from '../../design/notify-message/notify-message';
@@ -27,7 +27,7 @@ export class Register {
         Validators.required,
         Validators.minLength(3),
         Validators.maxLength(30),
-        Validators.pattern(/^(?=.*[A-Za-z])[A-Za-z0-9._@-]+$/),
+        Validators.pattern(/^[a-zA-Z]+[_-]?[A-Za-z0-9]+$/),
       ],
     }),
     email: new FormControl('', {
@@ -54,7 +54,7 @@ export class Register {
       validators: [Validators.required],
     }),
   }, {
-    validators: [passwordMatchValidator],
+    validators: [passwordMatchValidator, usernameInPasswordValidator],
   });
 
   onSubmit(): void {

@@ -6,7 +6,13 @@
   [class.border-[var(--border-color)]]="!selected"
   (click)="cardClick.emit()"
 >
-    <div class="relative shrink-0">
+    <button
+      type="button"
+      class="relative shrink-0 cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-color)]"
+      [title]="'profile.userCard.viewProfile' | translate"
+      [attr.aria-label]="'profile.userCard.viewProfile' | translate"
+      (click)="$event.stopPropagation(); openProfileModal()"
+    >
       @if (resolvedProfileImage; as avatarUrl) {
         <img
           [src]="avatarUrl"
@@ -30,7 +36,7 @@
           [title]="(isOnline ? 'friends.online' : 'friends.offline') | translate"
         ></span>
       }
-    </div>
+    </button>
 
     <div class="min-w-0 flex-1 flex flex-col items-end overflow-hidden">
         <div class="flex w-full items-center gap-1.5">
@@ -90,3 +96,11 @@
     }
 
 </div>
+
+@if (profileModalOpen()) {
+  <app-user-profile-modal
+    [userId]="id"
+    [isOnline]="isOnline"
+    (closed)="profileModalOpen.set(false)"
+  />
+}

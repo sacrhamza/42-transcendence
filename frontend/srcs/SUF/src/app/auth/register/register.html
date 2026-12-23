@@ -79,19 +79,21 @@
         <input class="form-input placeholder:text-md w-full p-3 pl-0" autocomplete="new-password"
           formControlName="password" id="password" name="password"
           [placeholder]="'login.passwordPlaceholder' | translate" required type="password" />
-        @if (passwordControl.valid && (passwordControl.dirty || passwordControl.touched)) {
+        @if (passwordControl.valid && !registerForm.hasError('passwordContainsUsername') && (passwordControl.dirty || passwordControl.touched)) {
           <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'login.validPassword' | translate"></i>
-        } @else if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+        } @else if ((passwordControl.invalid || registerForm.hasError('passwordContainsUsername')) && (passwordControl.dirty || passwordControl.touched)) {
           <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'login.invalidPassword' | translate"></i>
         }
       </div>
-      @if (passwordControl.invalid && (passwordControl.dirty || passwordControl.touched)) {
+      @if ((passwordControl.invalid || registerForm.hasError('passwordContainsUsername')) && (passwordControl.dirty || passwordControl.touched)) {
         <p class="form-validation-error text-sm" role="alert">
           @if (passwordControl.hasError('required')) {
             {{ 'login.passwordRequired' | translate }}
+          } @else if (passwordControl.hasError('whitespace')) {
+            {{ 'login.passwordNoWhitespace' | translate }}
           } @else if (passwordControl.hasError('minlength')) {
             {{ 'login.passwordMinLength' | translate: { min: 8 } }}
-          } @else if (passwordControl.hasError('maxlength')) {
+          } @else if (passwordControl.hasError('maxlength') || passwordControl.hasError('maxBytes')) {
             {{ 'login.passwordMaxLength' | translate: { max: 30 } }}
           } @else if (passwordControl.hasError('uppercase')) {
             {{ 'login.passwordUppercase' | translate }}
@@ -101,6 +103,8 @@
             {{ 'login.passwordNumber' | translate }}
           } @else if (passwordControl.hasError('specialChar')) {
             {{ 'login.passwordSpecialChar' | translate }}
+          } @else if (registerForm.hasError('passwordContainsUsername')) {
+            {{ 'register.passwordContainsUsername' | translate }}
           }
         </p>
       }

@@ -1,5 +1,8 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
+const MAX_PASSWORD_UTF8_BYTES = 72;
+const utf8Encoder = new TextEncoder();
+
 export function passwordRulesValidator(
   control: AbstractControl
 ): ValidationErrors | null {
@@ -7,6 +10,14 @@ export function passwordRulesValidator(
   const value: string = control.value || '';
 
   const errors: ValidationErrors = {};
+
+  if (/\s/.test(value)) {
+    errors['whitespace'] = true;
+  }
+
+  if (utf8Encoder.encode(value).length > MAX_PASSWORD_UTF8_BYTES) {
+    errors['maxBytes'] = true;
+  }
 
   // At least one uppercase letter
   if (!/[A-Z]/.test(value)) {

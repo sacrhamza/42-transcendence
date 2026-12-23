@@ -64,10 +64,12 @@
         <p class="form-validation-error text-sm" role="alert">
           @if (passwordControl.hasError('required')) {
           {{ 'login.passwordRequired' | translate }}
+          } @else if (passwordControl.hasError('whitespace')) {
+          {{ 'login.passwordNoWhitespace' | translate }}
           } @else if (passwordControl.hasError('minlength')) {
           {{ 'login.passwordMinLength' | translate: { min: 8 } }}
-          } @else if (passwordControl.hasError('maxlength')) {
-          {{ 'login.passwordMaxLength' | translate: { max: 20 } }}
+          } @else if (passwordControl.hasError('maxlength') || passwordControl.hasError('maxBytes')) {
+          {{ 'login.passwordMaxLength' | translate: { max: 30 } }}
           } @else if (passwordControl.hasError('uppercase')) {
           {{ 'login.passwordUppercase' | translate }}
           } @else if (passwordControl.hasError('lowercase')) {

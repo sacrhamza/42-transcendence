@@ -389,6 +389,7 @@ services:
     volumes:
       - ./devops/elk-stack/elasticsearch/configs/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - elastic-data:${ELASTIC_DATA_DIR}
+      - elastic-archive:/usr/share/elasticsearch/archive
     secrets:
       - elastic_password
     ulimits:
@@ -399,6 +400,7 @@ services:
       resources:
         limits:
           memory: 1.5G
+    ports: ["${ELASTIC_PORT}:${ELASTIC_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl -s \"http://elastic:${ELASTIC_PORT}\" | grep -q 'missing authentication credentials'"]
       interval: 30s
@@ -423,7 +425,7 @@ services:
         condition: service_completed_successfully
       elastic:
         condition: service_healthy
-    ports: ["${KIBANA_PORT}:${KIBANA_PORT}"]
+    ports: ["127.0.0.1:${KIBANA_PORT}:${KIBANA_PORT}"]
     healthcheck:
       test: ["CMD-SHELL", "curl --fail --silent --show-error http://localhost:$${SERVER_PORT}/api/status"]
       interval: 30s
@@ -598,6 +600,11 @@ volumes:
     driver_opts:
       <<: *driver-opts
       device: "${PWD}/data/elastic-data"
+  elastic-archive:
+    driver: local
+    driver_opts:
+      <<: *driver-opts
+      device: "${PWD}/data/elastic-archive"
   imgs:
     driver: local
     driver_opts:

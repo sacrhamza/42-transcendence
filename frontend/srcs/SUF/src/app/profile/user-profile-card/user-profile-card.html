@@ -1,0 +1,120 @@
+<div class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6 text-[var(--text-primary)]">
+  @if (state(); as current) {
+    @switch (current.status) {
+      @case ('loading') {
+        <p class="py-8 text-center text-sm text-[var(--text-secondary)]">
+          {{ 'profile.userCard.loading' | translate }}
+        </p>
+      }
+      @case ('error') {
+        <div class="rounded-xl border border-dashed border-[var(--border-color)] p-8 text-center text-sm text-[var(--text-secondary)]">
+          <i class="fa-regular fa-face-frown mb-2 block text-2xl" aria-hidden="true"></i>
+          <p>{{ 'profile.userCard.loadError' | translate }}</p>
+          <button
+            type="button"
+            class="mt-4 rounded-lg bg-[var(--bg-secondary)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:opacity-80"
+            (click)="retry()"
+          >
+            {{ 'profile.userCard.retry' | translate }}
+          </button>
+        </div>
+      }
+      @case ('loaded') {
+        <div class="flex flex-col items-center gap-3 text-center">
+          <div class="relative shrink-0">
+            @if (resolvedAvatarUrl(); as avatarUrl) {
+              <img
+                [src]="avatarUrl"
+                [attr.alt]="current.user.username ?? ('profile.photo.currentAlt' | translate)"
+                class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
+                (error)="failedAvatarUrl.set(avatarUrl)"
+              />
+            } @else {
+              <span
+                class="grid h-28 w-28 place-items-center rounded-full border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-2xl font-semibold text-[var(--text-secondary)]"
+                aria-hidden="true"
+              >
+                {{ avatarInitial() }}
+              </span>
+            }
+            @if (!isOwnProfile() && onlineStatus() !== null) {
+              <span
+                class="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-[var(--card-bg)]"
+                [class.bg-emerald-500]="onlineStatus() === true"
+                [class.bg-slate-400]="onlineStatus() === false"
+                [title]="(onlineStatus() ? 'friends.online' : 'friends.offline') | translate"
+              ></span>
+            }
+          </div>
+
+          <div class="space-y-1">
+            <h2 class="text-xl font-semibold">
+              {{ current.user.username ?? ('messages.unknownUser' | translate) }}
+            </h2>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span class="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">
+                {{ (current.user.role === '42_user' ? 'profile.userCard.role42' : 'profile.userCard.roleNormal') | translate }}
+              </span>
+              @if (!isOwnProfile() && onlineStatus() !== null) {
+                <span
+                  class="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-0.5 font-medium"
+                  [class.text-emerald-500]="onlineStatus() === true"
+                  [class.text-[var(--text-secondary)]]="onlineStatus() === false"
+                >
+                  {{ (onlineStatus() ? 'friends.online' : 'friends.offline') | translate }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-2 text-sm font-medium">
+            <span class="text-[var(--text-secondary)]">{{ 'profile.details.username' | translate }}</span>
+            <p class="w-full rounded-lg border border-[var(--border-color)] border-b-3 bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)]">
+              {{ current.user.username ?? ('messages.unknownUser' | translate) }}
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2 text-sm font-medium">
+            <span class="text-[var(--text-secondary)]">{{ 'profile.details.bio' | translate }}</span>
+            <p class="w-full rounded-lg border border-[var(--border-color)] border-b-3 bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] whitespace-pre-wrap">
+              {{ current.user.bio || ('profile.userCard.noBio' | translate) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          @if (isOwnProfile()) {
+            <a
+              routerLink="/profile"
+              class="rounded-lg bg-[var(--primary-color)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              (click)="onOpenFullProfile()"
+            >
+              {{ 'profile.userCard.editOwnProfile' | translate }}
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-lg bg-[var(--primary-color)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              (click)="openMessage()"
+            >
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              {{ 'profile.userCard.message' | translate }}
+            </button>
+          }
+
+          @if (showOpenFullProfile()) {
+            <a
+              [routerLink]="['/profile', current.user.id]"
+              class="rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--primary-color)] hover:text-[var(--primary-color)]"
+              (click)="onOpenFullProfile()"
+            >
+              {{ 'profile.userCard.viewFullProfile' | translate }}
+            </a>
+          }
+        </div>
+      }
+    }
+  }
+</div>
