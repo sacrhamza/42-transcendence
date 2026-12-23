@@ -36,4 +36,3 @@ deps=(
 install "${deps[@]}"
 pip3 install sqlfluff --break-system-packages
 pip3 install ruff --break-system-packages
-npm install -g oxlint oxlint-tsgolint
