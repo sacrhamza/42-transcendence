@@ -23,11 +23,14 @@ lint() {
   # lint sql
   lint.sh
 
-  # lint python backend
+  # lint python fastapi backend
   ruff check ./backend/fastAPI-backend/
 
   # lint all shell scripts
   find . -type f -name "*.sh" -exec shellcheck -x {} +
+
+  # lint backend nestjs
+  cd ./backend/nestjs-backend/ && npm run lint
 }
 
 build_all() {

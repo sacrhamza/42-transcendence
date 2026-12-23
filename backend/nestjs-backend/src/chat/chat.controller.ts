@@ -58,7 +58,6 @@ export class ChatController {
       );
 
     const conversationId = BigInt(conversation_id);
-    const userId = BigInt(request.user.id);
 
     if (conversationId > 9223372036854775807n)
       throw new BadRequestException(

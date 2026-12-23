@@ -30,8 +30,10 @@ deps=(
   'python3'
   'py3-pip'
   'curl'
+  'npm'
   )
 
 install "${deps[@]}"
 pip3 install sqlfluff --break-system-packages
 pip3 install ruff --break-system-packages
+npm install oxlint

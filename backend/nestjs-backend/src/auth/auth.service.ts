@@ -334,7 +334,7 @@ export class AuthService {
             data.username,
           );
         } catch (error) {
-          console.error('Failed to download 42 avatar');
+          console.error('Failed to download 42 avatar', error);
         }
       }
 
