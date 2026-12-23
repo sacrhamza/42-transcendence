@@ -13,7 +13,6 @@ len=${#params[@]}
 		exit 1
 	fi
 
-data_row_num=2
 data=()
 
 check_option() {

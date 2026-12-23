@@ -57,7 +57,10 @@ setup_service_creds() {
   openssl rand -hex 32 > ./secrets/postgresql/postgres_password
 
   setup_dot_env
-  source .env
+  if [ -r .env ]
+  then
+    source .env
+  fi
 
   create_web_config_dirs
 

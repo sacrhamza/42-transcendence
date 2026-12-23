@@ -1,3 +1,5 @@
+#!/bin/sh
+
 die() {
   echo "$@" 1>&2
   exit 1
@@ -7,6 +9,6 @@ die() {
 # and print also time
 # ex: log "create init file"
 log() {
-  local name=''
+  name=''
   echo  "${name}: [$(date '+%Y-%m-%d %H:%M:%S')] $*"
 }

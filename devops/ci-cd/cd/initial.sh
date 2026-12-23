@@ -1,7 +1,7 @@
 #!/bin/sh
 
 
-: ${DOMAIN_NAME:?}
+: "${DOMAIN_NAME:?}"
 
 ssh -i "admin:$DOMAIN_NAME" '
 cd /tmp/

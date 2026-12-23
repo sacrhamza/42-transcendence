@@ -25,6 +25,9 @@ lint() {
 
   # lint python backend
   ruff check ./backend/fastAPI-backend/
+
+  # lint all shell scripts
+  find . -type f -name "*.sh" -exec shellcheck -x {} +
 }
 
 build_all() {

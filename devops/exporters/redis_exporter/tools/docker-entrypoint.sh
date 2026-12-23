@@ -33,7 +33,7 @@ echo "
 }
 " > /etc/redis_exporter/redis_exporter.json
 
-echo $password_hash
+echo "$password_hash"
 
 exec /redis_exporter -basic-auth-username="${user}" \
   -basic-auth-hash-password="${password_hash}" \
