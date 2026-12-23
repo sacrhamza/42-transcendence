@@ -144,13 +144,13 @@ def create_service_test(selectors):
      name=f'test availibility/connectivity of {service.removesuffix("_exporter")}  to {service}')
     for service in ['nginx_exporter', 'redis_exporter', 'postgres_exporter']]
 
-how = create_service_test({
+service_tests = create_service_test({
     'nginx_exporter': 'nginx',
     'postgres_exporter': 'pg',
     'redis_exporter': 'redis',
     })
 
-for test in how:
+for test in service_tests:
     try:
         # print(test.request_data.params)
         res = Orchestrator.run(test).json()

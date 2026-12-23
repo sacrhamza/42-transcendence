@@ -23,7 +23,6 @@ import * as bcrypt from 'bcrypt';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SearchUserResponse } from '../common/types/search-user-response.type.js';
 import { fileTypeFromBuffer } from 'file-type';
-import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import { I18nService, I18nContext } from 'nestjs-i18n';

@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-// import { Strategy } from 'passport-42';
 import { SecretsService } from '../../Secrets/secrets.service.js';
 
 import { createRequire } from 'node:module';

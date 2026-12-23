@@ -19,7 +19,6 @@ import { UsersService } from './user.service.js';
 import type { Response } from 'express';
 import { AuthenticationGuard } from '../guards/authentication.guard.js';
 import type { AuthRequest } from '../common/types/auth-request.type.js';
-import { ProfileResponse } from '../common/types/profile-response.type.js';
 import { UpdateProfileDto } from '../dto/update-profile.dto.js';
 import { ChangePasswordDto } from '../dto/change-password.dto.js';
 import { SearchUserDto } from '../dto/serchUser.dto.js';
