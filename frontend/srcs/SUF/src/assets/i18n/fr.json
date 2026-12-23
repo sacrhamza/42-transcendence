@@ -159,7 +159,24 @@
       "passwordUpdated": "Le mot de passe a été modifié.",
       "passwordUpdateFailed": "Échec de la modification du mot de passe.",
       "accountDeleted": "Le compte a été supprimé.",
-      "accountDeleteFailed": "Échec de la suppression du compte."
+      "accountDeleteFailed": "Échec de la suppression du compte.",
+      "fetchFailed": "Échec du chargement du profil utilisateur."
+    },
+    "userCard": {
+      "eyebrow": "Profil du membre",
+      "title": "Profil utilisateur",
+      "loading": "Chargement du profil…",
+      "loadError": "Impossible de charger ce profil utilisateur.",
+      "retry": "Réessayer",
+      "noBio": "Aucune biographie renseignée.",
+      "role42": "Étudiant 42",
+      "roleNormal": "Membre SUF",
+      "message": "Envoyer un message",
+      "viewFullProfile": "Ouvrir le profil",
+      "viewProfile": "Voir le profil",
+      "editOwnProfile": "Modifier mon profil",
+      "back": "Retour",
+      "close": "Fermer"
     },
     "validation": {
       "usernameRequired": "Le nom d'utilisateur est obligatoire.",

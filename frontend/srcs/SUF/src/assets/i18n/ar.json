@@ -159,7 +159,24 @@
       "passwordUpdated": "تم تغيير كلمة المرور بنجاح.",
       "passwordUpdateFailed": "فشل تغيير كلمة المرور.",
       "accountDeleted": "تم حذف الحساب بنجاح.",
-      "accountDeleteFailed": "فشل حذف الحساب."
+      "accountDeleteFailed": "فشل حذف الحساب.",
+      "fetchFailed": "فشل تحميل الملف الشخصي للمستخدم."
+    },
+    "userCard": {
+      "eyebrow": "ملف العضو",
+      "title": "الملف الشخصي للمستخدم",
+      "loading": "جارٍ تحميل الملف الشخصي…",
+      "loadError": "تعذر تحميل هذا الملف الشخصي.",
+      "retry": "إعادة المحاولة",
+      "noBio": "لا توجد نبذة شخصية بعد.",
+      "role42": "طالب 42",
+      "roleNormal": "عضو SUF",
+      "message": "إرسال رسالة",
+      "viewFullProfile": "فتح الملف الشخصي",
+      "viewProfile": "عرض الملف الشخصي",
+      "editOwnProfile": "تعديل ملفي الشخصي",
+      "back": "رجوع",
+      "close": "إغلاق"
     },
     "validation": {
       "usernameRequired": "اسم المستخدم مطلوب.",

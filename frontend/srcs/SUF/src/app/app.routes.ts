@@ -116,6 +116,11 @@ export const routes: Routes = [
             path: '',
             loadComponent: () => import('./profile/profile').then((module) => module.Profile),
           },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./profile/user-profile/user-profile').then((module) => module.UserProfile),
+          },
         ],
       },
        {

@@ -4,9 +4,10 @@ import { FriendsService } from '../../../services/friends-service';
 import { NotificationService } from '../../../services/notification';
 import { resolveAvatarUrl } from '../../../core/utils/image-url';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { UserProfileModal } from '../../../profile/user-profile-modal/user-profile-modal';
 
 @Component({
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, UserProfileModal],
   selector: 'app-friend-card',
   styleUrl: './friend-card.scss',
   templateUrl: './friend-card.html',
@@ -37,6 +38,7 @@ export class FriendCard {
 
   readonly failedImageUrl = signal<string | null>(null);
   readonly requestSent = signal(false);
+  readonly profileModalOpen = signal(false);
 
   get resolvedProfileImage(): string | null {
     const url = resolveAvatarUrl(this.profileImage);
@@ -45,6 +47,11 @@ export class FriendCard {
 
   get avatarInitial(): string {
     return (this.username?.trim() || '?').slice(0, 1).toUpperCase();
+  }
+
+  openProfileModal(): void {
+    if (!this.id) return;
+    this.profileModalOpen.set(true);
   }
 
   openMessage(): void {

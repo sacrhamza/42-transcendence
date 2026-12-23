@@ -159,7 +159,24 @@
       "passwordUpdated": "Password changed successfully.",
       "passwordUpdateFailed": "Failed to change password.",
       "accountDeleted": "Account deleted successfully.",
-      "accountDeleteFailed": "Failed to delete account."
+      "accountDeleteFailed": "Failed to delete account.",
+      "fetchFailed": "Failed to fetch user profile."
+    },
+    "userCard": {
+      "eyebrow": "Member profile",
+      "title": "User Profile",
+      "loading": "Loading profile…",
+      "loadError": "Unable to load this user profile.",
+      "retry": "Retry",
+      "noBio": "No bio provided yet.",
+      "role42": "42 Student",
+      "roleNormal": "SUF Member",
+      "message": "Send message",
+      "viewFullProfile": "Open profile",
+      "viewProfile": "View profile",
+      "editOwnProfile": "Edit my profile",
+      "back": "Back",
+      "close": "Close"
     },
     "validation": {
       "usernameRequired": "Username is required.",
