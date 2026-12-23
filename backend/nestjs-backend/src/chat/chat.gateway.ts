@@ -126,7 +126,8 @@ export class ChatGateway
   }
 
   async handleDisconnect(client: Socket): Promise<void> {
-    const userId = client.data.user.user_id;
+    const userId = client.data.user?.user_id;
+    if (!userId) return;
 
     const isOnline = this.presenceService.isUserOnline(this.server, userId);
 

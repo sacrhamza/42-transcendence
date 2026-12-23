@@ -36,6 +36,8 @@
   "Invalid access token": "Jeton d'accès invalide.",
   "Database conflict or invalid reference.": "Conflit de base de données ou référence invalide.",
   "Database temporarily unavailable.": "Base de données temporairement indisponible.",
+  "Database error occurred.": "Une erreur de base de données est survenue.",
+  "An unexpected error occurred.": "Une erreur inattendue est survenue.",
   "Resource was modified or deleted concurrently.": "La ressource a été modifiée ou supprimée simultanément.",
   "Joined community": "Vous avez rejoint la communauté.",
   "Friend request sent": "Demande d'ami envoyée.",

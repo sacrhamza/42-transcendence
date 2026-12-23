@@ -10,8 +10,6 @@ xpack.security.enabled: true
 
 network.host: "0.0.0.0"
 
-path.repo: ["/usr/share/elasticsearch/archive"]
-
 # xpack.security.http.ssl.certificate_authorities:
 
 # xpack.security.http.ssl:

@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request, status
@@ -21,6 +22,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from database import get_db
 
 app = FastAPI(title="ft_transcendence FastAPI Backend", docs_url="/docs", root_path="/api/docs")
+logger = logging.getLogger(__name__)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -86,6 +88,26 @@ def operational_error_handler(request: Request, exc: OperationalError):
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         content={"detail": translate_message("Database temporarily unavailable.", lang)},
+    )
+
+
+@app.exception_handler(SQLAlchemyError)
+def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
+    logger.exception("Unhandled SQLAlchemy error on %s %s", request.method, request.url.path)
+    lang = get_request_lang(request)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": translate_message("Database error occurred.", lang)},
+    )
+
+
+@app.exception_handler(Exception)
+def unhandled_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    lang = get_request_lang(request)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": translate_message("An unexpected error occurred.", lang)},
     )
 
 

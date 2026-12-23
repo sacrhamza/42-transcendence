@@ -1,8 +1,11 @@
 import base64
 import binascii
+import logging
 import os
 from pathlib import Path
 from typing import TypedDict
+
+logger = logging.getLogger(__name__)
 
 from fastapi import HTTPException, status
 from models.community_model import CommunityMember
@@ -172,7 +175,10 @@ def delete_community_image_by_url(image_url: str | None) -> None:
     if not filename or "/" in filename or "\\" in filename:
         return
 
-    base_dir = _get_community_images_dir()
-    target = (base_dir / filename).resolve()
-    if target.is_relative_to(base_dir):
-        target.unlink(missing_ok=True)
+    try:
+        base_dir = _get_community_images_dir()
+        target = (base_dir / filename).resolve()
+        if target.is_relative_to(base_dir):
+            target.unlink(missing_ok=True)
+    except (OSError, RuntimeError):
+        logger.warning("Failed to remove community image %s", image_url, exc_info=True)

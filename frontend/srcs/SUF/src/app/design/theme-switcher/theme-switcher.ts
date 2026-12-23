@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DOCUMENT, inject, PLATFORM_ID, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type Theme = 'light' | 'dark';
 
@@ -18,7 +19,7 @@ function applyTheme(document: Document, theme: Theme): void {
 }
 
 @Component({
-  imports: [],
+  imports: [TranslatePipe],
   standalone: true,
   selector: 'app-theme-switcher',
   styleUrl: './theme-switcher.scss',

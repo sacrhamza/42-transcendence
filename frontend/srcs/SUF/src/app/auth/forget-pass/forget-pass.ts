@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
 import { Auth, ForgetPassRequest } from '../../services/auth';
@@ -25,6 +25,7 @@ import { NotificationService } from '../../services/notification';
 export class ForgetPass {
   private auth = inject(Auth);
   private notification = inject(NotificationService);
+  private translate = inject(TranslateService);
 
   readonly forgetPassForm = new FormGroup({
     email: new FormControl('', {
@@ -52,7 +53,10 @@ export class ForgetPass {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-          this.notification.showError((error.error.message || 'An error occurred while requesting a password reset.'), 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('forgetPass.notifications.requestFailed'),
+            6000,
+          );
         },
       });
     }

@@ -17,7 +17,10 @@
     "invalidConfirmPassword": "كلمتا المرور غير متطابقتين",
     "confirmPasswordRequired": "أعد كتابة كلمة المرور.",
     "passwordMismatch": "كلمتا المرور غير متطابقتين.",
-    "submit": "إنشاء حساب"
+    "submit": "إنشاء حساب",
+    "notifications": {
+      "registerFailed": "حدث خطأ أثناء إنشاء الحساب."
+    }
   },
   "login": {
     "title": "تسجيل الدخول",
@@ -49,21 +52,36 @@
     "legalPrefix": "بالمتابعة، فإنك توافق على",
     "terms": "الشروط",
     "legalJoin": "و",
-    "privacy": "سياسة الخصوصية"
+    "privacy": "سياسة الخصوصية",
+    "notifications": {
+      "loginFailed": "حدث خطأ أثناء تسجيل الدخول.",
+      "fillForm": "يرجى ملء جميع الحقول بشكل صحيح."
+    }
   },
   "forgetPass": {
     "title": "هل نسيت كلمة المرور؟",
     "description": "أدخل عنوان البريد الإلكتروني المرتبط بحسابك لإعادة تعيين كلمة المرور.",
     "submit": "إرسال رابط إعادة التعيين",
     "login": "تسجيل الدخول",
-    "backToLogin": "العودة إلى تسجيل الدخول"
+    "backToLogin": "العودة إلى تسجيل الدخول",
+    "notifications": {
+      "requestFailed": "حدث خطأ أثناء طلب إعادة تعيين كلمة المرور."
+    }
   },
   "resetPass": {
     "title": "إعادة تعيين كلمة المرور",
     "description": "اختر كلمة مرور جديدة لحسابك.",
     "submit": "إعادة تعيين كلمة المرور",
     "login": "تسجيل الدخول",
-    "backToLogin": "العودة إلى تسجيل الدخول"
+    "backToLogin": "العودة إلى تسجيل الدخول",
+    "notifications": {
+      "resetFailed": "حدث خطأ أثناء إعادة تعيين كلمة المرور."
+    }
+  },
+  "verifyEmail": {
+    "notifications": {
+      "verifyFailed": "فشل التحقق من البريد الإلكتروني."
+    }
   },
   "sidebar": {
     "home": "الرئيسية",
@@ -79,7 +97,12 @@
     "openMenu": "فتح القائمة",
     "logoTitle": "Stack Under Flow",
     "logoutSuccess": "تم تسجيل الخروج بنجاح",
-    "logoutFailed": "فشل تسجيل الخروج"
+    "logoutFailed": "فشل تسجيل الخروج",
+    "userFallback": "مستخدم"
+  },
+  "themeSwitcher": {
+    "toDark": "التبديل إلى الوضع الداكن",
+    "toLight": "التبديل إلى الوضع الفاتح"
   },
   "languageSwitcher": {
     "label": "اختر اللغة",
@@ -312,6 +335,8 @@
     "commentsCount": "التعليقات: {{count}}",
     "voteFailed": "فشل تحديث التصويت",
     "comments": {
+      "title": "التعليقات",
+      "close": "إغلاق التعليقات",
       "writeLabel": "اكتب تعليقًا",
       "placeholder": "اكتب تعليقًا...",
       "required": "لا يمكن أن يكون التعليق فارغًا.",
@@ -577,6 +602,11 @@
     "emptyConversation": "لا توجد رسائل بعد. قل مرحبًا!",
     "inputPlaceholder": "اكتب رسالة...",
     "send": "إرسال الرسالة",
-    "sendFailed": "فشل إرسال الرسالة"
+    "sendFailed": "فشل إرسال الرسالة",
+    "connectionFailed": "فشل الاتصال بالدردشة",
+    "sessionExpired": "انتهت صلاحية الجلسة",
+    "chatError": "خطأ في الدردشة",
+    "notConnected": "الدردشة غير متصلة",
+    "sendTimedOut": "انتهت مهلة تأكيد إرسال الرسالة"
   }
 }

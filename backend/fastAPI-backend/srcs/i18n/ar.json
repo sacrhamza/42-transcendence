@@ -36,6 +36,8 @@
   "Invalid access token": "رمز الوصول غير صالح.",
   "Database conflict or invalid reference.": "تعارض في قاعدة البيانات أو مرجع غير صالح.",
   "Database temporarily unavailable.": "قاعدة البيانات غير متاحة مؤقتاً.",
+  "Database error occurred.": "حدث خطأ في قاعدة البيانات.",
+  "An unexpected error occurred.": "حدث خطأ غير متوقع.",
   "Resource was modified or deleted concurrently.": "تم تعديل المورد أو حذفه بشكل متزامن.",
   "Joined community": "تم الانضمام إلى المجتمع.",
   "Friend request sent": "تم إرسال طلب الصداقة.",

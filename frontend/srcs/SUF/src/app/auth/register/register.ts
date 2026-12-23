@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
 import { passwordMatchValidator, usernameInPasswordValidator } from '../../validators/password-match.validator';
@@ -19,6 +19,7 @@ import { NotificationService } from '../../services/notification';
 })
 export class Register {
   private readonly auth = inject(Auth);
+  private readonly translate = inject(TranslateService);
   public readonly notification = inject(NotificationService);
   readonly registerForm = new FormGroup({
     username: new FormControl('', {
@@ -71,12 +72,15 @@ export class Register {
           this.notification.showSuccess(response.message);
         },
         error: (error) => {
-          this.notification.showError((error.error.message || 'An error occurred while registering.'), 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('register.notifications.registerFailed'),
+            6000,
+          );
         }
       });
     }
     else
-      this.notification.showError('Please fill in all fields correctly.', 6000);
+      this.notification.showError(this.translate.instant('login.notifications.fillForm'), 6000);
   }
   
   onLoginWith42(): void {

@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { passwordRulesValidator } from '../../validators/password.validator';
 import { LangSwitcher } from '../../design/lang-switcher/lang-switcher';
 import { ThemeSwitcher } from '../../design/theme-switcher/theme-switcher';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NotificationService } from '../../services/notification';
 import { NotifyMessage } from '../../design/notify-message/notify-message';
 import { Auth, LoginRequest } from '../../services/auth';
@@ -20,6 +20,7 @@ export class Login {
 
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
   public readonly notification = inject(NotificationService);
   
   private readonly loginForm = new FormGroup({
@@ -58,12 +59,15 @@ export class Login {
           this.router.navigate(['/home']);
         },
         error: (error) => {
-          this.notification.showError((error.error.message || 'An error occurred while logging in.'), 6000);
+          this.notification.showError(
+            error.error?.message || this.translate.instant('login.notifications.loginFailed'),
+            6000,
+          );
         }
       });
     }
     else
-      this.notification.showError('Please fill in all fields correctly.', 6000);
+      this.notification.showError(this.translate.instant('login.notifications.fillForm'), 6000);
   }
 
   onLoginWith42(): void {

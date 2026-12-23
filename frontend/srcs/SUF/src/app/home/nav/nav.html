@@ -14,7 +14,7 @@
 				}
 
 				<p class="text-sm truncate w-16 lg:w-fit">
-					{{userService.userData()?.username ?? 'UserUsername'}}
+					{{ userService.userData()?.username ?? ('nav.userFallback' | translate) }}
 				</p>
 			</a>
 			<!-- Logout button -->

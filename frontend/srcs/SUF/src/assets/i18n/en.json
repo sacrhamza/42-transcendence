@@ -17,7 +17,10 @@
     "invalidConfirmPassword": "Passwords do not match",
     "confirmPasswordRequired": "Please re-type your password.",
     "passwordMismatch": "Passwords do not match.",
-    "submit": "Create account"
+    "submit": "Create account",
+    "notifications": {
+      "registerFailed": "An error occurred while registering."
+    }
   },
   "login": {
     "title": "Log in",
@@ -49,21 +52,36 @@
     "legalPrefix": "By continuing, you agree to our",
     "terms": "Terms",
     "legalJoin": "and",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "notifications": {
+      "loginFailed": "An error occurred while logging in.",
+      "fillForm": "Please fill in all fields correctly."
+    }
   },
   "forgetPass": {
     "title": "Forgot your password?",
     "description": "Enter the email address associated with your account and we'll help you reset your password.",
     "submit": "Send reset link",
     "login": "Log in",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "notifications": {
+      "requestFailed": "An error occurred while requesting a password reset."
+    }
   },
   "resetPass": {
     "title": "Reset your password",
     "description": "Choose a new password for your account.",
     "submit": "Reset password",
     "login": "Log in",
-    "backToLogin": "Back to log in"
+    "backToLogin": "Back to log in",
+    "notifications": {
+      "resetFailed": "An error occurred while resetting the password."
+    }
+  },
+  "verifyEmail": {
+    "notifications": {
+      "verifyFailed": "Email verification failed."
+    }
   },
   "sidebar": {
     "home": "Home",
@@ -79,7 +97,12 @@
     "openMenu": "Open menu",
     "logoTitle": "Stack Under Flow",
     "logoutSuccess": "Logged out successfully",
-    "logoutFailed": "Logout failed"
+    "logoutFailed": "Logout failed",
+    "userFallback": "User"
+  },
+  "themeSwitcher": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
   },
   "languageSwitcher": {
     "label": "Select language",
@@ -312,6 +335,8 @@
     "commentsCount": "Comments: {{count}}",
     "voteFailed": "Failed to update vote",
     "comments": {
+      "title": "Comments",
+      "close": "Close comments",
       "writeLabel": "Write a comment",
       "placeholder": "Write a comment...",
       "required": "Comment cannot be empty.",
@@ -577,6 +602,11 @@
     "emptyConversation": "No messages yet. Say hello!",
     "inputPlaceholder": "Type a message...",
     "send": "Send message",
-    "sendFailed": "Failed to send message"
+    "sendFailed": "Failed to send message",
+    "connectionFailed": "Chat connection failed",
+    "sessionExpired": "Session expired",
+    "chatError": "Chat error",
+    "notConnected": "Chat is not connected",
+    "sendTimedOut": "Message acknowledgement timed out"
   }
 }

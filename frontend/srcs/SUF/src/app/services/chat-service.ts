@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { Auth } from './auth';
@@ -50,6 +51,7 @@ interface SendMessageAck {
 export class ChatService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(Auth);
+  private readonly translate = inject(TranslateService);
   private readonly chatUrl = '/api/chat';
 
   private socket?: Socket;
@@ -148,7 +150,7 @@ export class ChatService {
         if (this.pendingSend) {
           const pending = this.pendingSend;
           this.pendingSend = undefined;
-          pending.reject(new Error('Chat is not connected'));
+          pending.reject(new Error(this.translate.instant('messages.notConnected')));
         }
       });
 
@@ -165,7 +167,7 @@ export class ChatService {
         if (isAuthError && !this.retriedAuth && !this.signedOut) {
           void this.refreshAndReconnect();
         } else {
-          this.socketError$.next(error.message || 'Chat connection failed');
+          this.socketError$.next(error.message || this.translate.instant('messages.connectionFailed'));
         }
       });
 
@@ -223,14 +225,14 @@ export class ChatService {
     if (this.pendingSend) {
       const pending = this.pendingSend;
       this.pendingSend = undefined;
-      pending.reject(new Error('Chat disconnected'));
+      pending.reject(new Error(this.translate.instant('messages.notConnected')));
     }
     this.socket?.disconnect();
   }
 
   sendMessage(receiverId: string, message: string): Promise<SocketChatMessage> {
     if (!this.socket?.connected) {
-      return Promise.reject(new Error('Chat is not connected'));
+      return Promise.reject(new Error(this.translate.instant('messages.notConnected')));
     }
 
     return new Promise((resolve, reject) => {
@@ -254,14 +256,14 @@ export class ChatService {
         .timeout(10_000)
         .emit('sendMessage', { receiverId, message }, (err: Error | null, ack?: SendMessageAck) => {
           if (err) {
-            finishReject(new ChatAckTimeoutError(err.message || 'Message acknowledgement timed out'));
+            finishReject(new ChatAckTimeoutError(err.message || this.translate.instant('messages.sendTimedOut')));
             return;
           }
           if (ack?.success && ack.message) {
             finishResolve(ack.message);
             return;
           }
-          finishReject(new Error('Failed to send message'));
+          finishReject(new Error(this.translate.instant('messages.sendFailed')));
         });
     });
   }
@@ -276,7 +278,7 @@ export class ChatService {
     this.refreshingPromise = firstValueFrom(this.auth.refreshToken())
       .then((refreshed) => {
         if (!refreshed) {
-          this.socketError$.next('Session expired');
+          this.socketError$.next(this.translate.instant('messages.sessionExpired'));
           return;
         }
         if (!this.signedOut) {
@@ -305,6 +307,6 @@ export class ChatService {
         }
       }
     }
-    return 'Chat error';
+    return this.translate.instant('messages.chatError');
   }
 }

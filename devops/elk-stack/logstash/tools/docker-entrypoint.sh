@@ -49,22 +49,22 @@ get_cred() {
 set_setting() {
   local setting="$1"
   local value="$2"
-  printf "%s" "$value" | "$logstash_bin_dir"/logstash-keystore add "$setting" --stdin --force
-  log "setting '${setting}' was updated"
+  printf "%s" "$value" | "$logstash_bin_dir"/logstash-keystore add "$setting" --stdin
+  log "setting '${setting}' was created"
 }
 
 # if keystore exists and logstash can use it to connect so all good
 # if not or the keystore does not exist, change it
 
 main() {
-  local logstash_password_file logstash_password \
+  local elastic_password_file elastic_password \
     logstash_bin_dir
 
-  logstash_password_file='/run/secrets/logstash_password'
+  elastic_password_file='/run/secrets/elastic_password'
   logstash_bin_dir='/usr/share/logstash/bin/'
 
   log 'read password and check if it is valid'
-  logstash_password=$(get_cred "${logstash_password_file}")
+  elastic_password=$(get_cred "${elastic_password_file}")
   log 'password is valid'
 
    export LOGSTASH_KEYSTORE_PASS
@@ -80,7 +80,7 @@ main() {
   fi
 
 
-  set_setting "LOGSTASH_PASSWORD" "${logstash_password}"
+  set_setting "ELASTIC_PASSWORD" "${elastic_password}"
   exec "$@"
 }
 

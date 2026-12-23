@@ -17,7 +17,10 @@
     "invalidConfirmPassword": "Les mots de passe ne correspondent pas",
     "confirmPasswordRequired": "Saisissez à nouveau votre mot de passe.",
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
-    "submit": "Créer un compte"
+    "submit": "Créer un compte",
+    "notifications": {
+      "registerFailed": "Une erreur est survenue lors de l'inscription."
+    }
   },
   "login": {
     "title": "Se connecter",
@@ -49,21 +52,36 @@
     "legalPrefix": "En continuant, vous acceptez nos",
     "terms": "Conditions d'utilisation",
     "legalJoin": "et notre",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "notifications": {
+      "loginFailed": "Une erreur est survenue lors de la connexion.",
+      "fillForm": "Veuillez remplir correctement tous les champs."
+    }
   },
   "forgetPass": {
     "title": "Mot de passe oublié ?",
     "description": "Saisissez l'adresse e-mail associée à votre compte pour réinitialiser votre mot de passe.",
     "submit": "Envoyer le lien de réinitialisation",
     "login": "Se connecter",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "notifications": {
+      "requestFailed": "Une erreur est survenue lors de la demande de réinitialisation."
+    }
   },
   "resetPass": {
     "title": "Réinitialiser votre mot de passe",
     "description": "Choisissez un nouveau mot de passe pour votre compte.",
     "submit": "Réinitialiser le mot de passe",
     "login": "Se connecter",
-    "backToLogin": "Retour à la connexion"
+    "backToLogin": "Retour à la connexion",
+    "notifications": {
+      "resetFailed": "Une erreur est survenue lors de la réinitialisation du mot de passe."
+    }
+  },
+  "verifyEmail": {
+    "notifications": {
+      "verifyFailed": "Échec de la vérification de l'adresse e-mail."
+    }
   },
   "sidebar": {
     "home": "Accueil",
@@ -79,7 +97,12 @@
     "openMenu": "Ouvrir le menu",
     "logoTitle": "Stack Under Flow",
     "logoutSuccess": "Déconnexion réussie",
-    "logoutFailed": "Échec de la déconnexion"
+    "logoutFailed": "Échec de la déconnexion",
+    "userFallback": "Utilisateur"
+  },
+  "themeSwitcher": {
+    "toDark": "Passer au thème sombre",
+    "toLight": "Passer au thème clair"
   },
   "languageSwitcher": {
     "label": "Choisir la langue",
@@ -312,6 +335,8 @@
     "commentsCount": "Commentaires : {{count}}",
     "voteFailed": "Échec de la mise à jour du vote",
     "comments": {
+      "title": "Commentaires",
+      "close": "Fermer les commentaires",
       "writeLabel": "Écrire un commentaire",
       "placeholder": "Écrire un commentaire...",
       "required": "Le commentaire ne peut pas être vide.",
@@ -577,6 +602,11 @@
     "emptyConversation": "Aucun message pour le moment. Dites bonjour !",
     "inputPlaceholder": "Écrivez un message...",
     "send": "Envoyer le message",
-    "sendFailed": "Échec de l'envoi du message"
+    "sendFailed": "Échec de l'envoi du message",
+    "connectionFailed": "Échec de la connexion au chat",
+    "sessionExpired": "Session expirée",
+    "chatError": "Erreur de chat",
+    "notConnected": "Le chat n'est pas connecté",
+    "sendTimedOut": "Délai d'attente de confirmation du message dépassé"
   }
 }
