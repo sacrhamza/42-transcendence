@@ -1,6 +1,13 @@
 from datetime import date, datetime
 from typing import TypedDict
 
+from fastapi import HTTPException, status
+from models.community_model import Community, CommunityMember
+from models.post_model import Comment, DiscussionPost, Ugc, Vote
+from models.user_model import User
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
 from crud.common import (
     OwnerDict,
     delete_community_image_by_url,
@@ -9,12 +16,6 @@ from crud.common import (
     parse_community_image_data_uri,
     save_community_image,
 )
-from fastapi import HTTPException, status
-from models.community_model import Community, CommunityMember
-from models.post_model import Comment, DiscussionPost, Ugc, Vote
-from models.user_model import User
-from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
 
 
 class CommunityDict(TypedDict):

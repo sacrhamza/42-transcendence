@@ -8,7 +8,6 @@ from crud.post_crud import (
     get_post_by_id,
     update_discussion_post,
 )
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
 from schemas.post_schema import (
@@ -17,6 +16,8 @@ from schemas.post_schema import (
     DiscussionPostUpdate,
 )
 from sqlalchemy.orm import Session
+
+from database import get_db
 
 router = APIRouter(prefix="/api", tags=["Posts"])
 

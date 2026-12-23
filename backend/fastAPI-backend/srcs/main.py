@@ -1,6 +1,5 @@
 from typing import Annotated
 
-from database import get_db
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -18,6 +17,8 @@ from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from database import get_db
 
 app = FastAPI(title="ft_transcendence FastAPI Backend", docs_url="/docs", root_path="/api/docs")
 

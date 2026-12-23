@@ -6,7 +6,6 @@ from crud.comment_crud import (
     get_post_comments,
     update_comment,
 )
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends, Query, status
 from schemas.comment_schema import (
@@ -15,6 +14,8 @@ from schemas.comment_schema import (
     CommentUpdate,
 )
 from sqlalchemy.orm import Session
+
+from database import get_db
 
 router = APIRouter(prefix="/api", tags=["Comments"])
 

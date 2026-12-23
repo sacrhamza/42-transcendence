@@ -1,11 +1,12 @@
 from typing import Annotated
 
 from crud.vote_crud import cast_vote, remove_vote
-from database import get_db
 from dependencies import CurrentUserId
 from fastapi import APIRouter, Depends
 from schemas.vote_schema import VoteRequest, VoteSummaryResponse
 from sqlalchemy.orm import Session
+
+from database import get_db
 
 router = APIRouter(prefix="/api/ugc", tags=["Votes"])
 

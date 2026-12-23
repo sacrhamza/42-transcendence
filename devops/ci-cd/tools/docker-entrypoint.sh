@@ -20,7 +20,11 @@ in_list() {
 }
 
 lint() {
+  # lint sql
   lint.sh
+
+  # lint python backend
+  ruff check ./backend/fastAPI-backend/
 }
 
 build_all() {

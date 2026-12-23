@@ -1,12 +1,13 @@
 from typing import TypedDict
 
-from crud.common import fetch_vote_counts
-from crud.community_crud import require_community_member
 from fastapi import HTTPException, status
 from models.post_model import Comment, DiscussionPost, Vote
 from models.user_model import User
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
+from crud.common import fetch_vote_counts
+from crud.community_crud import require_community_member
 
 
 class VoteSummaryDict(TypedDict):

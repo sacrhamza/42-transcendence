@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
+
 from schemas.community_schema import CONTROL_CHARS_RE
 
 
