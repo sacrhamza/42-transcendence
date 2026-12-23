@@ -61,6 +61,10 @@ export class PostCard {
     this.commentCountOverride.set(Math.max(this.displayedCommentCount(), count));
   }
 
+  onCommentCreated(): void {
+    this.commentCountOverride.set(this.displayedCommentCount() + 1);
+  }
+
   private vote(up: boolean): void {
     if (this.isVoting()) return;
 

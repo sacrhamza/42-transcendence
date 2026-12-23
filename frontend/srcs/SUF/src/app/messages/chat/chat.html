@@ -1,24 +1,43 @@
 @if (conversation(); as activeConversation) {
   <div class="flex h-full w-full flex-col">
     <header class="flex shrink-0 items-center gap-3 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3">
-      @if (participantAvatarUrl(); as avatarUrl) {
-        <img
-          [src]="avatarUrl"
-          [alt]="'friends.profileImage' | translate"
-          class="h-10 w-10 shrink-0 rounded-full border border-[var(--border-color)] object-cover"
-          (error)="failedAvatarUrl.set(avatarUrl)"
-        />
-      } @else {
-        <span
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-primary)] font-semibold text-[var(--text-secondary)]"
-          aria-hidden="true"
-        >
-          {{ participantInitial() }}
-        </span>
-      }
-      <h2 class="truncate text-base font-semibold text-[var(--text-primary)]">
-        {{ activeConversation.participant.username ?? ('messages.unknownUser' | translate) }}
-      </h2>
+      <div class="relative shrink-0">
+        @if (participantAvatarUrl(); as avatarUrl) {
+          <img
+            [src]="avatarUrl"
+            [alt]="'friends.profileImage' | translate"
+            class="h-10 w-10 rounded-full border border-[var(--border-color)] object-cover"
+            (error)="failedAvatarUrl.set(avatarUrl)"
+          />
+        } @else {
+          <span
+            class="grid h-10 w-10 place-items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-primary)] font-semibold text-[var(--text-secondary)]"
+            aria-hidden="true"
+          >
+            {{ participantInitial() }}
+          </span>
+        }
+        @if (!activeConversation.participant.deleted && participantOnline() !== null) {
+          <span
+            class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[var(--bg-secondary)]"
+            [class.bg-emerald-500]="participantOnline() === true"
+            [class.bg-slate-400]="participantOnline() === false"
+            [title]="(participantOnline() ? 'friends.online' : 'friends.offline') | translate"
+          ></span>
+        }
+      </div>
+      <div class="min-w-0">
+        <h2 class="truncate text-base font-semibold text-[var(--text-primary)]">
+          {{ activeConversation.participant.username ?? ('messages.unknownUser' | translate) }}
+        </h2>
+        @if (activeConversation.participant.deleted) {
+          <p class="text-xs text-[var(--text-secondary)]">{{ 'messages.deletedUser' | translate }}</p>
+        } @else if (participantOnline() !== null) {
+          <p class="text-xs" [class.text-emerald-500]="participantOnline() === true" [class.text-[var(--text-secondary)]]="participantOnline() === false">
+            {{ (participantOnline() ? 'friends.online' : 'friends.offline') | translate }}
+          </p>
+        }
+      </div>
     </header>
 
     <div
@@ -68,27 +87,33 @@
       }
     </div>
 
-    <form
-      class="flex shrink-0 items-center gap-2 border-t border-[var(--border-color)] p-3"
-      [formGroup]="messageForm"
-      (ngSubmit)="onSubmit()"
-    >
-      <input
-        type="text"
-        maxlength="2000"
-        formControlName="message"
-        [placeholder]="'messages.inputPlaceholder' | translate"
-        class="min-w-0 flex-1 rounded-lg border-b-3 border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] focus:border-[var(--primary-color)] focus:outline-none"
-      />
-      <button
-        type="submit"
-        [disabled]="messageForm.invalid || sending()"
-        [attr.aria-label]="'messages.send' | translate"
-        class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[var(--primary-color)] text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+    @if (activeConversation.participant.deleted) {
+      <div class="shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3 text-center text-sm text-[var(--text-secondary)]">
+        {{ 'messages.deletedParticipantNotice' | translate }}
+      </div>
+    } @else {
+      <form
+        class="flex shrink-0 items-center gap-2 border-t border-[var(--border-color)] p-3"
+        [formGroup]="messageForm"
+        (ngSubmit)="onSubmit()"
       >
-        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-      </button>
-    </form>
+        <input
+          type="text"
+          maxlength="2000"
+          formControlName="message"
+          [placeholder]="'messages.inputPlaceholder' | translate"
+          class="min-w-0 flex-1 rounded-lg border-b-3 border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 py-3 text-[var(--text-primary)] focus:border-[var(--primary-color)] focus:outline-none"
+        />
+        <button
+          type="submit"
+          [disabled]="messageForm.invalid || sending()"
+          [attr.aria-label]="'messages.send' | translate"
+          class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[var(--primary-color)] text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+        </button>
+      </form>
+    }
   </div>
 } @else {
   <div class="flex h-full w-full items-center justify-center p-6">

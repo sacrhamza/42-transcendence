@@ -33,26 +33,72 @@
       [formGroup]="communityForm"
       (ngSubmit)="submit()"
     >
-      <label class="block text-sm font-medium text-[var(--text-primary)]">
-        {{ 'community.modal.nameLabel' | translate }}
-        <input
-          class="community-field mt-1"
-          maxlength="60"
-          [placeholder]="'community.modal.namePlaceholder' | translate"
-          formControlName="name"
-          required
-        >
-      </label>
-      <label class="block text-sm font-medium text-[var(--text-primary)]">
-        {{ 'community.modal.descriptionLabel' | translate }}
-        <textarea
-          class="community-field mt-1 min-h-24 resize-y"
-          maxlength="300"
-          [placeholder]="'community.modal.descriptionPlaceholder' | translate"
-          formControlName="description"
-          required
-        ></textarea>
-      </label>
+      @let nameControl = communityForm.controls.name;
+      @let descriptionControl = communityForm.controls.description;
+
+      <div>
+        <label for="community-name" class="block text-sm font-medium text-[var(--text-primary)]">
+          {{ 'community.modal.nameLabel' | translate }}
+        </label>
+        <div class="community-field mt-1 flex items-center gap-2">
+          <input
+            id="community-name"
+            class="min-w-0 flex-1 bg-transparent focus:outline-none"
+            maxlength="100"
+            [placeholder]="'community.modal.namePlaceholder' | translate"
+            formControlName="name"
+            required
+          >
+          @if (nameControl.valid && (nameControl.dirty || nameControl.touched)) {
+            <i class="form-valid-icon fa-solid fa-circle-check" [attr.aria-label]="'community.modal.validName' | translate"></i>
+          } @else if (nameControl.invalid && (nameControl.dirty || nameControl.touched)) {
+            <i class="form-invalid-icon fa-solid fa-circle-xmark" [attr.aria-label]="'community.modal.invalidName' | translate"></i>
+          }
+        </div>
+        @if (nameControl.invalid && (nameControl.dirty || nameControl.touched)) {
+          <p class="form-validation-error mt-1.5 text-sm" role="alert">
+            @if (nameControl.hasError('required')) {
+              {{ 'community.modal.nameRequired' | translate }}
+            } @else if (nameControl.hasError('minlength')) {
+              {{ 'community.modal.nameMinLength' | translate: { min: 3 } }}
+            } @else if (nameControl.hasError('maxlength')) {
+              {{ 'community.modal.nameMaxLength' | translate: { max: 100 } }}
+            } @else if (nameControl.hasError('pattern')) {
+              {{ 'community.modal.namePattern' | translate }}
+            }
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="community-description" class="block text-sm font-medium text-[var(--text-primary)]">
+          {{ 'community.modal.descriptionLabel' | translate }}
+        </label>
+        <div class="community-field mt-1 flex items-start gap-2">
+          <textarea
+            id="community-description"
+            class="min-h-24 min-w-0 flex-1 resize-y bg-transparent focus:outline-none"
+            maxlength="2000"
+            [placeholder]="'community.modal.descriptionPlaceholder' | translate"
+            formControlName="description"
+            required
+          ></textarea>
+          @if (descriptionControl.valid && (descriptionControl.dirty || descriptionControl.touched)) {
+            <i class="form-valid-icon fa-solid fa-circle-check mt-1" [attr.aria-label]="'community.modal.validDescription' | translate"></i>
+          } @else if (descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)) {
+            <i class="form-invalid-icon fa-solid fa-circle-xmark mt-1" [attr.aria-label]="'community.modal.invalidDescription' | translate"></i>
+          }
+        </div>
+        @if (descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)) {
+          <p class="form-validation-error mt-1.5 text-sm" role="alert">
+            @if (descriptionControl.hasError('required') || descriptionControl.hasError('pattern')) {
+              {{ 'community.modal.descriptionRequired' | translate }}
+            } @else if (descriptionControl.hasError('maxlength')) {
+              {{ 'community.modal.descriptionMaxLength' | translate: { max: 2000 } }}
+            }
+          </p>
+        }
+      </div>
 
       <div class="space-y-4">
         <label class="block text-sm font-medium text-[var(--text-primary)]">
@@ -91,7 +137,8 @@
         </button>
         <button
           type="submit"
-          class="rounded-lg bg-[var(--primary-color)] px-4 py-2.5 font-semibold text-white hover:opacity-90"
+          [disabled]="communityForm.invalid"
+          class="form-submit rounded-lg bg-[var(--primary-color)] px-4 py-2.5 font-semibold text-white hover:opacity-90"
         >
           {{ (community() ? 'community.modal.saveChanges' : 'community.modal.createSubmit') | translate }}
         </button>

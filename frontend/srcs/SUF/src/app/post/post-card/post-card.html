@@ -107,6 +107,7 @@
       [postId]="post().id"
       (closed)="toggleComments()"
       (commentsCountChange)="onCommentCountChanged($event)"
+      (commentCreated)="onCommentCreated()"
     />
   }
 </article>

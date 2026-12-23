@@ -24,6 +24,7 @@ export class PostCommentList implements OnInit {
 
   readonly postId = input.required<number>();
   readonly commentsCountChange = output<number>();
+  readonly commentCreated = output<void>();
   readonly commentsLoading = signal(true);
   readonly loadingMore = signal(false);
   readonly commentsError = signal(false);
@@ -68,7 +69,7 @@ export class PostCommentList implements OnInit {
           this.comments.update((comments) => this.mergeComments(comments, [comment]));
           this.commentForm.reset();
           this.isCreatingComment.set(false);
-          this.commentsCountChange.emit(this.comments().length);
+          this.commentCreated.emit();
           this.notificationService.showSuccess(this.translate.instant('posts.comments.added'));
         },
         error: (error) => {

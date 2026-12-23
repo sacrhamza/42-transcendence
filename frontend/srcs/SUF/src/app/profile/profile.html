@@ -12,11 +12,20 @@
       class="flex flex-col gap-5 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-4 lg:p-6"
     >
       <div class="flex flex-col items-center gap-3 text-center">
-        <img
-          [src]="userService.photoPreviewUrl() ?? userService.userData()?.photoUrl"
-          [attr.alt]="'profile.photo.currentAlt' | translate"
-          class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
-        />
+        @if (userService.photoPreviewUrl() ?? userService.userData()?.photoUrl; as avatarUrl) {
+          <img
+            [src]="avatarUrl"
+            [attr.alt]="'profile.photo.currentAlt' | translate"
+            class="h-28 w-28 rounded-full border-2 border-[var(--border-color)] object-cover"
+          />
+        } @else {
+          <span
+            class="grid h-28 w-28 place-items-center rounded-full border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-2xl font-semibold text-[var(--text-secondary)]"
+            aria-hidden="true"
+          >
+            {{ (userService.userData()?.username?.trim() || '?').slice(0, 1).toUpperCase() }}
+          </span>
+        }
         <div>
           <h2 class="text-lg font-semibold">{{ userService.userData()?.username }}</h2>
           <p class="text-sm text-[var(--text-secondary)]">{{ userService.userData()?.bio }}</p>
@@ -80,14 +89,6 @@
             formControlName="username"
             class="w-full rounded-lg border border-[var(--border-color)] bg-[var(--input-bg)] px-3 py-2 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border-b-3 border-[var(--border-color)] focus:outline-none focus:border-[var(--primary-color)] hover:border-[var(--primary-color)]"
           />
-          @if (userService.userData()?.role === '42_user' && usernameControl.enabled) 
-          {
-            usernameControl.disable();
-          }
-          @else if (userService.userData()?.role !== '42_user' && usernameControl.disabled) 
-          {
-            usernameControl.enable();
-          }
           @if (usernameControl.invalid && (usernameControl.dirty || usernameControl.touched)) {
             <span class="text-sm text-[var(--warning-color)]" role="alert">
               @if (usernameControl.hasError('minlength')) {

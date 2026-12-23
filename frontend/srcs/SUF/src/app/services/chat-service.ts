@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { Auth } from './auth';
@@ -34,6 +34,13 @@ export interface MessageHistoryResponse {
   nextCursor: string | null;
 }
 
+export interface PresenceResponse {
+  userId: string;
+  online: boolean;
+}
+
+export class ChatAckTimeoutError extends Error {}
+
 interface SendMessageAck {
   success?: boolean;
   message?: SocketChatMessage;
@@ -48,11 +55,18 @@ export class ChatService {
   private socket?: Socket;
   private signedOut = false;
   private retriedAuth = false;
+  private hasConnectedOnce = false;
+  private activeConversationId: string | null = null;
   private refreshingPromise?: Promise<void>;
+  private pendingSend?: { reject: (error: Error) => void };
 
   readonly connected = signal(false);
+  readonly peerPresence = signal<Record<string, boolean>>({});
+  readonly unreadConversationIds = signal<Record<string, boolean>>({});
+  readonly unreadCount = computed(() => Object.keys(this.unreadConversationIds()).length);
   readonly incomingMessage$ = new Subject<SocketChatMessage>();
   readonly socketError$ = new Subject<string>();
+  readonly reconnected$ = new Subject<void>();
 
   getConversations(): Observable<ConversationResponse[]> {
     return this.http.get<ConversationResponse[]>(`${this.chatUrl}/conversations`, {
@@ -76,8 +90,38 @@ export class ChatService {
     );
   }
 
+  isUserOnline(userId: string | number | null | undefined): boolean | null {
+    if (userId === null || userId === undefined) return null;
+    const key = String(userId);
+    const map = this.peerPresence();
+    return Object.hasOwn(map, key) ? map[key] : null;
+  }
+
+  setActiveConversation(conversationId: string | null): void {
+    this.activeConversationId = conversationId;
+    if (conversationId) {
+      this.markConversationRead(conversationId);
+    }
+  }
+
+  markConversationRead(conversationId: string): void {
+    if (!this.unreadConversationIds()[conversationId]) return;
+    this.unreadConversationIds.update((current) => {
+      const next = { ...current };
+      delete next[conversationId];
+      return next;
+    });
+  }
+
+  isConversationUnread(conversationId: string): boolean {
+    return Boolean(this.unreadConversationIds()[conversationId]);
+  }
+
   connect(): void {
     this.signedOut = false;
+    if (!this.socket?.connected) {
+      this.retriedAuth = false;
+    }
 
     if (!this.socket) {
       this.socket = io(window.location.origin, {
@@ -91,10 +135,21 @@ export class ChatService {
       this.socket.on('connect', () => {
         this.retriedAuth = false;
         this.connected.set(true);
+        if (this.hasConnectedOnce) {
+          this.reconnected$.next();
+        } else {
+          this.hasConnectedOnce = true;
+        }
       });
 
       this.socket.on('disconnect', () => {
         this.connected.set(false);
+        this.peerPresence.set({});
+        if (this.pendingSend) {
+          const pending = this.pendingSend;
+          this.pendingSend = undefined;
+          pending.reject(new Error('Chat is not connected'));
+        }
       });
 
       this.socket.on('auth_expired', () => {
@@ -114,12 +169,42 @@ export class ChatService {
         }
       });
 
+      this.socket.on('presence.snapshot', (snapshot: PresenceResponse[]) => {
+        if (!Array.isArray(snapshot)) return;
+        const next: Record<string, boolean> = {};
+        for (const peer of snapshot) {
+          next[peer.userId] = peer.online;
+        }
+        this.peerPresence.set(next);
+      });
+
+      this.socket.on('presence.updated', (presence: PresenceResponse) => {
+        if (!presence || typeof presence.userId !== 'string') return;
+        this.peerPresence.update((current) => ({
+          ...current,
+          [presence.userId]: presence.online,
+        }));
+      });
+
       this.socket.on('receiveMessage', (message: SocketChatMessage) => {
+        if (message.conversationId !== this.activeConversationId) {
+          this.unreadConversationIds.update((current) => ({
+            ...current,
+            [message.conversationId]: true,
+          }));
+        }
         this.incomingMessage$.next(message);
       });
 
       this.socket.on('exception', (payload: unknown) => {
-        this.socketError$.next(this.extractSocketError(payload));
+        const message = this.extractSocketError(payload);
+        if (this.pendingSend) {
+          const pending = this.pendingSend;
+          this.pendingSend = undefined;
+          pending.reject(new Error(message));
+          return;
+        }
+        this.socketError$.next(message);
       });
     }
 
@@ -130,7 +215,16 @@ export class ChatService {
 
   disconnect(): void {
     this.signedOut = true;
+    this.hasConnectedOnce = false;
+    this.activeConversationId = null;
     this.connected.set(false);
+    this.peerPresence.set({});
+    this.unreadConversationIds.set({});
+    if (this.pendingSend) {
+      const pending = this.pendingSend;
+      this.pendingSend = undefined;
+      pending.reject(new Error('Chat disconnected'));
+    }
     this.socket?.disconnect();
   }
 
@@ -140,18 +234,34 @@ export class ChatService {
     }
 
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const finishResolve = (saved: SocketChatMessage) => {
+        if (settled) return;
+        settled = true;
+        this.pendingSend = undefined;
+        resolve(saved);
+      };
+      const finishReject = (error: Error) => {
+        if (settled) return;
+        settled = true;
+        this.pendingSend = undefined;
+        reject(error);
+      };
+
+      this.pendingSend = { reject: finishReject };
+
       this.socket!
         .timeout(10_000)
         .emit('sendMessage', { receiverId, message }, (err: Error | null, ack?: SendMessageAck) => {
           if (err) {
-            reject(err);
+            finishReject(new ChatAckTimeoutError(err.message || 'Message acknowledgement timed out'));
             return;
           }
           if (ack?.success && ack.message) {
-            resolve(ack.message);
+            finishResolve(ack.message);
             return;
           }
-          reject(new Error('Failed to send message'));
+          finishReject(new Error('Failed to send message'));
         });
     });
   }

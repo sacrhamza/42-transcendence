@@ -179,9 +179,7 @@ def get_communities(
     search: str | None = None,
 ) -> list[CommunityDict]:
     stmt = select(Community)
-    
-    sys.exit(20)
-    print(f'something chi7aja {search}');
+
     if search and search.strip():
         stmt = stmt.where(
             Community.community_name.icontains(search.strip(), autoescape=True)

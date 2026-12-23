@@ -26,6 +26,7 @@
       <app-post-comment-list
         [postId]="postId()"
         (commentsCountChange)="onCommentsCountChange($event)"
+        (commentCreated)="onCommentCreated()"
       />
     </div>
   </section>

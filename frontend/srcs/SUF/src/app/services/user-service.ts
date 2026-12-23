@@ -79,6 +79,11 @@ export class UserService {
 
     // Clear authenticated user
     clearUser(): void {
+        if (this.photoPreviewObjectUrl()) {
+            URL.revokeObjectURL(this.photoPreviewObjectUrl()!);
+            this.photoPreviewObjectUrl.set(null);
+        }
+        this.photoPreviewUrl.set(null);
         this.userData.set(null);
     }
 

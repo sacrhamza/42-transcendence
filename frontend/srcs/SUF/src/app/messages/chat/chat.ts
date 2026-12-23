@@ -28,6 +28,8 @@ export class Chat {
   readonly hasMore = input(false);
   readonly loadError = input(false);
   readonly sending = input(false);
+  readonly sendSuccessTick = input(0);
+  readonly participantOnline = input<boolean | null>(null);
   readonly currentUserId = input<string | null>(null);
 
   readonly loadMore = output<void>();
@@ -57,10 +59,19 @@ export class Chat {
   private lastConversationId: string | null = null;
   private lastMessageId: string | null = null;
   private firstMessageId: string | null = null;
+  private lastSendSuccessTick = 0;
   private prevScrollHeight = 0;
   private pendingPrependAdjust = false;
 
   constructor() {
+    effect(() => {
+      const successTick = this.sendSuccessTick();
+      if (successTick !== this.lastSendSuccessTick) {
+        this.lastSendSuccessTick = successTick;
+        this.messageForm.reset();
+      }
+    });
+
     effect(() => {
       const convId = this.conversation()?.conversationId ?? null;
       const list = this.messages();
@@ -82,6 +93,7 @@ export class Chat {
 
       if (switchedConversation) {
         this.failedAvatarUrl.set(null);
+        this.messageForm.reset();
         this.pendingPrependAdjust = false;
         if (list.length > 0) {
           queueMicrotask(() => this.scrollToBottom());
@@ -118,7 +130,8 @@ export class Chat {
   }
 
   onSubmit(): void {
-    if (!this.conversation() || this.sending() || this.messageForm.invalid) {
+    const active = this.conversation();
+    if (!active || active.participant.deleted || this.sending() || this.messageForm.invalid) {
       return;
     }
 
@@ -126,7 +139,6 @@ export class Chat {
     if (!content) return;
 
     this.sendMessage.emit(content);
-    this.messageForm.reset();
   }
 
   private scrollToBottom(): void {

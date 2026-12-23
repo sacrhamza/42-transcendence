@@ -168,8 +168,9 @@ export class Community implements OnInit, OnDestroy {
     if (!query) return;
 
     this.searchLoading.set(true);
+    const skip = this.searchPage * PAGE_SIZE;
     this.searchSubscription = this.communityService
-      .searchCommunities(query, this.searchPage, PAGE_SIZE)
+      .searchCommunities(query, skip, PAGE_SIZE)
       .subscribe({
         next: (communities) => {
           this.onSearchCommunities.update((current) =>

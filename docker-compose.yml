@@ -76,8 +76,8 @@ services:
       SMTP_SECURE: "${SMTP_SECURE}"
       SMTP_FROM: "${SMTP_FROM}"
       NESTJS_PORT: "${NESTJS_PORT}"
-      FRONTEND_URL: "${DOMAIN_NAME:?}"
-      INTRA_CALLBACK: "${DOMAIN_NAME}/api/auth/42/callback"
+      FRONTEND_URL: "https://${DOMAIN_NAME:?}:${NGINX_PORT}"
+      INTRA_CALLBACK: "https://${DOMAIN_NAME}:${NGINX_PORT}/api/auth/42/callback"
     secrets:
       - suf_user
       - suf_password
@@ -105,7 +105,11 @@ services:
       - FASTAPI_PORT
       - COMMUNITY_IMAGES_DIR
     ports:
+<<<<<<< HEAD
       - ${FASTAPI_PORT}:${FASTAPI_PORT}
+=======
+      - "127.0.0.1:${FASTAPI_PORT}:${FASTAPI_PORT}"
+>>>>>>> de1c954 ((frontend) polish frontend forms, complete chat presence, and fix nginx/compose config)
     volumes:
       - imgs:/var/lib/data
     secrets:

@@ -27,11 +27,16 @@ export class CreateCommunityModal {
   readonly communityForm = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern('^[A-Za-z0-9][A-Za-z0-9_]{2,20}$'), Validators.maxLength(60)],
+      validators: [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(100),
+        Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9_]*$/),
+      ],
     }),
     description: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(300)],
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)],
     }),
   });
   readonly image = signal('');
